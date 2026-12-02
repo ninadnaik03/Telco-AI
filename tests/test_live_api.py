@@ -29,3 +29,11 @@ def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
         assert "Network intelligence" in client.get("/").text
         assert "Experiment inventory" in client.get("/research.html").text
+
+
+def test_research_artifact_route_is_allowlisted_and_reads_repository_outputs():
+    with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
+        temporal = client.get("/v1/experiment-artifacts/temporal-seed42")
+        assert temporal.status_code == 200
+        assert temporal.json()["known_faults"]["test_episodes"] > 0
+        assert client.get("/v1/experiment-artifacts/..%2F..%2FREADME.md").status_code == 404

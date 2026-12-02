@@ -37,6 +37,15 @@ function initMap() {
   viewer = new Cesium.Viewer('cesiumContainer', { animation: false, timeline: false, baseLayerPicker: false, geocoder: false, sceneModePicker: false, navigationHelpButton: false, terrainProvider: new Cesium.EllipsoidTerrainProvider() });
   viewer.imageryLayers.removeAll(); viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/', credit: '© OpenStreetMap contributors' }));
   viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(72.826, 18.926, 5600), orientation: { pitch: Cesium.Math.toRadians(-68), heading: 0, roll: 0 } }); $('#map-status').remove();
+  Cesium.GeoJsonDataSource.load('/assets/mumbai_buildings.geojson', { clampToGround: false, stroke: Cesium.Color.fromCssColorString('#7a8e9b'), fill: Cesium.Color.fromCssColorString('#596a77').withAlpha(.72), strokeWidth: 1 }).then((buildings) => {
+    for (const entity of buildings.entities.values) if (entity.polygon) {
+      const raw = entity.properties?.height_m?.getValue(Cesium.JulianDate.now()) ?? 9;
+      entity.polygon.height = 0; entity.polygon.extrudedHeight = Number(raw);
+      entity.polygon.material = Cesium.Color.fromCssColorString('#657985').withAlpha(.72);
+      entity.polygon.outline = true; entity.polygon.outlineColor = Cesium.Color.fromCssColorString('#9aabb4');
+    }
+    viewer.dataSources.add(buildings); log('OSM buildings loaded', `${buildings.entities.values.length} footprints; tagged and estimated heights labeled in asset metadata`);
+  }).catch((error) => log('Building layer unavailable', error.message));
 }
 async function start() { initMap(); try { session = await api('/v1/simulation/sessions', { method: 'POST', body: JSON.stringify({ seed: 42, users: 60 }) }); draw(session.snapshot); await paintHeatmap(); connect(); log('Session created', 'hypothetical virtual RAN; uncalibrated simulator diagnosis'); } catch (error) { $('#connection').textContent = '● API unavailable'; log('Unable to start', error.message); } }
 $('#metric').onchange = () => paintHeatmap().catch((error) => log('Heatmap error', error.message));
