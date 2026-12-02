@@ -137,6 +137,9 @@ class LiveNetworkSimulator:
         self.tick = 0
         self._fault_names: frozenset[str] = frozenset()
         self._fault_site = 0
+        self.traffic_multiplier = 1.0
+        self.power_offset_db = 0.0
+        self.transport_capacity_mbps = 60.0
         self._create_topology()
         self._initialize_users()
         self._los = self._make_los()
@@ -194,20 +197,19 @@ class LiveNetworkSimulator:
             umi_street_canyon_pathloss_db(distance, self.config.carrier_frequency_ghz, los=False))
         shadow = self._shadow_db if user_links else np.zeros_like(distance)
         power = np.full(9, self.config.transmit_power_dbm)
+        power += self.power_offset_db
         if "coverage_degradation" in self._fault_names:
             power[self._fault_site * 3:self._fault_site * 3 + 3] -= 15.0
         gain = self._sector_gain_db(positions, self._sector_xy, self._sector_azimuth)
-        received_dbm = power[None, :] + gain - pathloss - shadow
+        from src.simulator.building_obstruction import obstruction_attenuation_db
+        obstruction = obstruction_attenuation_db(positions, self._sector_xy)
+        received_dbm = power[None, :] + gain - pathloss - shadow - obstruction
         return received_dbm, dbm_to_mw(received_dbm), distance
 
     def _grid_los(self, positions: np.ndarray, distance: np.ndarray) -> np.ndarray:
-        p = np.where(distance <= 18.0, 1.0,
-                     18.0 / distance + np.exp(-distance / 36.0) * (1.0 - 18.0 / distance))
-        # A spatially fixed seed makes the raster reproducible and smooth between ticks.
-        hashes = np.floor((positions[:, 0, None] + 4000) * 17 + (positions[:, 1, None] + 5000) * 31
-                          + np.arange(9)[None, :] * 7919).astype(np.int64)
-        uniform = ((hashes * 1103515245 + 12345) % 2147483647) / 2147483647.0
-        return uniform < p
+        # A deterministic NLOS planning surface avoids independent Bernoulli speckle
+        # at adjacent pixels. Individual mobile links retain their sampled LOS state.
+        return np.zeros_like(distance, dtype=bool)
 
     def _calculate_metrics(self) -> dict[str, np.ndarray]:
         received_dbm, received_mw, distances = self._radio_matrix(self._positions, user_links=True)
@@ -223,17 +225,14 @@ class LiveNetworkSimulator:
         cqi = np.clip(np.rint((sinr_db + 2.0) * 0.38), 0, 15).astype(int)
         bler = 100.0 / (1.0 + np.exp(-np.clip(0.55 * (7.0 - sinr_db), -30.0, 30.0)))
 
-        if "congestion" in self._fault_names:
-            demand = self._traffic_mbps * 3.0
-        else:
-            demand = self._traffic_mbps
+        demand = self._traffic_mbps * self.traffic_multiplier * (3.0 if "congestion" in self._fault_names else 1.0)
         cell_users = np.bincount(associated, minlength=9)
         demand_sum = np.bincount(associated, weights=demand, minlength=9)
         cell_sinr_sum = np.bincount(associated, weights=sinr_db, minlength=9)
         mean_cell_sinr = np.divide(cell_sinr_sum, cell_users, out=np.zeros(9), where=cell_users > 0)
         spectral = np.minimum(6.0, np.log2(1.0 + np.power(10.0, mean_cell_sinr / 10.0))) * 0.72
         radio_capacity = self.config.bandwidth_mhz * spectral
-        transport_capacity = np.full(9, 60.0)
+        transport_capacity = np.full(9, self.transport_capacity_mbps)
         compute_capacity = np.full(9, 120.0)
         if "transport_bottleneck" in self._fault_names:
             transport_capacity[self._fault_site * 3:self._fault_site * 3 + 3] = 2.0
@@ -285,6 +284,18 @@ class LiveNetworkSimulator:
 
     def set_fault(self, name: str | None, site_index: int = 0) -> None:
         self.set_faults(() if name is None else (name,), site_index=site_index)
+
+    def set_parameter(self, name: str, value: float) -> None:
+        limits = {"traffic_multiplier": (0.25, 4.0), "power_offset_db": (-12.0, 12.0),
+                  "transport_capacity_mbps": (5.0, 200.0)}
+        if name not in limits or isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("unsupported network parameter")
+        number = float(value)
+        low, high = limits[name]
+        if not math.isfinite(number) or not low <= number <= high:
+            raise ValueError(f"{name} must be finite and in [{low}, {high}]")
+        setattr(self, name, number)
+        self._last_metrics = self._calculate_metrics()
 
     def set_faults(self, names: tuple[str, ...] | list[str], site_index: int = 0) -> None:
         faults = tuple(names)
@@ -354,12 +365,18 @@ class LiveNetworkSimulator:
                 "latency_ms": float(metrics["cell_latency_ms"][sector_index]),
                 "connected_users": float(metrics["cell_users"][sector_index])}
 
-    def heatmap(self, metric: str) -> dict[str, Any]:
+    def heatmap(self, metric: str, resolution: int | None = None) -> dict[str, Any]:
         if metric not in HEATMAP_UNITS:
             raise ValueError(f"unsupported heatmap metric: {metric}")
+        if resolution is None:
+            rows, cols = self.config.heatmap_rows, self.config.heatmap_cols
+        else:
+            if isinstance(resolution, bool) or resolution not in {64, 128, 256}:
+                raise ValueError("resolution must be 64, 128, or 256")
+            rows = cols = resolution
         bounds = GEOGRAPHIC_BOUNDS
-        latitudes = np.linspace(bounds["south"], bounds["north"], self.config.heatmap_rows)
-        longitudes = np.linspace(bounds["west"], bounds["east"], self.config.heatmap_cols)
+        latitudes = np.linspace(bounds["south"], bounds["north"], rows)
+        longitudes = np.linspace(bounds["west"], bounds["east"], cols)
         lon_grid, lat_grid = np.meshgrid(longitudes, latitudes)
         positions = self._latlon_to_xy(lat_grid.ravel(), lon_grid.ravel())
         received_dbm, received_mw, _ = self._radio_matrix(positions)
@@ -380,9 +397,9 @@ class LiveNetworkSimulator:
             values = self._last_metrics["prb_utilization_pct"][association]
         else:
             values = self._last_metrics["delivered_capacity_mbps"][association]
-        array = np.asarray(values, dtype=float).reshape(self.config.heatmap_rows, self.config.heatmap_cols)
+        array = np.asarray(values, dtype=np.float32).reshape(rows, cols)
         return {"metric": metric, "unit": HEATMAP_UNITS[metric], "bounds": dict(bounds),
-                "rows": self.config.heatmap_rows, "columns": self.config.heatmap_cols,
+                "rows": rows, "columns": cols,
                 "simulation_time_seconds": self.tick * self.config.simulated_seconds_per_tick,
                 "propagation_model": "simplified_3gpp_tr_38_901_umi_street_canyon",
                 "source": "computed_from_simulator_link_budget", "values": array.ravel().tolist(),

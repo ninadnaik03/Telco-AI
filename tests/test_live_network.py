@@ -104,3 +104,21 @@ def test_invalid_simulation_configuration_is_rejected():
         SimulationConfig(users=0)
     with pytest.raises(ValueError):
         SimulationConfig(carrier_frequency_ghz=-3.5)
+
+
+def test_live_parameter_changes_preserve_session_and_radio_power_semantics():
+    simulator = LiveNetworkSimulator(SimulationConfig(seed=27, users=24))
+    before = simulator.snapshot()
+    power = simulator.heatmap("received_power_dbm", 64)["values"]
+    simulator.set_parameter("traffic_multiplier", 2.0)
+    after = simulator.snapshot()
+    assert after["tick"] == before["tick"]
+    assert after["users"] != before["users"]
+    assert simulator.heatmap("received_power_dbm", 64)["values"] == power
+    simulator.set_parameter("power_offset_db", 3.0)
+    raised = simulator.heatmap("received_power_dbm", 64)["values"]
+    assert np.asarray(raised) == pytest.approx(np.asarray(power) + 3.0, abs=1e-4)
+    for name, value in (("traffic_multiplier", 10.0), ("power_offset_db", float("nan")),
+                        ("unsupported", 1.0)):
+        with pytest.raises(ValueError):
+            simulator.set_parameter(name, value)

@@ -89,6 +89,8 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        from src.simulator.diagnostics import cached_simulator_diagnostic_model
+        live_hub.model = await asyncio.to_thread(cached_simulator_diagnostic_model, 42)
         await live_hub.start()
         try:
             yield
@@ -146,9 +148,9 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.snapshot()
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
-    def simulation_heatmap(session_id: str, metric: str) -> dict[str, Any]:
+    def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
         try:
-            return live_hub.session(session_id).engine.heatmap(metric)
+            return live_hub.session(session_id).engine.heatmap(metric, resolution)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:

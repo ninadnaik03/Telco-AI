@@ -27,7 +27,7 @@ def test_live_simulation_api_rest_and_websocket_contract():
 
 def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
-        assert "Network intelligence" in client.get("/").text
+        assert "SOUTH MUMBAI" in client.get("/").text
         assert "Experiment inventory" in client.get("/research.html").text
 
 

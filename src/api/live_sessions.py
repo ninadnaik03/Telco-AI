@@ -86,6 +86,8 @@ class LiveSimulationSession:
         self.users = users
         self.model = model
         self.engine = self._new_engine(seed)
+        self._last_associations = {user["id"]: user["associated_sector_id"]
+                                   for user in self.engine.snapshot()["users"]}
         self.created_monotonic = time.monotonic()
         self.created_utc = datetime.now(timezone.utc)
         self.started_at = self.created_utc
@@ -304,6 +306,13 @@ class LiveSimulationSession:
         if self._active_incident is not None or self._incidents and self._incidents[-1].status == "investigating":
             return
         metrics = self.engine.snapshot()
+        changes = [(item["id"], self._last_associations.get(item["id"]), item["associated_sector_id"])
+                   for item in metrics["users"]
+                   if self._last_associations.get(item["id"]) != item["associated_sector_id"]]
+        self._last_associations = {item["id"]: item["associated_sector_id"] for item in metrics["users"]}
+        for user_id, previous, current in changes[:8]:
+            self.emit("Handover", {"user_id": user_id, "from_sector_id": previous,
+                                    "to_sector_id": current})
         high_utilization = any(cell["prb_utilization_pct"] >= 85.0 for cell in metrics["sectors"])
         radio = [self.engine.diagnostic_measurements(index) for index in range(9)]
         low_signal = min(item["sinr_db"] for item in radio) <= -5.0
@@ -378,6 +387,10 @@ class LiveSimulationSession:
         if action == "set_speed":
             self.set_speed(command.get("speed"))
             return self.emit("SimulationSpeedChanged", {"speed_multiplier": self.speed})
+        if action == "set_parameter":
+            name = command.get("name")
+            self.engine.set_parameter(name, command.get("value"))
+            return self.emit("NetworkParameterChanged", {"name": name, "value": getattr(self.engine, name)})
         if action == "inject_fault":
             fault = command.get("fault")
             site = command.get("site_index", 0)
@@ -397,6 +410,8 @@ class LiveSimulationSession:
                 raise ValueError("seed must be an integer")
             self.seed = seed
             self.engine = self._new_engine(seed)
+            self._last_associations = {user["id"]: user["associated_sector_id"]
+                                       for user in self.engine.snapshot()["users"]}
             self.started_at = datetime.now(timezone.utc)
             self.paused = False
             self.speed = 1.0

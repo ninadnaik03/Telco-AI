@@ -9,7 +9,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 
-BBOX = (72.816, 18.916, 72.836, 18.936)
+BBOX = (72.810, 18.908, 72.842, 18.944)
 OSM_MAP_URL = "https://api.openstreetmap.org/api/0.6/map?bbox="
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "web" / "assets" / "mumbai_buildings.geojson"

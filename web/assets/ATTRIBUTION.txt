@@ -1,4 +1,4 @@
 Contains OpenStreetMap data © OpenStreetMap contributors, licensed under the Open Database License (ODbL) 1.0.
-Source extract: https://api.openstreetmap.org/api/0.6/map?bbox=72.816000,18.916000,72.836000,18.936000
-Retrieved: 2026-12-02T17:53:27.781346+00:00
+Source extract: https://api.openstreetmap.org/api/0.6/map?bbox=72.810000,18.908000,72.842000,18.944000
+Retrieved: 2026-12-02T19:05:04.709705+00:00
 Building heights derived from building:levels or defaults are estimates, not OSM height measurements.
