@@ -19,7 +19,7 @@ class TelecomAI:
         self.critic = CriticAgent(llm)
         self.failure_detector = FailureDetector()
 
-    def run(self, query: str):
+    def run(self, query: str, telemetry: dict | None = None):
         try:
             analysis = self.analyzer.analyze(query)
 
@@ -27,7 +27,7 @@ class TelecomAI:
 
             context, sources = build_context(docs)
 
-            result = self.reasoner.reason(query, context)
+            result = self.reasoner.reason(query, context, metrics=telemetry)
 
             final_conf = compute_confidence(scores, result)
 
@@ -38,6 +38,7 @@ class TelecomAI:
             return {
                 "query": query,
                 "query_analysis": analysis,
+                "telemetry": telemetry,
                 "retrieved_docs_count": len(docs),
                 "confidence": final_conf,
                 "status": failure["status"],

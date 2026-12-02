@@ -1,0 +1,22 @@
+{
+  "experiment_id": "synthetic-baseline-v1",
+  "dataset": "synthetic-ran-faults-v1",
+  "dataset_disclosure": "Synthetic controlled telemetry; not carrier, 3GPP, or simulator-derived data.",
+  "seed": 42,
+  "splits": {
+    "train": 162,
+    "validation": 54,
+    "test": 54
+  },
+  "model": "gaussian-naive-bayes-baseline",
+  "test": {
+    "accuracy": 0.8703703703703703,
+    "macro_f1": 0.8859073742794673,
+    "brier_score": 0.14004558897239697,
+    "expected_calibration_error": 0.06333286451398942
+  },
+  "active_acquisition": {
+    "mean_measurements": 0.18518518518518517,
+    "mean_acquisition_cost": 1.0
+  }
+}

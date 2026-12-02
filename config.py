@@ -1,6 +1,8 @@
 import os
 
-MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-1.5B-Instruct")
+MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-3B-Instruct")
+INFERENCE_MODE = os.getenv("INFERENCE_MODE", "base").lower()
+ADAPTER_PATH = os.getenv("ADAPTER_PATH", "models/telco-lora")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en")
 
 FAISS_INDEX_PATH = os.getenv("FAISS_INDEX_PATH", "models/faiss_index")

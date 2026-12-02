@@ -1,182 +1,41 @@
-# Project Telco AI
-## Overview
+# Telco-AI Nexus
 
-This project implements an AI-driven system for diagnosing telecom network issues using a combination of retrieval-augmented generation (RAG), structured reasoning with large language models (LLMs), and simulation-based context enrichment.
+Telco-AI Nexus is an offline research prototype for uncertainty-aware radio access network (RAN) fault diagnosis. Structured, numeric telemetry is evaluated without invoking an LLM in the diagnosis loop. This is not an O-RAN implementation, deployed 5G/6G system, or network-control component.
 
-The system is designed to go beyond prompt-based troubleshooting by incorporating modular components for retrieval, reasoning, validation, and uncertainty handling. It reflects a research-oriented approach to building reliable and interpretable AI systems for domain-specific diagnostics.
+## Research benchmark
 
----
+The CPU benchmark compares Gaussian Naive Bayes, majority, threshold rules, logistic regression, random forest, and histogram gradient boosting. Active evidence policies are tested across measurement budgets in an environment that hides unacquired values. Per-policy calibration and conformalization use separate partitions from training and held-out testing.
 
-## Key Capabilities
-
-### Retrieval-Augmented Diagnostics
-The system uses FAISS-based vector search over a telecom knowledge base to retrieve relevant context for each query. Semantic similarity is computed using embeddings, and a cross-encoder reranker improves relevance by scoring candidate documents more precisely.
-
-### Multi-Agent Reasoning Pipeline
-The architecture is structured as a modular pipeline of agents:
-* **Query Analyzer:** Extracts structure and intent from the input query.
-* **Retriever Agent:** Performs semantic search and reranking.
-* **Reasoner Agent:** Uses an LLM to generate structured diagnostic output.
-* **Critic Agent:** Evaluates the validity and consistency of the result.
-* **Failure Detector:** Identifies uncertainty and unreliable outputs.
-
-This separation improves interpretability, debugging, and extensibility.
-
-### Structured Output Generation
-The system enforces strict JSON outputs to ensure consistency and usability. This allows seamless integration with downstream systems and supports evaluation workflows:
-
-```json
-{
-  "analysis": "...",
-  "root_cause": "...",
-  "confidence": 0.0,
-  "recommended_actions": [],
-  "explanation": {
-    "symptoms_detected": [],
-    "evidence_used": [],
-    "reasoning_steps": []
-  }
-}
+```powershell
+python -m pip install -r requirements.txt
+python -m pytest -q
+python scripts/run_synthetic_benchmark.py --seed 42 --output experiments/synthetic_active_results.json
 ```
 
-### Explainability
-The system provides explicit reasoning traces, including:
-* Detected symptoms
-* Supporting evidence from retrieved documents
-* Step-by-step reasoning
+The run writes the result JSON, code/config/data provenance manifest, prediction cache, and figures under `experiments/`. `synthetic_baseline_v1.json` preserves the earlier seed-42 result (54 held-out rows, 0.8704 accuracy, 0.8859 macro-F1, Brier 0.1400, ECE 0.0633). The newer result is also synthetic: Gaussian NB accuracy 0.981 on 54 held-out examples, with calibration worsening NLL in this small experiment. No confidence intervals are reported from the single seed.
 
-This makes the model’s decisions interpretable and easier to validate.
+Synthetic stress tests perturb SINR or mask measurements. These experiments do not establish robustness on real networks. For current metrics and limitations see [research status](docs/research-status.md), and for prior work see the [literature matrix](docs/literature-review.md).
 
-### Confidence Modeling and Failure Detection
-Instead of always producing an answer, the system evaluates its own reliability using retrieval relevance scores, model confidence estimates, and the structural completeness of the output. 
+## Data status
 
-Each response is classified as either `confident` or `uncertain`. This prevents overconfident incorrect outputs and aligns with real-world deployment requirements.
+`src/datasets/adapters.py` provides a generic record protocol and local TeleLogs JSON split reader that retains multi-cause labels and raw rows. It is tested with an independent fixture only; it has not been validated on authorized TeleLogs records. TeleLogs and TeleLogsAgent cards restrict redistribution. ColO-RAN may support telemetry and replay analysis, but its described dataset is not used here as if it carried root-cause labels.
 
-### Telecom Network Simulator
-A lightweight simulation module generates realistic telecom conditions, enabling controlled testing, synthetic scenario generation, and future integration with real telemetry data. Metrics include:
-* SINR
-* CQI
-* Interference levels
-* BLER (Block Error Rate)
-* Throughput
-* Packet loss
-
----
-
-## System Architecture
-
-The system follows a staged processing pipeline:
+## Repository map
 
 ```text
-User Query
-   ↓
-Query Analyzer
-   ↓
-Retriever (FAISS + Embeddings)
-   ↓
-Reranker (Cross-Encoder)
-   ↓
-Context Builder
-   ↓
-Reasoner (LLM)
-   ↓
-Confidence Estimation
-   ↓
-Failure Detection
-   ↓
-Critic Validation
-   ↓
-Structured Output
+src/telemetry/      typed evidence records
+src/diagnosis/      probabilistic models and diagnosis pipeline
+src/uncertainty/    calibration, proper scores, and conformal sets
+src/acquisition/    budgeted hidden-measurement environment and policies
+src/datasets/       dataset interfaces and local adapters
+src/rag/            preserved legacy RAG baseline
+scripts/            reproducible experiment runners
+experiments/        versioned results, manifests, caches, and figures
+tests/              regression and research pipeline tests
 ```
 
-This architecture prioritizes modularity, interpretability, and robustness.
+The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The older `src/simulator.py` is a demonstration and is not 5G-LENA or a digital twin. ns-3/5G-LENA and the API layer are not installed or implemented in this increment.
 
----
+## Attribution
 
-## Repository Structure
-
-```text
-telco_ai_agent/
-├── src/
-│   ├── agents/            # reasoning components
-│   ├── rag/               # retrieval + reranking
-│   ├── simulator/         # telecom simulation
-│   └── utils/             # utilities
-├── data/
-│   └── telecom_knowledge.json
-├── build_index.py
-├── inference.py
-├── config.py
-├── requirements.txt
-└── README.md
-```
-
----
-
-## Getting Started
-
-### Installation
-Clone the repository and install the required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-### Setup
-Build the FAISS index from the knowledge base:
-
-```bash
-python build_index.py
-```
-
-### Running the System
-Execute the inference script to start diagnosing issues:
-
-```bash
-python inference.py
-```
-
-**Example Input:**
-> "high uplink packet loss"
-
-**Example Output:**
-```json
-{
-  "root_cause": "Uplink interference",
-  "confidence": 0.72,
-  "status": "confident",
-  "recommended_actions": [
-    "Reduce interference",
-    "Optimize uplink power control"
-  ]
-}
-```
-
----
-
-## Design Considerations
-* **Separation of Concerns:** Clear boundaries between retrieval and reasoning.
-* **Robust JSON Enforcement:** Ensuring downstream compatibility.
-* **Explicit Uncertainty Handling:** Prioritizing reliability over forced answers.
-* **Modular Architecture:** Easy to extend or swap out individual components.
-
-## Limitations
-* Dependent on the quality and comprehensiveness of the knowledge base.
-* Smaller local models may struggle with strict structured output generation.
-* The current simulator is rule-based.
-* No real telemetry integration currently exists.
-
-## Future Work
-* Integration with real network telemetry data.
-* Time-series simulation capabilities.
-* Model fine-tuning tailored to telecom domain knowledge.
-* Deployment as a RESTful API.
-* Comprehensive benchmarking against traditional diagnostic systems.
-
----
-
-## Research Direction
-This project explores how LLM-based systems can be made reliable, interpretable, and safe for domain-specific diagnostics. It serves as a foundation for applied machine learning in telecom, hybrid reasoning systems, and human-in-the-loop diagnostics.
-
-## Author
-**Ninad Naik**
+Ninad Naik

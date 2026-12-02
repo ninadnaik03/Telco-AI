@@ -1,0 +1,46 @@
+{
+  "revision": "c0c61108b07ab14ebb302e9a5154874c975c244c-worktree-06dcc66b199624d67ade1ddcd6749a029eba85d76cd581c3dba7d2d5c060da6b",
+  "seed": 42,
+  "config": {
+    "samples_per_class": 90,
+    "splits": {
+      "train": 162,
+      "temperature": 27,
+      "conformal": 27,
+      "test": 54
+    },
+    "costs": {
+      "sinr_db": 1.0,
+      "prb_utilization_pct": 3.0,
+      "bler_pct": 2.0
+    },
+    "budgets": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      6.0
+    ],
+    "policies": [
+      "random",
+      "fixed_order",
+      "cheapest",
+      "greedy_information_gain",
+      "cost_adjusted_information_gain",
+      "initial_only",
+      "complete"
+    ]
+  },
+  "dataset_provenance": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
+  "environment": {
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0"
+  },
+  "result_path": "experiments\\synthetic_active_results.json",
+  "figures_path": "experiments\\figures",
+  "prediction_cache_path": "experiments\\prediction_cache.json"
+}

@@ -14,7 +14,7 @@ from src.simulator.network_simulator import TelecomSimulator
 def main():
     print("🚀 Initializing Telecom AI System...\n")
 
-    llm = LLM(MODEL_NAME)
+    llm = LLM(MODEL_NAME, ADAPTER_PATH, INFERENCE_MODE)
 
     retriever = Retriever(
         FAISS_INDEX_PATH,
@@ -46,9 +46,7 @@ def main():
                 ue_distance=1.2
             )
 
-            output = system.run(query)
-
-            output["simulated_metrics"] = sim_data
+            output = system.run(query, telemetry=sim_data)
 
             print("\n=== RESULT ===")
             print(json.dumps(output, indent=2))
