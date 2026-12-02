@@ -37,7 +37,7 @@ experiments/        versioned results, manifests, caches, and figures
 tests/              regression and research pipeline tests
 ```
 
-The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The older `src/simulator.py` is a demonstration and is not 5G-LENA or a digital twin. The Phase IV FastAPI research service exposes saved forecast artifacts and simulated hidden-evidence diagnostic sessions; it is not a network control plane. Start it with `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000`. See [research status](docs/research-status.md) for endpoint scope and limitations. A runnable ns-3/5G-LENA toolchain was not available in the checked environment.
+The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The Phase V Live Lab adds a deterministic virtual RAN, server-computed radio heatmaps, automatic movement, controlled fault injection, hidden-evidence diagnosis, and a versioned WebSocket stream. Run `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000` and open `http://127.0.0.1:8000/`. The Cesium map uses OpenStreetMap imagery; site and UE coordinates are hypothetical. This is a simplified UMi link-budget simulation, not a full channel simulator, digital twin, 5G-LENA run, validated RF plan, or network control plane. See [research status](docs/research-status.md) for limitations and API scope.
 
 ## Attribution
 

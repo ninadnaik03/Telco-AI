@@ -27,6 +27,19 @@ def test_measurement_value_is_hidden_until_successful_arrival():
     assert env.observations == {"sinr": 17}
 
 
+def test_due_measurements_can_be_advanced_against_external_simulation_clock():
+    plan = _plan("radio", value=7.0, delay=2)
+    env = SequentialMeasurementEnvironment([plan], budget=3, time_budget_seconds=10, started_at=NOW)
+    env.request("radio")
+    assert env.next_arrival_time == NOW + timedelta(seconds=2)
+    assert env.advance_due(NOW + timedelta(seconds=1)) == []
+    arrivals = env.advance_due(NOW + timedelta(seconds=2))
+    assert len(arrivals) == 1
+    assert arrivals[0]["event_type"] == "MeasurementArrived"
+    assert arrivals[0]["value"] == 7.0
+    assert env.next_arrival_time is None
+
+
 def test_stale_and_failed_measurements_never_enter_observations():
     stale = _plan("old", source_timestamp=NOW - timedelta(minutes=10), delay=5, age=60)
     failed = _plan("failed", value=99, will_fail=True)

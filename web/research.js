@@ -1,0 +1,1 @@
+const out=document.querySelector('#results');fetch('/v1/experiments').then(r=>r.json()).then(({results})=>{out.replaceChildren();for(const a of results){const p=document.createElement('p');p.textContent=`${a.name} · ${a.available?'available':'unavailable in this checkout'} · ${a.path}`;out.append(p)}}).catch(e=>out.textContent=`Experiment inventory unavailable: ${e.message}`);
