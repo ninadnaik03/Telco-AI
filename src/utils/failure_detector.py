@@ -9,8 +9,10 @@ class FailureDetector:
         issues = []
 
         # 1. Retrieval quality
-        avg_score = float(np.mean(retrieval_scores))
-        if avg_score < self.retrieval_threshold:
+        avg_score = float(np.mean(retrieval_scores)) if retrieval_scores else None
+        if avg_score is None:
+            issues.append("no_retrieval_evidence")
+        elif avg_score < self.retrieval_threshold:
             issues.append("low_retrieval_relevance")
 
         # 2. LLM confidence
@@ -35,6 +37,8 @@ class FailureDetector:
         }
 
     def generate_message(self, issues):
+        if "no_retrieval_evidence" in issues:
+            return "No relevant telecom knowledge was retrieved."
         if "low_retrieval_relevance" in issues:
             return "Insufficient relevant telecom knowledge retrieved."
 

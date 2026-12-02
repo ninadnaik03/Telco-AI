@@ -1,0 +1,778 @@
+{
+  "experiment_id": "synthetic-ran-active-v2",
+  "dataset": "synthetic-ran-faults-v1",
+  "dataset_disclosure": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
+  "revision": "c0c61108b07ab14ebb302e9a5154874c975c244c-worktree-06dcc66b199624d67ade1ddcd6749a029eba85d76cd581c3dba7d2d5c060da6b",
+  "seed": 43,
+  "seed_scope": "one deterministic seed; intervals across independent seeds not estimated",
+  "features": [
+    "sinr_db",
+    "prb_utilization_pct",
+    "bler_pct"
+  ],
+  "classes": [
+    "interference",
+    "congestion",
+    "coverage"
+  ],
+  "measurement_costs": {
+    "sinr_db": 1.0,
+    "prb_utilization_pct": 3.0,
+    "bler_pct": 2.0
+  },
+  "splits": {
+    "train": {
+      "n": 162,
+      "indices_sha256": "2c25d5b16b5431917d443217a694693f2a33d7552e58a003b4e999b53e9ba1e9"
+    },
+    "temperature": {
+      "n": 27,
+      "indices_sha256": "6994bda0916585d4eb90761c9e0576a137cd34fda1a06444f9fc9039ce2584c4"
+    },
+    "conformal": {
+      "n": 27,
+      "indices_sha256": "0111225d64821123093d88df0e3922ce4e6e5edd11050ff184a97d0b025d9952"
+    },
+    "test": {
+      "n": 54,
+      "indices_sha256": "53176e06806d146a9cb39f505fa3a27949c0d79bd3b24d1fa9fefa5d24693e6a"
+    }
+  },
+  "models": {
+    "gaussian_nb": {
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.09401862104443123,
+      "nll": 0.15037638200608575,
+      "ece": 0.04937005268136814,
+      "calibrated_brier": 0.13066782333680388,
+      "calibrated_nll": 0.22237979930257054,
+      "calibrated_ece": 0.11309758383259734,
+      "temperature": 2.5,
+      "conformal_coverage": 0.8333333333333334,
+      "conformal_mean_set_size": 0.8518518518518519,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          3,
+          15
+        ]
+      ]
+    },
+    "majority": {
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "calibrated_brier": 0.6666666666666665,
+      "calibrated_nll": 1.0986122886681096,
+      "calibrated_ece": 1.1102230246251565e-16,
+      "temperature": 0.25,
+      "conformal_coverage": 1.0,
+      "conformal_mean_set_size": 3.0,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          18,
+          0,
+          0
+        ]
+      ]
+    },
+    "rules": {
+      "accuracy": 0.7777777777777778,
+      "macro_f1": 0.7585572322414428,
+      "brier": 0.43792777777777797,
+      "nll": 1.1852207871189533,
+      "ece": 0.21222222222222253,
+      "calibrated_brier": 0.3725292185026045,
+      "calibrated_nll": 0.6882966333720129,
+      "calibrated_ece": 0.03793721244577897,
+      "temperature": 2.4250000000000003,
+      "conformal_coverage": 1.0,
+      "conformal_mean_set_size": 3.0,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          2,
+          16,
+          0
+        ],
+        [
+          6,
+          4,
+          8
+        ]
+      ]
+    },
+    "logistic_regression": {
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.10592510956701834,
+      "nll": 0.16738272395170953,
+      "ece": 0.06077059265233492,
+      "calibrated_brier": 0.12769326696317884,
+      "calibrated_nll": 0.21584549377139975,
+      "calibrated_ece": 0.10541852521872942,
+      "temperature": 2.05,
+      "conformal_coverage": 0.8518518518518519,
+      "conformal_mean_set_size": 0.8888888888888888,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          3,
+          15
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.8888888888888888,
+      "macro_f1": 0.888888888888889,
+      "brier": 0.15810146982867224,
+      "nll": 0.24390834209241696,
+      "ece": 0.052314373897707295,
+      "calibrated_brier": 0.16843168033926634,
+      "calibrated_nll": 0.27355823348834496,
+      "calibrated_ece": 0.09445907050304067,
+      "temperature": 1.475,
+      "conformal_coverage": 0.7407407407407407,
+      "conformal_mean_set_size": 0.7777777777777778,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          3
+        ],
+        [
+          0,
+          3,
+          15
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "accuracy": 0.8518518518518519,
+      "macro_f1": 0.8518518518518517,
+      "brier": 0.25108876939996,
+      "nll": 0.45932810196464946,
+      "ece": 0.12874690981419304,
+      "calibrated_brier": 0.19327938251250035,
+      "calibrated_nll": 0.29040063060120846,
+      "calibrated_ece": 0.07138133152874382,
+      "temperature": 2.7,
+      "conformal_coverage": 0.9074074074074074,
+      "conformal_mean_set_size": 1.1296296296296295,
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          4
+        ],
+        [
+          0,
+          4,
+          14
+        ]
+      ]
+    }
+  },
+  "runtime": {
+    "gaussian_nb": {
+      "fit_seconds": 0.0003501999890431762,
+      "predict_seconds_per_sample": 0.00018043703554819027
+    },
+    "majority": {
+      "fit_seconds": 0.00011180003639310598,
+      "predict_seconds_per_sample": 3.000001285087179e-07
+    },
+    "rules": {
+      "fit_seconds": 4.4899992644786835e-05,
+      "predict_seconds_per_sample": 1.82777876034379e-06
+    },
+    "logistic_regression": {
+      "fit_seconds": 0.04743470007088035,
+      "predict_seconds_per_sample": 1.589629661153864e-05
+    },
+    "random_forest": {
+      "fit_seconds": 0.12750139995478094,
+      "predict_seconds_per_sample": 0.00013635740658544279
+    },
+    "gradient_boosting": {
+      "fit_seconds": 1.8980163000524044,
+      "predict_seconds_per_sample": 0.0005161166665385719
+    }
+  },
+  "acquisition": [
+    {
+      "policy": "random",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "random",
+      "budget": 1.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "random",
+      "budget": 2.0,
+      "accuracy": 0.6851851851851852,
+      "macro_f1": 0.6810035842293907,
+      "brier": 0.3984431940670263,
+      "nll": 0.6529690635587043,
+      "ece": 0.13106256344878964,
+      "mean_acquisition_cost": 1.5555555555555556,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8148148148148148,
+      "mean_conformal_set_size": 1.4259259259259258
+    },
+    {
+      "policy": "random",
+      "budget": 3.0,
+      "accuracy": 0.8518518518518519,
+      "macro_f1": 0.8494965553789083,
+      "brier": 0.21220527714565718,
+      "nll": 0.320367619560741,
+      "ece": 0.06897617863443471,
+      "mean_acquisition_cost": 3.0,
+      "median_acquisition_steps": 2.0,
+      "conformal_coverage": 0.7777777777777778,
+      "mean_conformal_set_size": 0.8703703703703703
+    },
+    {
+      "policy": "random",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    },
+    {
+      "policy": "fixed_order",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "fixed_order",
+      "budget": 1.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "fixed_order",
+      "budget": 2.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "fixed_order",
+      "budget": 3.0,
+      "accuracy": 0.9074074074074074,
+      "macro_f1": 0.9038942167974428,
+      "brier": 0.1372024246240114,
+      "nll": 0.23791194095269574,
+      "ece": 0.098642518029716,
+      "mean_acquisition_cost": 3.0,
+      "median_acquisition_steps": 2.0,
+      "conformal_coverage": 0.8703703703703703,
+      "mean_conformal_set_size": 0.9259259259259259
+    },
+    {
+      "policy": "fixed_order",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    },
+    {
+      "policy": "cheapest",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "cheapest",
+      "budget": 1.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "cheapest",
+      "budget": 2.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "cheapest",
+      "budget": 3.0,
+      "accuracy": 0.9074074074074074,
+      "macro_f1": 0.9038942167974428,
+      "brier": 0.1372024246240114,
+      "nll": 0.23791194095269574,
+      "ece": 0.098642518029716,
+      "mean_acquisition_cost": 3.0,
+      "median_acquisition_steps": 2.0,
+      "conformal_coverage": 0.8703703703703703,
+      "mean_conformal_set_size": 0.9259259259259259
+    },
+    {
+      "policy": "cheapest",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    },
+    {
+      "policy": "greedy_information_gain",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "greedy_information_gain",
+      "budget": 1.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "greedy_information_gain",
+      "budget": 2.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "greedy_information_gain",
+      "budget": 3.0,
+      "accuracy": 0.9259259259259259,
+      "macro_f1": 0.9249999999999999,
+      "brier": 0.13560758962697467,
+      "nll": 0.24169847958927934,
+      "ece": 0.11185524205271256,
+      "mean_acquisition_cost": 2.2222222222222223,
+      "median_acquisition_steps": 2.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 0.9444444444444444
+    },
+    {
+      "policy": "greedy_information_gain",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    },
+    {
+      "policy": "cost_adjusted_information_gain",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "cost_adjusted_information_gain",
+      "budget": 1.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "cost_adjusted_information_gain",
+      "budget": 2.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8702702702702704,
+      "brier": 0.18376252179374936,
+      "nll": 0.2907041122317588,
+      "ece": 0.0505874670389051,
+      "mean_acquisition_cost": 1.0,
+      "median_acquisition_steps": 1.0,
+      "conformal_coverage": 0.8888888888888888,
+      "mean_conformal_set_size": 1.0185185185185186
+    },
+    {
+      "policy": "cost_adjusted_information_gain",
+      "budget": 3.0,
+      "accuracy": 0.9074074074074074,
+      "macro_f1": 0.9038942167974428,
+      "brier": 0.1372024246240114,
+      "nll": 0.23791194095269574,
+      "ece": 0.098642518029716,
+      "mean_acquisition_cost": 3.0,
+      "median_acquisition_steps": 2.0,
+      "conformal_coverage": 0.8703703703703703,
+      "mean_conformal_set_size": 0.9259259259259259
+    },
+    {
+      "policy": "cost_adjusted_information_gain",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    },
+    {
+      "policy": "initial_only",
+      "budget": 0.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "initial_only",
+      "budget": 1.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "initial_only",
+      "budget": 2.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "initial_only",
+      "budget": 3.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "initial_only",
+      "budget": 6.0,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "brier": 0.6666666666666665,
+      "nll": 1.0986122886681096,
+      "ece": 1.1102230246251565e-16,
+      "mean_acquisition_cost": 0.0,
+      "median_acquisition_steps": 0.0,
+      "conformal_coverage": 1.0,
+      "mean_conformal_set_size": 3.0
+    },
+    {
+      "policy": "complete",
+      "budget": 6.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.13066782333680388,
+      "nll": 0.22237979930257054,
+      "ece": 0.11309758383259734,
+      "mean_acquisition_cost": 6.0,
+      "median_acquisition_steps": 3.0,
+      "conformal_coverage": 0.8333333333333334,
+      "mean_conformal_set_size": 0.8518518518518519
+    }
+  ],
+  "distribution_shift": [
+    {
+      "severity": 0.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.09401862104443123,
+      "nll": 0.15037638200608575,
+      "ece": 0.04937005268136814
+    },
+    {
+      "severity": 0.5,
+      "accuracy": 0.9259259259259259,
+      "macro_f1": 0.9249999999999999,
+      "brier": 0.118685847870921,
+      "nll": 0.17710020852162597,
+      "ece": 0.1079989960297827
+    },
+    {
+      "severity": 1.0,
+      "accuracy": 0.8333333333333334,
+      "macro_f1": 0.8222222222222223,
+      "brier": 0.22141927561061306,
+      "nll": 0.3328125845678355,
+      "ece": 0.1297747964166992
+    },
+    {
+      "severity": 1.5,
+      "accuracy": 0.7962962962962963,
+      "macro_f1": 0.7753191489361703,
+      "brier": 0.337324048208767,
+      "nll": 0.5838522246984719,
+      "ece": 0.1645606984074158
+    }
+  ],
+  "missingness": [
+    {
+      "rate": 0.0,
+      "accuracy": 0.9444444444444444,
+      "macro_f1": 0.9440559440559441,
+      "brier": 0.09401862104443123,
+      "nll": 0.15037638200608575,
+      "ece": 0.04937005268136814
+    },
+    {
+      "rate": 0.25,
+      "accuracy": 0.9259259259259259,
+      "macro_f1": 0.9268170426065163,
+      "brier": 0.1491314173503603,
+      "nll": 0.237339291416602,
+      "ece": 0.10883346955210475
+    },
+    {
+      "rate": 0.5,
+      "accuracy": 0.8148148148148148,
+      "macro_f1": 0.8112893642305407,
+      "brier": 0.22356899986071413,
+      "nll": 0.3506114794512796,
+      "ece": 0.05520666966100711
+    },
+    {
+      "rate": 0.75,
+      "accuracy": 0.6481481481481481,
+      "macro_f1": 0.6221670802315964,
+      "brier": 0.4013489678808919,
+      "nll": 0.6336903367765802,
+      "ece": 0.0635803759891971
+    }
+  ],
+  "environment": {
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0"
+  },
+  "limitations": [
+    "Synthetic class-conditional Gaussian data",
+    "Single seed",
+    "No operational or simulator validation",
+    "Conformal assumptions cover exchangeable calibration/test rows for each fixed policy-budget pair; not arbitrary shift or adaptive policy selection"
+  ],
+  "active_acquisition": {
+    "policy_count": 31,
+    "budget_levels": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      6.0
+    ],
+    "best_accuracy_at_budget_1": 0.8703703703703703,
+    "complete_evidence_accuracy": 0.9444444444444444
+  },
+  "test": {
+    "accuracy": 0.9444444444444444,
+    "macro_f1": 0.9440559440559441,
+    "brier": 0.09401862104443123,
+    "nll": 0.15037638200608575,
+    "ece": 0.04937005268136814,
+    "calibrated_brier": 0.13066782333680388,
+    "calibrated_nll": 0.22237979930257054,
+    "calibrated_ece": 0.11309758383259734,
+    "temperature": 2.5,
+    "conformal_coverage": 0.8333333333333334,
+    "conformal_mean_set_size": 0.8518518518518519,
+    "confusion_matrix": [
+      [
+        18,
+        0,
+        0
+      ],
+      [
+        0,
+        18,
+        0
+      ],
+      [
+        0,
+        3,
+        15
+      ]
+    ]
+  }
+}
