@@ -122,3 +122,26 @@ def test_live_parameter_changes_preserve_session_and_radio_power_semantics():
                         ("unsupported", 1.0)):
         with pytest.raises(ValueError):
             simulator.set_parameter(name, value)
+
+
+def test_sourced_building_mask_changes_obstructed_links():
+    from src.simulator.building_obstruction import building_height_grid, obstruction_attenuation_db
+    from src.simulator.live_network import GEOGRAPHIC_BOUNDS, LiveNetworkSimulator
+
+    grid = building_height_grid()
+    assert grid.shape == (512, 512)
+    assert grid.max() > 20
+    inside = np.unravel_index(np.argmax(grid), grid.shape)
+    outside = np.argwhere(grid == 0)[0]
+    bounds = GEOGRAPHIC_BOUNDS
+
+    def xy(index):
+        row, col = index
+        lon = bounds["west"] + col / 511 * (bounds["east"] - bounds["west"])
+        lat = bounds["north"] - row / 511 * (bounds["north"] - bounds["south"])
+        return LiveNetworkSimulator._latlon_to_xy(np.asarray(lat), np.asarray(lon))
+
+    blocked = xy(inside)
+    clear = xy(outside)
+    assert np.all(obstruction_attenuation_db(blocked[None, :], np.repeat(blocked[None, :], 9, axis=0)) == 12)
+    assert np.all(obstruction_attenuation_db(clear[None, :], np.repeat(clear[None, :], 9, axis=0)) == 0)
