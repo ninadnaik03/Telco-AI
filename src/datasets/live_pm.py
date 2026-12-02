@@ -19,18 +19,67 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def md5_file(path: str | Path) -> str:
+    """Return an MD5 checksum for source integrity verification, not security."""
+    digest = hashlib.md5()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_dataset_archive(path: str | Path, expected_md5: str) -> dict[str, str]:
+    actual = md5_file(path)
+    if actual.casefold() != expected_md5.casefold():
+        raise ValueError(f"Dataset_01 archive MD5 mismatch: expected {expected_md5}, got {actual}")
+    return {"md5": actual, "sha256": sha256_file(path)}
+
+
 def read_live_pm_csv(path: str | Path) -> pd.DataFrame:
     frame = pd.read_csv(path, low_memory=False, dtype={"Base station": "string"})
     missing = set(REQUIRED_COLUMNS).difference(frame.columns)
     if missing:
         raise ValueError(f"PM CSV is missing required columns: {sorted(missing)}")
+    input_rows = len(frame)
     frame["Timestamp"] = pd.to_datetime(frame["Timestamp"], utc=True, errors="coerce")
+    invalid_timestamps = int(frame["Timestamp"].isna().sum())
     frame = frame.dropna(subset=["Timestamp"]).copy()
-    frame["Sector"] = pd.to_numeric(frame["Sector"], errors="coerce").astype("Int64")
+    station = frame["Base station"].str.strip()
+    if station.isna().any() or station.eq("").any():
+        raise ValueError("Base station identifiers must be present and non-empty")
+    frame["Base station"] = station
+    sector = pd.to_numeric(frame["Sector"], errors="coerce")
+    sector_values = sector.to_numpy(dtype=float, na_value=np.nan)
+    if not np.isfinite(sector_values).all() or not np.equal(sector_values, np.floor(sector_values)).all():
+        raise ValueError("Sector identifiers must be finite integers")
+    frame["Sector"] = sector.astype("Int64")
+    duplicate_keys = frame.duplicated(["Base station", "Sector", "Timestamp"], keep=False)
+    if duplicate_keys.any():
+        raise ValueError(f"duplicate base station/sector/timestamp keys: {int(duplicate_keys.sum())}")
+    nonfinite_counts: dict[str, int] = {}
+    zero_counts: dict[str, int] = {}
     for column in frame.columns:
         if column not in REQUIRED_COLUMNS:
             frame[column] = pd.to_numeric(frame[column], errors="coerce")
-    return frame.sort_values(["Base station", "Sector", "Timestamp"], kind="stable").reset_index(drop=True)
+            values = frame[column].to_numpy(dtype=float, na_value=np.nan)
+            invalid = ~np.isfinite(values) & ~np.isnan(values)
+            nonfinite_counts[column] = int(invalid.sum())
+            if invalid.any():
+                frame.loc[invalid, column] = np.nan
+            zero_counts[column] = int((frame[column] == 0).sum())
+    frame = frame.sort_values(["Base station", "Sector", "Timestamp"], kind="stable").reset_index(drop=True)
+    frame.attrs["integrity"] = {
+        "input_rows": input_rows,
+        "invalid_timestamp_rows_dropped": invalid_timestamps,
+        "invalid_station_identifiers": 0,
+        "invalid_sector_identifiers": 0,
+        "duplicate_entity_timestamp_keys": 0,
+        "nonfinite_kpi_values": nonfinite_counts,
+        "zero_values_by_kpi": zero_counts,
+        "zero_semantics": "source-defined; zeros retained, not reinterpreted",
+        "sort_order": ["Base station", "Sector", "Timestamp"],
+    }
+    return frame
 
 
 def _cluster_interval(values: list[float], seed: int = 42, replicates: int = 10000) -> list[float] | None:
@@ -118,5 +167,6 @@ def summarize_live_pm(path: str | Path, technology: str) -> tuple[pd.DataFrame, 
         "target_missing": int(frame[target].isna().sum()), "target_min": float(valid_target.min()),
         "target_median": float(valid_target.median()), "target_max": float(valid_target.max()),
         "supervised_fault_labels": False, "label_status": "no fault/anomaly ground truth; not used for fault diagnosis",
+        "integrity": frame.attrs.get("integrity", {}),
         "forecast": evaluate_one_step_forecast(frame, target)}
     return frame, summary

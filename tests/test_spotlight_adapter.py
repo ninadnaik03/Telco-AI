@@ -24,3 +24,39 @@ def test_spotlight_adapter_aligns_cross_layer_rows_and_source_intervals(tmp_path
     assert sample.observations["anomaly_window"].tolist() == [False, True]
     assert sample.metadata["source"] == "SpotLight public sample"
     assert sample.metadata["label_semantics"] == "timestamp interval; anomaly subtype not asserted"
+
+
+def test_spotlight_online_alignment_never_uses_future_platform_observations(tmp_path):
+    base = pd.Timestamp("2024-02-15T05:30:00Z")
+    pd.DataFrame({"timestamp": [base.isoformat(), (base + pd.Timedelta(seconds=1)).isoformat()],
+                  "radio_kpi": [1.0, 2.0]}).to_csv(tmp_path / "radio.csv", index=False)
+    pd.DataFrame({"timestamp": [(base + pd.Timedelta(milliseconds=200)).isoformat(),
+                                 (base + pd.Timedelta(milliseconds=800)).isoformat()],
+                  "cpu": [0.2, 0.8]}).to_csv(tmp_path / "platform.csv", index=False)
+    (tmp_path / "label").write_text("0,0\n", encoding="utf-8")
+
+    sample = load_spotlight_sample(tmp_path, alignment_tolerance="500ms", alignment_method="backward")
+
+    rows = sample.observations
+    assert pd.isna(rows.loc[0, "platform__cpu"])
+    assert rows.loc[1, "platform__cpu"] == 0.8
+    assert pd.isna(rows.loc[0, "platform_source_timestamp"])
+    assert rows.loc[0, "platform_missing"]
+    assert rows["alignment_method"].eq("backward").all()
+    matched = rows["platform_source_timestamp"].notna()
+    assert (rows.loc[matched, "platform_source_timestamp"] <= rows.loc[matched, "radio_source_timestamp"]).all()
+
+
+def test_spotlight_backward_alignment_retains_source_times_and_age(tmp_path):
+    base = pd.Timestamp("2024-02-15T05:30:00Z")
+    pd.DataFrame({"timestamp": [base.isoformat()], "radio_kpi": [1.0]}).to_csv(tmp_path / "radio.csv", index=False)
+    pd.DataFrame({"timestamp": [(base - pd.Timedelta(milliseconds=200)).isoformat()], "cpu": [0.2]}).to_csv(tmp_path / "platform.csv", index=False)
+    (tmp_path / "label").write_text("0,0\n", encoding="utf-8")
+
+    row = load_spotlight_sample(tmp_path, alignment_tolerance="500ms", alignment_method="backward").observations.iloc[0]
+
+    assert row["radio_source_timestamp"] == base
+    assert row["platform_source_timestamp"] == base - pd.Timedelta(milliseconds=200)
+    assert row["alignment_offset_ms"] == -200
+    assert row["platform_age_seconds"] == 0.2
+    assert not row["platform_missing"]
