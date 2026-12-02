@@ -4,7 +4,8 @@ import sys
 
 import numpy as np
 
-from scripts.run_synthetic_benchmark import _label_indices, generate_dataset, stratified_splits
+import scripts.run_synthetic_benchmark as benchmark
+from scripts.run_synthetic_benchmark import POLICIES, _label_indices, generate_dataset, stratified_splits
 
 
 def test_synthetic_benchmark_writes_reproducible_metrics(tmp_path):
@@ -53,3 +54,25 @@ def test_seed_43_class_labels_map_into_probability_column_range():
 
     assert encoded.min() == 0
     assert encoded.max() == 2
+
+
+def test_shift_severity_is_measured_in_generator_standard_deviations():
+    x = np.zeros((1, 3))
+
+    shifted = benchmark.apply_sinr_shift(x, 1.5)
+
+    assert shifted[0, 0] == 1.5 * 3.0
+
+
+def test_policy_count_is_separate_from_policy_budget_configurations(tmp_path):
+    output = tmp_path / "results.json"
+    completed = subprocess.run([sys.executable, "scripts/run_synthetic_benchmark.py", "--seed", "17",
+                                "--output", str(output)], capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(output.read_text(encoding="utf-8"))
+    manifest = json.loads((tmp_path / "experiment_manifest.json").read_text(encoding="utf-8"))
+
+    assert result["active_acquisition"]["policy_count"] == len(POLICIES)
+    assert result["active_acquisition"]["policy_budget_config_count"] == 31
+    assert manifest["config"]["policy_count"] == len(POLICIES)
+    assert manifest["config"]["policy_budget_config_count"] == 31

@@ -1,0 +1,105 @@
+{
+  "experiment_id": "live-pm-dataset01-next-step-forecast-v1",
+  "dataset": {
+    "name": "Performance Management Counters from Live 5G, 4G and 2G Radio Access Network",
+    "source_url": "https://zenodo.org/records/17815388",
+    "doi": "10.5281/zenodo.17815388",
+    "version": "v1",
+    "article_doi": "10.1038/s41597-026-07723-0",
+    "license": "CC BY 4.0",
+    "accessed_at": "2026-12-02T07:13:31.767425+00:00",
+    "subset": "Dataset_01: LTE 2100 MHz and NR 1800 MHz",
+    "archive_expected_md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
+    "archive": {
+      "name": "Dataset_01.zip",
+      "bytes": 8333223,
+      "md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
+      "sha256": "e54a08b7df91526a02b3c214cd54bb42e0ddd938fe4d00e4e91ce44fc6c7abae"
+    }
+  },
+  "task": "per-sector one-step 15-minute RB-utilization forecasting; no supervised fault labels",
+  "methods": [
+    "persistence: previous observed value",
+    "training-sector-median: median of that sector's chronological training prefix"
+  ],
+  "split": "within each base-station/sector group, first 80% of rows for train and final 20% for test; evaluate only exactly 15-minute adjacent test pairs",
+  "confidence_interval_unit": "base station cluster; percentile bootstrap over station-level paired MAE differences",
+  "results": {
+    "LTE": {
+      "source_file": "Dataset_01_LTE_2100.csv",
+      "sha256": "295360ceb081973fe34a137177ac64a83ac8d6663b6f8c5b3d215439f286a3fd",
+      "technology": "LTE",
+      "records": 151026,
+      "features": 16,
+      "base_stations": 25,
+      "base_station_sector_pairs": 75,
+      "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+      "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+      "cadence_documented_minutes": 15,
+      "target": "4G RB utilization",
+      "target_units": "%",
+      "target_nonmissing": 134429,
+      "target_missing": 16597,
+      "target_min": 0.0,
+      "target_median": 7.29,
+      "target_max": 96.7,
+      "supervised_fault_labels": false,
+      "label_status": "no fault/anomaly ground truth; not used for fault diagnosis",
+      "forecast": {
+        "target": "4G RB utilization",
+        "target_units": "%",
+        "test_pairs": 26261,
+        "independent_base_stations": 24,
+        "persistence_mae": 3.1615349758196567,
+        "train_sector_median_mae": 5.69290259319904,
+        "base_station_mean_persistence_mae": 3.121234111001962,
+        "base_station_mean_median_mae": 5.611478930220286,
+        "base_station_bootstrap_95pct_ci_mae_difference_persistence_minus_median": [
+          -3.089316578131793,
+          -1.932239507514462
+        ]
+      }
+    },
+    "NR": {
+      "source_file": "Dataset_01_NR_1800.csv",
+      "sha256": "56e9f080ae1ad265333d6151877bc268f3fcde378d80d9f692a7ef43b8bab3a3",
+      "technology": "NR",
+      "records": 151026,
+      "features": 16,
+      "base_stations": 25,
+      "base_station_sector_pairs": 75,
+      "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+      "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+      "cadence_documented_minutes": 15,
+      "target": "5G RB utilization",
+      "target_units": "%",
+      "target_nonmissing": 147470,
+      "target_missing": 3556,
+      "target_min": 0.0,
+      "target_median": 2.94,
+      "target_max": 91.34,
+      "supervised_fault_labels": false,
+      "label_status": "no fault/anomaly ground truth; not used for fault diagnosis",
+      "forecast": {
+        "target": "5G RB utilization",
+        "target_units": "%",
+        "test_pairs": 29515,
+        "independent_base_stations": 24,
+        "persistence_mae": 0.8920118583770965,
+        "train_sector_median_mae": 1.2893237336947314,
+        "base_station_mean_persistence_mae": 0.9159502665983968,
+        "base_station_mean_median_mae": 1.3427069870242478,
+        "base_station_bootstrap_95pct_ci_mae_difference_persistence_minus_median": [
+          -0.7194045149377936,
+          -0.2024779412709836
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Operational PM counters are anonymized and time-aggregated to 15-minute intervals.",
+    "No fault/anomaly labels are present; these results are forecasting only, not diagnosis or fault detection.",
+    "RB utilization depends on carrier bandwidth; Dataset_01 contains LTE 2100 MHz and NR 1800 MHz only.",
+    "Sector observations are correlated; station-cluster bootstrap is used for the paired comparison."
+  ]
+}

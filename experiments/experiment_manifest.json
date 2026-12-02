@@ -1,5 +1,5 @@
 {
-  "revision": "c0c61108b07ab14ebb302e9a5154874c975c244c-worktree-06dcc66b199624d67ade1ddcd6749a029eba85d76cd581c3dba7d2d5c060da6b",
+  "revision": "597f42cf1ae15ead8d8d0c86a3a47974374956d4-worktree-5172374ce2c6c3cbc1947008f47614660e22e65755955e73ffcd7d94d54d0832",
   "seed": 42,
   "config": {
     "samples_per_class": 90,
@@ -29,6 +29,26 @@
       "cost_adjusted_information_gain",
       "initial_only",
       "complete"
+    ],
+    "policy_count": 7,
+    "policy_budget_config_count": 31,
+    "calibration_size_examples": [
+      3,
+      6,
+      9,
+      15,
+      27
+    ],
+    "regularized_temperature_penalty_log_t_squared": 0.5,
+    "feature_order": [
+      "sinr_db",
+      "prb_utilization_pct",
+      "bler_pct"
+    ],
+    "class_order": [
+      "congestion",
+      "coverage",
+      "interference"
     ]
   },
   "dataset_provenance": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
