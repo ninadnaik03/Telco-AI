@@ -27,6 +27,9 @@ src/telemetry/      typed evidence records
 src/diagnosis/      probabilistic models and diagnosis pipeline
 src/uncertainty/    calibration, proper scores, and conformal sets
 src/acquisition/    budgeted hidden-measurement environment and policies
+src/forecasting/    exact-pairing multi-horizon PM forecasting
+src/synthetic/      correlated temporal synthetic fault episodes
+src/api/            typed FastAPI research endpoints and event records
 src/datasets/       dataset interfaces and local adapters
 src/rag/            preserved legacy RAG baseline
 scripts/            reproducible experiment runners
@@ -34,7 +37,7 @@ experiments/        versioned results, manifests, caches, and figures
 tests/              regression and research pipeline tests
 ```
 
-The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The older `src/simulator.py` is a demonstration and is not 5G-LENA or a digital twin. ns-3/5G-LENA and the API layer are not installed or implemented in this increment.
+The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The older `src/simulator.py` is a demonstration and is not 5G-LENA or a digital twin. The Phase IV FastAPI research service exposes saved forecast artifacts and simulated hidden-evidence diagnostic sessions; it is not a network control plane. Start it with `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000`. See [research status](docs/research-status.md) for endpoint scope and limitations. A runnable ns-3/5G-LENA toolchain was not available in the checked environment.
 
 ## Attribution
 

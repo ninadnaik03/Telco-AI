@@ -1,0 +1,85 @@
+{
+  "experiment_id": "correlated-temporal-faults-v1",
+  "seed": 43,
+  "configuration": {
+    "episodes": 900,
+    "steps": 64
+  },
+  "output": "experiments\\synthetic\\correlated_temporal_seed43.json",
+  "disclosure": "controlled synthetic structural experiment; not physical simulation or network data",
+  "protocol": {
+    "split_unit": "episode_id",
+    "split_counts": {
+      "train": 471,
+      "validation": 75,
+      "calibration": 75,
+      "test": 279
+    },
+    "split_episode_sha256": {
+      "train": "b2d76a390c9bc88923cdb063153230b3bd4d1bedabc339d7fe2a92c1138aabff",
+      "validation": "409aa7585f2da0812d61309fdb77f5c0c4a4512edddd60cab784189a8928b3ad",
+      "calibration": "e05ef186391423a8692b727a8aeb281c0dc2bbcb012167d8ab8f41797df431b2",
+      "test": "98aee092b02ce9ff86a423748ee8be3aa40d3fe2b457d3c8a8a13b6d2b678167"
+    },
+    "training_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck"
+    ],
+    "validation_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck"
+    ],
+    "test_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck",
+      "unknown_capacity_drift"
+    ],
+    "unknown_categories_excluded_from_training": [
+      "unknown_capacity_drift"
+    ],
+    "per_label_threshold_selection": "validation episodes only; F1 grid 0.1 through 0.9",
+    "reject_threshold_selection": "5th percentile of validation known-episode confidence",
+    "model": "100-tree random forest with one binary head per fault; probabilities averaged across episode steps",
+    "diagnostic_window_steps_per_episode": 8,
+    "fit_seconds": 11.989263700001175,
+    "scenario_test_episode_counts": {
+      "compute_contention": 21,
+      "congestion": 22,
+      "coverage": 22,
+      "coverage_congestion": 22,
+      "healthy": 20,
+      "interference": 21,
+      "interference_transport": 23,
+      "transport_bottleneck": 18,
+      "unknown_capacity_drift": 110
+    },
+    "generator_assumptions": [
+      "latent demand, radio, interference, transport, compute and mobility states follow AR(1) trajectories",
+      "KPI observations share latent causes and have demand-dependent noise",
+      "SINR/CQI/BLER/utilization are bounded to documented synthetic ranges",
+      "unknown_capacity_drift jointly changes radio and transport conditions and is entirely held out"
+    ]
+  },
+  "figures": [
+    "experiments\\synthetic\\correlated_temporal_seed43_per_label_f1.png",
+    "experiments\\synthetic\\correlated_temporal_seed43_unknown_fault_detection.png"
+  ]
+}

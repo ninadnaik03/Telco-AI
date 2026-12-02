@@ -1,0 +1,239 @@
+"""Typed FastAPI service for real forecast artifacts and hidden-evidence sessions."""
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import uuid
+from typing import Any, Literal
+
+import numpy as np
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
+
+from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
+from src.diagnosis.model import GaussianDiagnosticModel
+from src.synthetic.temporal_faults import FEATURES, generate_episodes, split_episode_ids
+
+
+UNITS = {"traffic_demand": "normalized synthetic index", "sinr_db": "dB", "cqi_index": "index",
+         "bler_pct": "%", "prb_utilization_pct": "%", "throughput_mbps": "Mbps", "latency_ms": "ms",
+         "queue_occupancy": "normalized synthetic index", "retransmission_rate_pct": "%",
+         "radio_capacity": "normalized synthetic capacity", "transport_capacity": "normalized synthetic capacity",
+         "compute_availability": "normalized synthetic availability", "mobility_index": "normalized synthetic index"}
+DEFAULT_COSTS = {name: 1.0 for name in FEATURES}
+DEFAULT_DELAYS = {name: 60.0 + index * 30 for index, name in enumerate(FEATURES)}
+FEATURE_GROUPS = {name: ("radio" if name in {"sinr_db", "cqi_index", "bler_pct", "prb_utilization_pct", "radio_capacity"}
+                         else "transport" if name in {"throughput_mbps", "latency_ms", "queue_occupancy", "transport_capacity"}
+                         else "compute" if name == "compute_availability" else "context") for name in FEATURES}
+
+
+class CreateDiagnosticSession(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    hidden_measurements: dict[str, float]
+    initial_measurements: list[str] = Field(default_factory=list)
+    measurement_costs: dict[str, float] = Field(default_factory=dict)
+    delays_seconds: dict[str, float] = Field(default_factory=dict)
+    unavailable_measurements: list[str] = Field(default_factory=list)
+    failed_measurements: list[str] = Field(default_factory=list)
+    measurement_budget: float = 8.0
+    time_budget_seconds: float = 900.0
+    max_freshness_seconds: float = 600.0
+
+
+class DiagnosticSessionResponse(BaseModel):
+    session_id: str
+    status: str
+    decision: str | None
+    evidence: dict[str, float]
+    current_hypotheses: dict[str, float]
+    confidence: float
+    recommended_action: str
+    available_measurements: list[str]
+    pending_measurements: list[str]
+    spent_budget: float
+    remaining_budget: float
+    elapsed_seconds: float
+    remaining_time_seconds: float
+
+
+class DiagnosticEvent(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    schema_version: str
+    event_type: str
+    event_time: str
+
+
+def _fit_demo_model(episodes: int, steps: int, seed: int) -> GaussianDiagnosticModel:
+    data = generate_episodes(n_episodes=episodes, steps=steps, seed=seed)
+    split = split_episode_ids(data, seed=seed)
+    rows = data.loc[data["episode_id"].astype(str).isin(split["train"]) & ~data["unknown_fault"]]
+    return GaussianDiagnosticModel().fit(rows[list(FEATURES)].to_numpy(dtype=float),
+                                         rows["scenario_id"].to_numpy(), FEATURES)
+
+
+def create_app(*, repository_root: str | Path | None = None, forecast_results_path: str | Path | None = None,
+               training_episodes: int = 240, training_steps: int = 24, seed: int = 42) -> FastAPI:
+    root = Path(repository_root) if repository_root else Path(__file__).resolve().parents[2]
+    registry_path = root / "docs" / "dataset-registry.json"
+    forecast_path = Path(forecast_results_path) if forecast_results_path else root / "experiments" / "external" / "live_pm_multi_horizon.json"
+    spotlight_path = root / "experiments" / "external" / "spotlight_sample_validation.json"
+    model = _fit_demo_model(training_episodes, training_steps, seed)
+    sessions: dict[str, dict[str, Any]] = {}
+    app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
+                  description="Research-only forecasts and hidden-evidence diagnostic session replay.")
+
+    def session_state(session_id: str) -> dict[str, Any]:
+        if session_id not in sessions:
+            raise HTTPException(status_code=404, detail="diagnostic session not found")
+        session = sessions[session_id]
+        env: SequentialMeasurementEnvironment = session["environment"]
+        probabilities = model.predict_proba_mapping(env.observations)
+        label, confidence = max(probabilities.items(), key=lambda item: item[1])
+        recommended = "accept" if confidence >= 0.75 else "continue_or_abstain"
+        requested = {event.get("measurement_id") for event in env.events if event["event_type"] == "MeasurementRequested"}
+        requested.update(event.get("measurement_id") for event in env.events if event["event_type"] == "MeasurementFailed")
+        available = [name for name in FEATURES if name not in requested and name not in session["unavailable"]]
+        elapsed = (env.current_time - env.started_at).total_seconds()
+        return {"session_id": session_id, "status": "completed" if session["decision"] else "active",
+                "decision": session["decision"], "evidence": env.observations, "current_hypotheses": probabilities,
+                "confidence": float(confidence), "recommended_action": recommended,
+                "available_measurements": available, "pending_measurements": list(env.pending_measurements),
+                "spent_budget": env.spent_budget, "remaining_budget": env.remaining_budget,
+                "elapsed_seconds": elapsed, "remaining_time_seconds": env.remaining_time_seconds,
+                "_top_hypothesis": label}
+
+    @app.get("/v1/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "api_version": "1.0.0", "model": "synthetic Gaussian diagnostic baseline"}
+
+    @app.get("/v1/datasets")
+    def datasets() -> dict[str, Any]:
+        if not registry_path.is_file():
+            raise HTTPException(status_code=404, detail="dataset registry not found")
+        return json.loads(registry_path.read_text(encoding="utf-8"))
+
+    @app.get("/v1/experiments")
+    def experiments() -> dict[str, Any]:
+        paths = [root / "experiments" / "external" / "live_pm_dataset01.json",
+                 root / "experiments" / "external" / "live_pm_multi_horizon.json",
+                 root / "experiments" / "synthetic_active_results.json",
+                 root / "experiments" / "synthetic" / "correlated_temporal_seed42.json"]
+        return {"results": [{"name": path.stem, "path": str(path.relative_to(root)), "available": path.is_file()}
+                             for path in paths]}
+
+    @app.get("/v1/forecasts/{technology}/{horizon}")
+    def forecast(technology: str, horizon: str) -> dict[str, Any]:
+        if not forecast_path.is_file():
+            raise HTTPException(status_code=404, detail="multi-horizon forecast experiment has not been run")
+        data = json.loads(forecast_path.read_text(encoding="utf-8"))
+        tech = technology.upper()
+        try:
+            return {"technology": tech, "horizon": horizon,
+                    **data["technologies"][tech]["forecast"]["horizons"][horizon]}
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail="forecast result not found") from error
+
+    @app.get("/v1/replay/spotlight-sample")
+    def spotlight_replay() -> dict[str, Any]:
+        if not spotlight_path.is_file():
+            raise HTTPException(status_code=404, detail="SpotLight replay summary not found")
+        return json.loads(spotlight_path.read_text(encoding="utf-8"))
+
+    @app.post("/v1/diagnostic-sessions", status_code=status.HTTP_201_CREATED, response_model=DiagnosticSessionResponse)
+    def create_session(payload: CreateDiagnosticSession) -> dict[str, Any]:
+        hidden = payload.hidden_measurements
+        if set(hidden) != set(FEATURES) or any(not np.isfinite(float(value)) for value in hidden.values()):
+            raise HTTPException(status_code=422, detail="hidden_measurements must contain one finite value for every known feature")
+        costs = {**DEFAULT_COSTS, **payload.measurement_costs}
+        delays = {**DEFAULT_DELAYS, **payload.delays_seconds}
+        unavailable = set(payload.unavailable_measurements)
+        failed = set(payload.failed_measurements)
+        initial = set(payload.initial_measurements)
+        if any(set(values).difference(FEATURES) for values in (payload.measurement_costs, payload.delays_seconds,
+                                                               unavailable, failed, initial)):
+            raise HTTPException(status_code=422, detail="costs/delays contain unknown measurement names")
+        if any(not np.isfinite(value) or value < 0 for value in costs.values()) or any(
+            not np.isfinite(value) or value < 0 for value in delays.values()):
+            raise HTTPException(status_code=422, detail="measurement costs and delays must be finite and non-negative")
+        if initial.intersection(unavailable | failed):
+            raise HTTPException(status_code=422, detail="initial measurements must be available and successful")
+        if any(not np.isfinite(value) or value < 0 for value in (payload.measurement_budget, payload.time_budget_seconds,
+                                                                  payload.max_freshness_seconds)):
+            raise HTTPException(status_code=422, detail="budgets and freshness must be finite and non-negative")
+        now = datetime.now(timezone.utc)
+        plans = []
+        for name in FEATURES:
+            plan = MeasurementPlan(measurement_id=name, value=hidden[name], units=UNITS[name], source_entity="synthetic-cell-1",
+                source_timestamp=now, cost=costs[name], delay_seconds=delays[name],
+                freshness_limit_seconds=payload.max_freshness_seconds, available=name not in unavailable,
+                will_fail=name in failed, group=FEATURE_GROUPS[name], group_cost=0.25)
+            if name in initial:
+                plan = replace(plan, delay_seconds=0.0)
+            plans.append(plan)
+        try:
+            env = SequentialMeasurementEnvironment(plans, payload.measurement_budget, payload.time_budget_seconds,
+                                                   now, payload.max_freshness_seconds)
+            for name in FEATURES:
+                if name in initial:
+                    env.request(name)
+                    env.advance_next()
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        session_id = uuid.uuid4().hex
+        sessions[session_id] = {"environment": env, "decision": None, "unavailable": unavailable,
+                                "decision_events": []}
+        return session_state(session_id)
+
+    @app.get("/v1/diagnostic-sessions/{session_id}", response_model=DiagnosticSessionResponse)
+    def get_session(session_id: str) -> dict[str, Any]:
+        return session_state(session_id)
+
+    @app.post("/v1/diagnostic-sessions/{session_id}/measurements/{measurement_id}/request", status_code=status.HTTP_202_ACCEPTED)
+    def request_measurement(session_id: str, measurement_id: str) -> dict[str, Any]:
+        state = session_state(session_id)
+        if state["decision"]:
+            raise HTTPException(status_code=409, detail="diagnostic session is complete")
+        try:
+            return sessions[session_id]["environment"].request(measurement_id)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.post("/v1/diagnostic-sessions/{session_id}/advance")
+    def advance_session(session_id: str) -> dict[str, Any]:
+        state = session_state(session_id)
+        if state["decision"]:
+            raise HTTPException(status_code=409, detail="diagnostic session is complete")
+        event = sessions[session_id]["environment"].advance_next()
+        return {"event": event, "state": session_state(session_id)}
+
+    @app.get("/v1/diagnostic-sessions/{session_id}/events", response_model=list[DiagnosticEvent])
+    def session_events(session_id: str) -> list[dict[str, Any]]:
+        state = session_state(session_id)
+        session = sessions[session_id]
+        return state and session["environment"].events + session["decision_events"]
+
+    @app.post("/v1/diagnostic-sessions/{session_id}/decision")
+    def decide(session_id: str, choice: Literal["accept", "abstain"]) -> dict[str, Any]:
+        state = session_state(session_id)
+        if state["decision"]:
+            raise HTTPException(status_code=409, detail="diagnostic session is complete")
+        if state["pending_measurements"]:
+            raise HTTPException(status_code=409, detail="wait for pending measurements before deciding")
+        if choice == "accept" and state["confidence"] < 0.75:
+            raise HTTPException(status_code=409, detail="current confidence is below the synthetic demo acceptance threshold")
+        session = sessions[session_id]
+        session["decision"] = choice
+        event_type = "DiagnosisAccepted" if choice == "accept" else "DiagnosisAbstained"
+        event = {"schema_version": "telco-ai.event.v1", "event_type": event_type,
+                 "event_time": session["environment"].current_time.isoformat(),
+                 "hypothesis": state["_top_hypothesis"] if choice == "accept" else None,
+                 "confidence": state["confidence"], "evidence_features": list(state["evidence"])}
+        session["decision_events"].append(event)
+        return session_state(session_id)
+
+    return app
+
+
+app = create_app()
