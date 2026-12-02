@@ -18,9 +18,24 @@ class HiddenMeasurementEnvironment:
     unavailable: set[str] | None = None
 
     def __post_init__(self) -> None:
-        if self.budget < 0 or any(value < 0 for value in self.costs.values()):
-            raise ValueError("budget and measurement costs must be non-negative")
+        try:
+            self.budget = float(self.budget)
+            self.costs = {str(name): float(value) for name, value in self.costs.items()}
+        except (TypeError, ValueError, AttributeError) as error:
+            raise ValueError("budget and measurement costs must be numeric") from error
+        if not np.isfinite(self.budget) or self.budget < 0:
+            raise ValueError("budget must be finite and non-negative")
+        if not self.feature_names or any(not isinstance(name, str) or not name.strip() for name in self.feature_names):
+            raise ValueError("feature_names must be non-empty strings")
+        if len(set(self.feature_names)) != len(self.feature_names):
+            raise ValueError("feature_names must be non-empty and unique")
+        if set(self.costs) != set(self.feature_names):
+            raise ValueError("every feature must have exactly one cost and no unknown costs")
+        if any(not np.isfinite(value) or value < 0 for value in self.costs.values()):
+            raise ValueError("measurement costs must be finite and non-negative")
         self.unavailable = set(self.unavailable or ())
+        if not self.unavailable.issubset(self.feature_names):
+            raise ValueError("unavailable measurements must be known features")
         self._hidden: dict[str, float] = {}
         self._observed: dict[str, float] = {}
         self.spent = 0.0
@@ -83,7 +98,7 @@ def run_policy(
         elif policy == "cheapest":
             choice = min(candidates, key=lambda f: (costs.get(f, 0), order.index(f)))
         elif policy in {"greedy_information_gain", "cost_adjusted_information_gain"}:
-            recommendation = acquirer.recommend(evidence)
+            recommendation = acquirer.recommend(evidence, feasible_measurements=set(candidates))
             choice = recommendation.measurement
             if choice not in candidates:
                 break

@@ -2,7 +2,7 @@
   "experiment_id": "synthetic-ran-active-v2",
   "dataset": "synthetic-ran-faults-v1",
   "dataset_disclosure": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
-  "revision": "c0c61108b07ab14ebb302e9a5154874c975c244c-worktree-06dcc66b199624d67ade1ddcd6749a029eba85d76cd581c3dba7d2d5c060da6b",
+  "revision": "597f42cf1ae15ead8d8d0c86a3a47974374956d4-worktree-5172374ce2c6c3cbc1947008f47614660e22e65755955e73ffcd7d94d54d0832",
   "seed": 43,
   "seed_scope": "one deterministic seed; intervals across independent seeds not estimated",
   "features": [
@@ -11,9 +11,9 @@
     "bler_pct"
   ],
   "classes": [
-    "interference",
     "congestion",
-    "coverage"
+    "coverage",
+    "interference"
   ],
   "measurement_costs": {
     "sinr_db": 1.0,
@@ -222,28 +222,28 @@
   },
   "runtime": {
     "gaussian_nb": {
-      "fit_seconds": 0.0003501999890431762,
-      "predict_seconds_per_sample": 0.00018043703554819027
+      "fit_seconds": 0.00031230004969984293,
+      "predict_seconds_per_sample": 0.00013285185236276852
     },
     "majority": {
-      "fit_seconds": 0.00011180003639310598,
-      "predict_seconds_per_sample": 3.000001285087179e-07
+      "fit_seconds": 9.060010779649019e-05,
+      "predict_seconds_per_sample": 7.537029752576793e-07
     },
     "rules": {
-      "fit_seconds": 4.4899992644786835e-05,
-      "predict_seconds_per_sample": 1.82777876034379e-06
+      "fit_seconds": 4.39999857917428e-05,
+      "predict_seconds_per_sample": 1.6962962776974396e-06
     },
     "logistic_regression": {
-      "fit_seconds": 0.04743470007088035,
-      "predict_seconds_per_sample": 1.589629661153864e-05
+      "fit_seconds": 0.04423859994858503,
+      "predict_seconds_per_sample": 6.237037100449756e-06
     },
     "random_forest": {
-      "fit_seconds": 0.12750139995478094,
-      "predict_seconds_per_sample": 0.00013635740658544279
+      "fit_seconds": 0.1642377000534907,
+      "predict_seconds_per_sample": 0.00017146111026199328
     },
     "gradient_boosting": {
-      "fit_seconds": 1.8980163000524044,
-      "predict_seconds_per_sample": 0.0005161166665385719
+      "fit_seconds": 1.9940863999072462,
+      "predict_seconds_per_sample": 0.0003175277788950889
     }
   },
   "acquisition": [
@@ -484,15 +484,15 @@
     {
       "policy": "greedy_information_gain",
       "budget": 3.0,
-      "accuracy": 0.9259259259259259,
-      "macro_f1": 0.9249999999999999,
-      "brier": 0.13560758962697467,
-      "nll": 0.24169847958927934,
-      "ece": 0.11185524205271256,
-      "mean_acquisition_cost": 2.2222222222222223,
+      "accuracy": 0.9074074074074074,
+      "macro_f1": 0.9038942167974428,
+      "brier": 0.1372024246240114,
+      "nll": 0.23791194095269574,
+      "ece": 0.098642518029716,
+      "mean_acquisition_cost": 3.0,
       "median_acquisition_steps": 2.0,
-      "conformal_coverage": 0.8888888888888888,
-      "mean_conformal_set_size": 0.9444444444444444
+      "conformal_coverage": 0.8703703703703703,
+      "mean_conformal_set_size": 0.9259259259259259
     },
     {
       "policy": "greedy_information_gain",
@@ -654,6 +654,8 @@
   "distribution_shift": [
     {
       "severity": 0.0,
+      "severity_units": "generator_standard_deviations",
+      "sinr_shift_db": 0.0,
       "accuracy": 0.9444444444444444,
       "macro_f1": 0.9440559440559441,
       "brier": 0.09401862104443123,
@@ -662,27 +664,33 @@
     },
     {
       "severity": 0.5,
+      "severity_units": "generator_standard_deviations",
+      "sinr_shift_db": 1.5,
       "accuracy": 0.9259259259259259,
       "macro_f1": 0.9249999999999999,
-      "brier": 0.118685847870921,
-      "nll": 0.17710020852162597,
-      "ece": 0.1079989960297827
+      "brier": 0.10138388404477715,
+      "nll": 0.15676947907022976,
+      "ece": 0.04866104887355991
     },
     {
       "severity": 1.0,
-      "accuracy": 0.8333333333333334,
-      "macro_f1": 0.8222222222222223,
-      "brier": 0.22141927561061306,
-      "nll": 0.3328125845678355,
-      "ece": 0.1297747964166992
+      "severity_units": "generator_standard_deviations",
+      "sinr_shift_db": 3.0,
+      "accuracy": 0.8703703703703703,
+      "macro_f1": 0.8652766639935846,
+      "brier": 0.16594293526764353,
+      "nll": 0.2413067576228574,
+      "ece": 0.09281688618267021
     },
     {
       "severity": 1.5,
-      "accuracy": 0.7962962962962963,
-      "macro_f1": 0.7753191489361703,
-      "brier": 0.337324048208767,
-      "nll": 0.5838522246984719,
-      "ece": 0.1645606984074158
+      "severity_units": "generator_standard_deviations",
+      "sinr_shift_db": 4.5,
+      "accuracy": 0.8333333333333334,
+      "macro_f1": 0.8222222222222223,
+      "brier": 0.2501988848923297,
+      "nll": 0.38756061678159515,
+      "ece": 0.12388675924026513
     }
   ],
   "missingness": [
@@ -719,6 +727,233 @@
       "ece": 0.0635803759891971
     }
   ],
+  "calibration_sensitivity": {
+    "regularization": 0.5,
+    "raw_test_nll": 0.15037638200608575,
+    "sample_sizes": [
+      {
+        "calibration_examples": 3,
+        "repeats": 50,
+        "methods": {
+          "temperature_scaling": {
+            "temperature": {
+              "mean": 1.7694999999999999,
+              "std": 2.0771271626937047
+            },
+            "calibration_nll": {
+              "mean": 0.19735313801526114,
+              "std": 0.20919264748719824
+            },
+            "test_nll": {
+              "mean": 0.20204543228296853,
+              "std": 0.06710967324846427
+            },
+            "test_brier": {
+              "mean": 0.11588324622578092,
+              "std": 0.04402857744427539
+            },
+            "fraction_test_nll_worse_than_raw": 0.84
+          },
+          "regularized_temperature_scaling": {
+            "temperature": {
+              "mean": 1.1390000000000002,
+              "std": 0.3189498393164668
+            },
+            "calibration_nll": {
+              "mean": 0.28988527902567357,
+              "std": 0.28400025823329084
+            },
+            "test_nll": {
+              "mean": 0.15742176237837063,
+              "std": 0.015646711353863748
+            },
+            "test_brier": {
+              "mean": 0.09743919198336376,
+              "std": 0.007553721009839667
+            },
+            "fraction_test_nll_worse_than_raw": 0.44
+          }
+        }
+      },
+      {
+        "calibration_examples": 6,
+        "repeats": 50,
+        "methods": {
+          "temperature_scaling": {
+            "temperature": {
+              "mean": 1.984,
+              "std": 1.9075492129955651
+            },
+            "calibration_nll": {
+              "mean": 0.22637217490786957,
+              "std": 0.183041408318965
+            },
+            "test_nll": {
+              "mean": 0.20591679817101416,
+              "std": 0.06521917302450518
+            },
+            "test_brier": {
+              "mean": 0.12037354836741283,
+              "std": 0.04099559412928542
+            },
+            "fraction_test_nll_worse_than_raw": 0.72
+          },
+          "regularized_temperature_scaling": {
+            "temperature": {
+              "mean": 1.151,
+              "std": 0.2623432865540874
+            },
+            "calibration_nll": {
+              "mean": 0.3117156108501918,
+              "std": 0.2443925902545713
+            },
+            "test_nll": {
+              "mean": 0.15794293927358038,
+              "std": 0.012844017525194535
+            },
+            "test_brier": {
+              "mean": 0.09764922767805619,
+              "std": 0.00614672108040952
+            },
+            "fraction_test_nll_worse_than_raw": 0.44
+          }
+        }
+      },
+      {
+        "calibration_examples": 9,
+        "repeats": 50,
+        "methods": {
+          "temperature_scaling": {
+            "temperature": {
+              "mean": 2.4610000000000003,
+              "std": 1.5325237355421286
+            },
+            "calibration_nll": {
+              "mean": 0.2932392281661023,
+              "std": 0.14037920172703314
+            },
+            "test_nll": {
+              "mean": 0.22095901648563657,
+              "std": 0.05192996048923528
+            },
+            "test_brier": {
+              "mean": 0.13008875015407007,
+              "std": 0.033040527302263506
+            },
+            "fraction_test_nll_worse_than_raw": 0.9
+          },
+          "regularized_temperature_scaling": {
+            "temperature": {
+              "mean": 1.2255,
+              "std": 0.2100886717555233
+            },
+            "calibration_nll": {
+              "mean": 0.378572043813111,
+              "std": 0.19242945598328262
+            },
+            "test_nll": {
+              "mean": 0.16146986898709034,
+              "std": 0.010326373345989952
+            },
+            "test_brier": {
+              "mean": 0.09930726213960364,
+              "std": 0.004945324289383736
+            },
+            "fraction_test_nll_worse_than_raw": 0.78
+          }
+        }
+      },
+      {
+        "calibration_examples": 15,
+        "repeats": 50,
+        "methods": {
+          "temperature_scaling": {
+            "temperature": {
+              "mean": 2.426,
+              "std": 0.9362019013012098
+            },
+            "calibration_nll": {
+              "mean": 0.31786674508178114,
+              "std": 0.07571066329198427
+            },
+            "test_nll": {
+              "mean": 0.21716699066290168,
+              "std": 0.036704822764023516
+            },
+            "test_brier": {
+              "mean": 0.12867651744485192,
+              "std": 0.02160669410886983
+            },
+            "fraction_test_nll_worse_than_raw": 0.98
+          },
+          "regularized_temperature_scaling": {
+            "temperature": {
+              "mean": 1.2135,
+              "std": 0.12482087165213994
+            },
+            "calibration_nll": {
+              "mean": 0.38077561462212195,
+              "std": 0.1122228678518954
+            },
+            "test_nll": {
+              "mean": 0.1607737142262507,
+              "std": 0.006151609168252514
+            },
+            "test_brier": {
+              "mean": 0.09894782839043621,
+              "std": 0.0029315923740485476
+            },
+            "fraction_test_nll_worse_than_raw": 0.96
+          }
+        }
+      },
+      {
+        "calibration_examples": 27,
+        "repeats": 1,
+        "methods": {
+          "temperature_scaling": {
+            "temperature": {
+              "mean": 2.5,
+              "std": 0.0
+            },
+            "calibration_nll": {
+              "mean": 0.33766738146791186,
+              "std": 0.0
+            },
+            "test_nll": {
+              "mean": 0.22237979930257054,
+              "std": 0.0
+            },
+            "test_brier": {
+              "mean": 0.13066782333680388,
+              "std": 0.0
+            },
+            "fraction_test_nll_worse_than_raw": 1.0
+          },
+          "regularized_temperature_scaling": {
+            "temperature": {
+              "mean": 1.225,
+              "std": 0.0
+            },
+            "calibration_nll": {
+              "mean": 0.4030359044828743,
+              "std": 0.0
+            },
+            "test_nll": {
+              "mean": 0.16128199384402983,
+              "std": 0.0
+            },
+            "test_brier": {
+              "mean": 0.09917531633115342,
+              "std": 0.0
+            },
+            "fraction_test_nll_worse_than_raw": 1.0
+          }
+        }
+      }
+    ],
+    "resampling_note": "Repeated subsets reuse the same 27 calibration observations and fixed 54-row test set; variability is conditional sensitivity, not an independent-sample confidence interval."
+  },
   "environment": {
     "python": "3.14.2",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -734,7 +969,8 @@
     "Conformal assumptions cover exchangeable calibration/test rows for each fixed policy-budget pair; not arbitrary shift or adaptive policy selection"
   ],
   "active_acquisition": {
-    "policy_count": 31,
+    "policy_count": 7,
+    "policy_budget_config_count": 31,
     "budget_levels": [
       0.0,
       1.0,

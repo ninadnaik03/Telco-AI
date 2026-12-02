@@ -19,7 +19,7 @@ from src.acquisition.benchmark import run_policy
 from src.diagnosis.baselines import MajorityClassifier, RuleClassifier, build_models
 from src.diagnosis.model import GaussianDiagnosticModel
 from src.uncertainty.calibration import (MulticlassTemperatureScaler, SplitConformalClassifier,
-    expected_calibration_error, multiclass_brier_score, negative_log_likelihood)
+    RegularizedMulticlassTemperatureScaler, expected_calibration_error, multiclass_brier_score, negative_log_likelihood)
 
 FEATURES = ("sinr_db", "prb_utilization_pct", "bler_pct")
 CLASSES = ("interference", "congestion", "coverage")
@@ -35,6 +35,16 @@ def generate_dataset(seed: int, samples_per_class: int = 90) -> tuple[np.ndarray
     labels = np.repeat(CLASSES, samples_per_class)
     order = rng.permutation(len(labels))
     return features[order], labels[order]
+
+
+def apply_sinr_shift(features: np.ndarray, severity: float) -> np.ndarray:
+    """Shift SINR by a multiple of its configured generator standard deviation."""
+    values = np.asarray(features, dtype=float)
+    if values.ndim != 2 or values.shape[1] != len(FEATURES) or not np.isfinite(severity):
+        raise ValueError("features and severity have invalid dimensions or values")
+    shifted = values.copy()
+    shifted[:, 0] += float(severity) * SCALES[0]
+    return shifted
 
 
 def stratified_splits(labels: np.ndarray, seed: int) -> dict[str, np.ndarray]:
@@ -70,6 +80,45 @@ def _metrics(prob: np.ndarray, labels: np.ndarray, classes: np.ndarray) -> dict[
     return {"accuracy": float(np.mean(pred == labels)), "macro_f1": macro_f1(labels, pred, classes),
             "brier": multiclass_brier_score(prob, yi), "nll": negative_log_likelihood(prob, yi),
             "ece": expected_calibration_error(prob.max(axis=1), (pred == labels).astype(float))}
+
+
+def calibration_set_size_sensitivity(calibration_probabilities: np.ndarray, calibration_labels: np.ndarray,
+                                     test_probabilities: np.ndarray, test_labels: np.ndarray,
+                                     seed: int, regularization: float = 0.5) -> dict[str, object]:
+    """Subsample an independent calibration partition; keep a fixed held-out test set."""
+    rng = np.random.default_rng(seed)
+    raw_nll = negative_log_likelihood(test_probabilities, test_labels)
+    classes = np.arange(calibration_probabilities.shape[1])
+    output: dict[str, object] = {"regularization": regularization, "raw_test_nll": raw_nll, "sample_sizes": []}
+    for per_class in (1, 2, 3, 5, 9):
+        repeat_count = 1 if per_class == 9 else 50
+        metrics = {name: {key: [] for key in ("temperature", "calibration_nll", "test_nll", "test_brier")}
+                   for name in ("temperature_scaling", "regularized_temperature_scaling")}
+        class_rows = {int(label): np.flatnonzero(calibration_labels == label) for label in classes}
+        if any(len(rows) < per_class for rows in class_rows.values()):
+            raise ValueError("calibration partition is too small for requested sensitivity study")
+        for _ in range(repeat_count):
+            selected = np.concatenate([rng.choice(class_rows[int(label)], size=per_class, replace=False) for label in classes])
+            subset_p, subset_y = calibration_probabilities[selected], calibration_labels[selected]
+            for name, scaler in (
+                ("temperature_scaling", MulticlassTemperatureScaler()),
+                ("regularized_temperature_scaling", RegularizedMulticlassTemperatureScaler(regularization=regularization)),
+            ):
+                scaler.fit(subset_p, subset_y)
+                cal_scaled, test_scaled = scaler.transform(subset_p), scaler.transform(test_probabilities)
+                metrics[name]["temperature"].append(scaler.temperature)
+                metrics[name]["calibration_nll"].append(negative_log_likelihood(cal_scaled, subset_y))
+                metrics[name]["test_nll"].append(negative_log_likelihood(test_scaled, test_labels))
+                metrics[name]["test_brier"].append(multiclass_brier_score(test_scaled, test_labels))
+        summarized = {}
+        for name, values in metrics.items():
+            summarized[name] = {key: {"mean": float(np.mean(items)), "std": float(np.std(items))}
+                                for key, items in values.items()}
+            summarized[name]["fraction_test_nll_worse_than_raw"] = float(np.mean(np.asarray(values["test_nll"]) > raw_nll))
+        output["sample_sizes"].append({"calibration_examples": per_class * len(classes), "repeats": repeat_count,
+                                       "methods": summarized})
+    output["resampling_note"] = "Repeated subsets reuse the same 27 calibration observations and fixed 54-row test set; variability is conditional sensitivity, not an independent-sample confidence interval."
+    return output
 
 
 def _partition_probabilities(model, x, indices, policy: str, budget: float, seed: int) -> np.ndarray:
@@ -109,6 +158,7 @@ def run(seed: int, output: Path) -> dict:
     models = {"gaussian_nb": GaussianDiagnosticModel(), "majority": MajorityClassifier(),
               "rules": RuleClassifier(), **build_models(seed)}
     model_results, timings, fitted, prediction_cache = {}, {}, {}, {}
+    gaussian_calibration_probabilities = gaussian_test_probabilities = None
     class_order = np.unique(y)
     yi = {name: _label_indices(class_order, y[indices]) for name, indices in split.items()}
     for name, model in models.items():
@@ -128,6 +178,15 @@ def run(seed: int, output: Path) -> dict:
         predict_seconds = time.perf_counter() - predict_start
         prediction_cache[f"model:{name}"] = {"class_order": model.classes_.tolist(), "raw_test_probabilities": raw_test.tolist()}
         calibrated_test = scaler.transform(raw_test)
+        if name == "gaussian_nb":
+            gaussian_calibration_probabilities = raw_cal
+            gaussian_test_probabilities = raw_test
+            prediction_cache["model:gaussian_nb"].update({
+                "temperature_calibration_probabilities": raw_cal.tolist(),
+                "temperature_calibration_labels": yi["temperature"].tolist(),
+                "conformal_calibration_probabilities": model.predict_proba(x[split["conformal"]]).tolist(),
+                "conformal_calibration_labels": yi["conformal"].tolist(),
+            })
         sets = conformal.predict(calibrated_test)
         metrics = _metrics(raw_test, y[split["test"]], model.classes_)
         calibrated_metrics = _metrics(calibrated_test, y[split["test"]], model.classes_)
@@ -142,6 +201,10 @@ def run(seed: int, output: Path) -> dict:
 
     # Evaluate calibration and conformal prediction on each policy's acquired evidence.
     gaussian = fitted["gaussian_nb"]
+    assert gaussian_calibration_probabilities is not None and gaussian_test_probabilities is not None
+    calibration_sensitivity = calibration_set_size_sensitivity(
+        gaussian_calibration_probabilities, yi["temperature"], gaussian_test_probabilities,
+        yi["test"], seed=seed + 901)
     acquisition = []
     budgets = (0.0, 1.0, 2.0, 3.0, 6.0)
     for policy in POLICIES:
@@ -173,9 +236,10 @@ def run(seed: int, output: Path) -> dict:
     # Controlled shifts and missingness use the fitted models and test rows only.
     shift_results = []
     for severity in (0.0, 0.5, 1.0, 1.5):
-        shifted = x[split["test"]].copy()
-        shifted[:, 0] += severity * 4.0
-        shift_results.append({"severity": severity, **_metrics(gaussian.predict_proba(shifted), y[split["test"]], gaussian.classes_)})
+        shifted = apply_sinr_shift(x[split["test"]], severity)
+        shift_results.append({"severity": severity, "severity_units": "generator_standard_deviations",
+                              "sinr_shift_db": severity * SCALES[0],
+                              **_metrics(gaussian.predict_proba(shifted), y[split["test"]], gaussian.classes_)})
     missingness = []
     for rate in (0.0, 0.25, 0.5, 0.75):
         masked = x[split["test"]].copy()
@@ -190,19 +254,23 @@ def run(seed: int, output: Path) -> dict:
     results = {"experiment_id": "synthetic-ran-active-v2", "dataset": "synthetic-ran-faults-v1",
         "dataset_disclosure": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
         "revision": _revision(), "seed": seed, "seed_scope": "one deterministic seed; intervals across independent seeds not estimated",
-        "features": list(FEATURES), "classes": list(CLASSES), "measurement_costs": COSTS,
+        "features": list(FEATURES), "classes": list(gaussian.classes_), "measurement_costs": COSTS,
         "splits": {name: {"n": len(indices), "indices_sha256": hashlib.sha256(indices.tobytes()).hexdigest()} for name, indices in split.items()},
         "models": model_results, "runtime": timings, "acquisition": acquisition,
         "distribution_shift": shift_results, "missingness": missingness,
+        "calibration_sensitivity": calibration_sensitivity,
         "environment": _environment(),
         "limitations": ["Synthetic class-conditional Gaussian data", "Single seed", "No operational or simulator validation",
                         "Conformal assumptions cover exchangeable calibration/test rows for each fixed policy-budget pair; not arbitrary shift or adaptive policy selection"]}
-    results["active_acquisition"] = {"policy_count": len(acquisition), "budget_levels": list(budgets),
+    results["active_acquisition"] = {"policy_count": len(POLICIES), "policy_budget_config_count": len(acquisition), "budget_levels": list(budgets),
         "best_accuracy_at_budget_1": max(row["accuracy"] for row in acquisition if row["budget"] == 1.0),
         "complete_evidence_accuracy": next(row["accuracy"] for row in acquisition if row["policy"] == "complete")}
     results["test"] = model_results["gaussian_nb"]
     (output.parent / "experiment_manifest.json").write_text(json.dumps({"revision": results["revision"], "seed": seed,
-        "config": {"samples_per_class": 90, "splits": {k: len(v) for k, v in split.items()}, "costs": COSTS, "budgets": budgets, "policies": POLICIES},
+        "config": {"samples_per_class": 90, "splits": {k: len(v) for k, v in split.items()}, "costs": COSTS, "budgets": budgets,
+                   "policies": POLICIES, "policy_count": len(POLICIES), "policy_budget_config_count": len(acquisition),
+                   "calibration_size_examples": [3, 6, 9, 15, 27], "regularized_temperature_penalty_log_t_squared": 0.5,
+                   "feature_order": list(FEATURES), "class_order": list(gaussian.classes_)},
         "dataset_provenance": results["dataset_disclosure"], "environment": results["environment"], "result_path": str(output),
         "figures_path": str(figure_dir), "prediction_cache_path": str(output.parent / "prediction_cache.json")}, indent=2) + "\n", encoding="utf-8")
     (output.parent / "prediction_cache.json").write_text(json.dumps({"revision": results["revision"], "seed": seed,
@@ -230,6 +298,14 @@ def run(seed: int, output: Path) -> dict:
         order = np.argsort(-conf); coverage = np.arange(1, len(order) + 1) / len(order); risk = 1 - np.cumsum(correct[order]) / np.arange(1, len(order) + 1)
         plt.figure(figsize=(5, 4)); plt.plot(coverage, risk); plt.xlabel("Coverage"); plt.ylabel("Selective risk"); plt.tight_layout(); plt.savefig(figure_dir / "risk_coverage.png", dpi=150); plt.close()
         plt.figure(figsize=(7, 4)); plt.bar(names, [timings[n]["predict_seconds_per_sample"] for n in names]); plt.ylabel("Seconds per sample"); plt.xticks(rotation=25, ha="right"); plt.tight_layout(); plt.savefig(figure_dir / "runtime.png", dpi=150); plt.close()
+        sizes = [row["calibration_examples"] for row in calibration_sensitivity["sample_sizes"]]
+        plt.figure(figsize=(6, 4))
+        for method, label in (("temperature_scaling", "Temperature"), ("regularized_temperature_scaling", "Regularized")):
+            means = [row["methods"][method]["test_nll"]["mean"] for row in calibration_sensitivity["sample_sizes"]]
+            stds = [row["methods"][method]["test_nll"]["std"] for row in calibration_sensitivity["sample_sizes"]]
+            plt.errorbar(sizes, means, yerr=stds, marker="o", label=label)
+        plt.axhline(calibration_sensitivity["raw_test_nll"], linestyle="--", color="gray", label="Raw")
+        plt.xlabel("Calibration examples"); plt.ylabel("Held-out NLL"); plt.legend(); plt.tight_layout(); plt.savefig(figure_dir / "calibration_size_sensitivity.png", dpi=150); plt.close()
     except ImportError:
         results["figure_note"] = "Install matplotlib to generate PNG figures."
     print(json.dumps(results, indent=2))

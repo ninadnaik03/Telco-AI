@@ -12,13 +12,13 @@ python -m pytest -q
 python scripts/run_synthetic_benchmark.py --seed 42 --output experiments/synthetic_active_results.json
 ```
 
-The run writes the result JSON, code/config/data provenance manifest, prediction cache, and figures under `experiments/`. `synthetic_baseline_v1.json` preserves the earlier seed-42 result (54 held-out rows, 0.8704 accuracy, 0.8859 macro-F1, Brier 0.1400, ECE 0.0633). The newer result is also synthetic: Gaussian NB accuracy 0.981 on 54 held-out examples, with calibration worsening NLL in this small experiment. No confidence intervals are reported from the single seed.
+The run writes the result JSON, code/config/data provenance manifest, prediction cache, and figures under `experiments/`. `synthetic_baseline_v1.json` preserves the earlier seed-42 result (54 held-out rows, 0.8704 accuracy, 0.8859 macro-F1, Brier 0.1400, ECE 0.0633). The newer result is also synthetic: Gaussian NB accuracy 0.981 on 54 held-out examples. Across three seeds, standard temperature scaling worsened mean NLL (0.166 raw to 0.304 calibrated); see [research status](docs/research-status.md) for the descriptive intervals and calibration limitations.
 
 Synthetic stress tests perturb SINR or mask measurements. These experiments do not establish robustness on real networks. For current metrics and limitations see [research status](docs/research-status.md), and for prior work see the [literature matrix](docs/literature-review.md).
 
 ## Data status
 
-`src/datasets/adapters.py` provides a generic record protocol and local TeleLogs JSON split reader that retains multi-cause labels and raw rows. It is tested with an independent fixture only; it has not been validated on authorized TeleLogs records. TeleLogs and TeleLogsAgent cards restrict redistribution. ColO-RAN may support telemetry and replay analysis, but its described dataset is not used here as if it carried root-cause labels.
+`src/datasets/spotlight.py` ingests the public SpotLight sample for cross-layer timestamp alignment and anomaly-window replay; its labels are intervals, not fault subtypes. `src/datasets/live_pm.py` reads the CC BY 4.0 Live PM Dataset_01 and evaluates unlabeled 15-minute utilization forecasts. Raw external records are not committed. TeleLogs and TeleLogsAgent remain gated; ColO-RAN is not treated as root-cause-labeled. See the [dataset registry](docs/dataset-registry.json) and [research status](docs/research-status.md) for provenance, results, and limits.
 
 ## Repository map
 

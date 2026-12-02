@@ -1,0 +1,98 @@
+{
+  "registry_version": "1.0",
+  "updated_at": "2026-12-02",
+  "datasets": [
+    {
+      "id": "spotlight_public_sample",
+      "source_url": "https://github.com/netsys-edinburgh/SpotLight",
+      "version": "repository revision 28ce5c39c8c308ac6d4ccdf55a0ae39725068520; sample folder",
+      "license_or_conditions": "No explicit license file found in repository. Public sample inspected locally with attribution; raw records not redistributed.",
+      "accessed_at": "2026-12-02",
+      "data_type": "enterprise indoor 5G testbed; radio KPI and platform/transport KPI time series",
+      "measurement_schema": "sample/radio.csv: 7,844 source rows, timestamp plus 207 radio fields; sample/platform.csv: 3,235 source rows, timestamp plus 247 platform/network fields; label file: 60 start/end epoch-nanosecond anomaly windows",
+      "ground_truth": "Anomaly time intervals only; sample labels do not identify the anomaly subtype.",
+      "records_processed": {"radio_timestamp_rows": 7843, "platform_timestamp_rows": 3234, "joined_radio_rows": 7843, "label_intervals": 60},
+      "checksums_sha256": {
+        "radio.csv": "17b33c7e0871cf9e3a9db09548be794389932dbdf6e55b792f89080bb5c330c8",
+        "platform.csv": "5a5f1d6be05763164f0a130ab333ea034efc55bebac88b5d72351954baac1b46",
+        "label": "05fb3686166198ff9921738f749d226ce191491359f143f2caa8ece2481df062"
+      },
+      "experiment_eligibility": "cross-layer ingestion and timestamped anomaly-window replay; insufficient for a general classifier benchmark",
+      "result_path": "experiments/external/spotlight_sample_validation.json",
+      "limitations": ["One anomaly scenario", "nearest-timestamp alignment within 500 ms is an adapter choice", "no cause-specific labels"]
+    },
+    {
+      "id": "live_5g_4g_2g_pm_dataset01",
+      "source_url": "https://zenodo.org/records/17815388",
+      "doi": "10.5281/zenodo.17815388",
+      "version": "v1; Dataset_01.zip",
+      "license_or_conditions": "CC BY 4.0; cite the dataset and Scientific Data descriptor",
+      "accessed_at": "2026-12-02",
+      "data_type": "anonymized operational commercial RAN PM counters; 15-minute sector-level measurements",
+      "measurement_schema": "Dataset_01 includes LTE 2100 MHz and NR 1800 MHz CSVs, each with Base station, Sector, UTC Timestamp and 16 technology/energy counters. RB utilization is percent; data volume MB; radio/baseband interval energy Wh; active/RRC users and MIMO rank are counts/ranks; CQI are reported index statistics.",
+      "ground_truth": "No fault/anomaly ground-truth labels.",
+      "records_processed": {"LTE": 151026, "NR": 151026, "stations_per_technology": 25, "sector_pairs_per_technology": 75},
+      "archive_expected_md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
+      "archive_sha256": "e54a08b7df91526a02b3c214cd54bb42e0ddd938fe4d00e4e91ce44fc6c7abae",
+      "experiment_eligibility": "unlabeled temporal forecasting and telemetry analysis; not supervised diagnosis",
+      "result_path": "experiments/external/live_pm_dataset01.json",
+      "limitations": ["Dataset_01 contains only LTE 2100 MHz and NR 1800 MHz", "RB utilization depends on carrier bandwidth", "zero and missing values have source-specific meanings", "15-minute aggregation limits fast event detection"]
+    },
+    {
+      "id": "nist_ran_asd",
+      "source_url": "https://catalog.data.gov/dataset/radio-access-network-anomalous-state-detection-dataset",
+      "version": "public tranches A, B, C; not downloaded in this increment",
+      "license_or_conditions": "NIST Open License; public data catalog",
+      "accessed_at": "2026-12-02",
+      "data_type": "COTS LTE multi-layer RAN measurements; baseline encryption enabled versus anomalous cipher-off state",
+      "measurement_schema": "285 measurands across three experimental tranches; CSV plus field guides",
+      "ground_truth": "Documented experimental encryption-state factor; this is an LTE security-state anomaly, not general 5G fault truth.",
+      "records_processed": 0,
+      "checksum": null,
+      "experiment_eligibility": "separate LTE security-state detection after tranche/schema validation",
+      "limitations": ["Do not generalize the cipher-off condition to arbitrary RAN faults or 5G"]
+    },
+    {
+      "id": "telelogs",
+      "source_url": "https://huggingface.co/datasets/netop/TeleLogs",
+      "version": "train/test JSON; no records downloaded",
+      "license_or_conditions": "Dataset card declares MIT and requires gated access; card requests no redistribution",
+      "accessed_at": "2026-12-02",
+      "data_type": "synthetic 5G drive-test RCA with time-dependent user-plane and network configuration evidence",
+      "measurement_schema": "Eight root causes; multiple causes may occur per case; actual raw row schema not validated",
+      "ground_truth": "Multi-cause root cause labels",
+      "records_processed": 0,
+      "checksum": null,
+      "experiment_eligibility": "multi-label diagnosis after authorized access and raw schema validation",
+      "limitations": ["gated access", "do not bypass access controls or redistribute records"]
+    },
+    {
+      "id": "telelogs_agent",
+      "source_url": "https://huggingface.co/datasets/netop/TeleLogsAgent",
+      "version": "TS1/TS2/TS3; no records downloaded",
+      "license_or_conditions": "Dataset card declares MIT and requires gated access; card requests no redistribution",
+      "accessed_at": "2026-12-02",
+      "data_type": "LLM tool-use benchmark over network scenario tools",
+      "measurement_schema": "scenario API, drive-test evidence and tool calls",
+      "ground_truth": "Root-cause/agent-task labels per benchmark protocol",
+      "records_processed": 0,
+      "checksum": null,
+      "experiment_eligibility": "agent tool-use evaluation, separate from numeric classifier benchmark",
+      "limitations": ["gated access", "not a conventional tabular diagnosis dataset"]
+    },
+    {
+      "id": "coloran",
+      "source_url": "https://openrangym.com/datasets/colosseum-coloran-dataset",
+      "version": "public dataset link; not downloaded in this increment",
+      "license_or_conditions": "Check the dataset repository's current terms before use",
+      "accessed_at": "2026-12-02",
+      "data_type": "Colosseum-emulated O-RAN traffic/scheduling experiment; seven base stations, 42 UEs, three traffic slices",
+      "measurement_schema": "time-varying slice PRB allocation, scheduling policy and traffic measurements",
+      "ground_truth": "Scheduling/configuration context, not documented root-cause labels",
+      "records_processed": 0,
+      "checksum": null,
+      "experiment_eligibility": "telemetry ingestion/replay and scheduling analysis; do not invent RCA labels",
+      "limitations": ["not operational network data", "not an RCA-labeled corpus"]
+    }
+  ]
+}
