@@ -218,6 +218,16 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return {"results": [{"name": path.stem, "path": str(path.relative_to(root)), "available": path.is_file()}
                              for path in paths]}
 
+    @app.get("/v1/experiment-artifacts/{artifact_id}")
+    def experiment_artifact(artifact_id: str) -> dict[str, Any]:
+        allowed = {"multi-horizon": root / "experiments" / "external" / "live_pm_multi_horizon.json",
+                   "sequential-seed42": root / "experiments" / "synthetic" / "sequential_diagnosis_seed42.json",
+                   "temporal-seed42": root / "experiments" / "synthetic" / "correlated_temporal_seed42.json"}
+        path = allowed.get(artifact_id)
+        if path is None or not path.is_file():
+            raise HTTPException(status_code=404, detail="experiment artifact not found")
+        return json.loads(path.read_text(encoding="utf-8"))
+
     @app.get("/v1/forecasts/{technology}/{horizon}")
     def forecast(technology: str, horizon: str) -> dict[str, Any]:
         if not forecast_path.is_file():
