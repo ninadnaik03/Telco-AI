@@ -1,0 +1,63 @@
+{
+  "experiment_id": "live-pm-dataset01-multi-horizon-forecast-v1",
+  "code_revision": "78438dd0160de41a415a39d3b3ef4d9341760841",
+  "seed": 42,
+  "source_archive": {
+    "file": "Dataset_01.zip",
+    "bytes": 8333223,
+    "md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
+    "sha256": "e54a08b7df91526a02b3c214cd54bb42e0ddd938fe4d00e4e91ce44fc6c7abae"
+  },
+  "input_sha256": {
+    "LTE": "295360ceb081973fe34a137177ac64a83ac8d6663b6f8c5b3d215439f286a3fd",
+    "NR": "56e9f080ae1ad265333d6151877bc268f3fcde378d80d9f692a7ef43b8bab3a3"
+  },
+  "configuration": {
+    "horizons_minutes": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "interval_minutes": 15,
+    "partition": "chronological issuance-time split with target-horizon purge at boundaries",
+    "partition_fractions": {
+      "train": 0.6,
+      "validation": 0.1,
+      "calibration": 0.1,
+      "test": 0.2
+    },
+    "validation_usage": "reserved; no hyperparameter tuning in this increment",
+    "models": [
+      "persistence",
+      "sector_median",
+      "seasonal_persistence",
+      "rolling_mean",
+      "ridge_autoregression",
+      "hist_gradient_boosting"
+    ],
+    "feature_columns": [
+      "observed_at_issue",
+      "lag_15m",
+      "lag_30m",
+      "lag_60m",
+      "lag_1440m",
+      "rolling_mean_4",
+      "rolling_count_4",
+      "hour_sin",
+      "hour_cos",
+      "weekday_sin",
+      "weekday_cos"
+    ],
+    "target_pairing": "exact timestamps only; no interpolation across gaps",
+    "uncertainty": "80% nominal intervals from the finite-sample rank of daily maximum absolute calibration residuals; only four calibration days are available in this temporal split, so the interval estimate is highly uncertain; no IID or distribution-free time-series claim",
+    "confidence_intervals": "paired base-station cluster bootstrap plus shared calendar-week block bootstrap; stations can share temporal conditions, so week-block estimates are included",
+    "event_definition": {
+      "threshold_percent": 80.0,
+      "consecutive_samples": 3
+    }
+  },
+  "output": "experiments\\external\\live_pm_multi_horizon.json",
+  "figures": "experiments\\external\\figures",
+  "generated_at": "2026-12-02T15:31:55.069248+00:00"
+}

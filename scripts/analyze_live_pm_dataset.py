@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.datasets.live_pm import sha256_file, summarize_live_pm
+from src.datasets.live_pm import summarize_live_pm, verify_dataset_archive
 
 
 def main() -> None:
@@ -33,8 +33,7 @@ def main() -> None:
             "accessed_at": datetime.now(timezone.utc).isoformat(), "subset": "Dataset_01: LTE 2100 MHz and NR 1800 MHz",
             "archive_expected_md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
             "archive": ({"name": args.archive.name, "bytes": args.archive.stat().st_size,
-                         "md5": __import__("hashlib").md5(args.archive.read_bytes()).hexdigest(),
-                         "sha256": sha256_file(args.archive)} if args.archive else None)},
+                         **verify_dataset_archive(args.archive, "cba4e8c2887c0d9382c6a63736fe5ad5")} if args.archive else None)},
         "task": "per-sector one-step 15-minute RB-utilization forecasting; no supervised fault labels",
         "methods": ["persistence: previous observed value", "training-sector-median: median of that sector's chronological training prefix"],
         "split": "within each base-station/sector group, first 80% of rows for train and final 20% for test; evaluate only exactly 15-minute adjacent test pairs",

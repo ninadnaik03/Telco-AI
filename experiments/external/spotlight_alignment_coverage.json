@@ -1,0 +1,112 @@
+{
+  "experiment_id": "spotlight-causal-alignment-coverage-v1",
+  "task": "timestamp alignment coverage; anomaly labels are not used for method or tolerance selection",
+  "source_revision": "28ce5c39c8c308ac6d4ccdf55a0ae39725068520",
+  "results": [
+    {
+      "method": "nearest",
+      "tolerance": "0ms",
+      "radio_rows": 7843,
+      "aligned_rows": 0,
+      "coverage": 0.0,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": null,
+      "p95_platform_age_seconds": null
+    },
+    {
+      "method": "nearest",
+      "tolerance": "100ms",
+      "radio_rows": 7843,
+      "aligned_rows": 4234,
+      "coverage": 0.5398444472778273,
+      "future_platform_rows": 2130,
+      "median_absolute_offset_ms": 50.516000000000005,
+      "p95_platform_age_seconds": 0.074482194
+    },
+    {
+      "method": "nearest",
+      "tolerance": "250ms",
+      "radio_rows": 7843,
+      "aligned_rows": 6926,
+      "coverage": 0.8830804539079434,
+      "future_platform_rows": 3319,
+      "median_absolute_offset_ms": 80.91735600000001,
+      "p95_platform_age_seconds": 0.15530922400000002
+    },
+    {
+      "method": "nearest",
+      "tolerance": "500ms",
+      "radio_rows": 7843,
+      "aligned_rows": 6947,
+      "coverage": 0.8857580007650134,
+      "future_platform_rows": 3328,
+      "median_absolute_offset_ms": 81.420856,
+      "p95_platform_age_seconds": 0.155666384
+    },
+    {
+      "method": "nearest",
+      "tolerance": "1000ms",
+      "radio_rows": 7843,
+      "aligned_rows": 6961,
+      "coverage": 0.8875430320030601,
+      "future_platform_rows": 3337,
+      "median_absolute_offset_ms": 81.55085600000001,
+      "p95_platform_age_seconds": 0.155837584
+    },
+    {
+      "method": "backward",
+      "tolerance": "0ms",
+      "radio_rows": 7843,
+      "aligned_rows": 0,
+      "coverage": 0.0,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": null,
+      "p95_platform_age_seconds": null
+    },
+    {
+      "method": "backward",
+      "tolerance": "100ms",
+      "radio_rows": 7843,
+      "aligned_rows": 2104,
+      "coverage": 0.2682646946321561,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": 50.925084,
+      "p95_platform_age_seconds": 0.07903794399999997
+    },
+    {
+      "method": "backward",
+      "tolerance": "250ms",
+      "radio_rows": 7843,
+      "aligned_rows": 5275,
+      "coverage": 0.6725742700497259,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": 114.96058400000001,
+      "p95_platform_age_seconds": 0.223506744
+    },
+    {
+      "method": "backward",
+      "tolerance": "500ms",
+      "radio_rows": 7843,
+      "aligned_rows": 6917,
+      "coverage": 0.881932933826342,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": 160.495584,
+      "p95_platform_age_seconds": 0.313426432
+    },
+    {
+      "method": "backward",
+      "tolerance": "1000ms",
+      "radio_rows": 7843,
+      "aligned_rows": 6943,
+      "coverage": 0.8852479918398573,
+      "future_platform_rows": 0,
+      "median_absolute_offset_ms": 160.70558400000002,
+      "p95_platform_age_seconds": 0.3145986439999999
+    }
+  ],
+  "limitations": [
+    "One public sample scenario only.",
+    "Coverage does not establish anomaly detection performance.",
+    "Tolerance values are descriptive sensitivity points, not label-optimized choices."
+  ]
+}

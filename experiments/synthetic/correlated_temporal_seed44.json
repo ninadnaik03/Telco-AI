@@ -1,0 +1,183 @@
+{
+  "experiment_id": "correlated-temporal-faults-v1",
+  "seed": 44,
+  "known_faults": {
+    "test_episodes": 171,
+    "exact_match_accuracy": 0.4269005847953216,
+    "macro_f1": 0.6772587238531655,
+    "micro_f1": 0.6761229314420804,
+    "accepted_coverage": 0.9239766081871345,
+    "selective_risk": 0.5443037974683544,
+    "false_confident_diagnoses": 86,
+    "per_label": {
+      "coverage": {
+        "f1": 0.6129032258064516,
+        "precision": 0.4634146341463415,
+        "recall": 0.9047619047619048,
+        "threshold_selected_on_validation": 0.225
+      },
+      "interference": {
+        "f1": 0.7378640776699029,
+        "precision": 0.6666666666666666,
+        "recall": 0.8260869565217391,
+        "threshold_selected_on_validation": 0.30000000000000004
+      },
+      "congestion": {
+        "f1": 0.675,
+        "precision": 0.6923076923076923,
+        "recall": 0.6585365853658537,
+        "threshold_selected_on_validation": 0.4
+      },
+      "transport": {
+        "f1": 0.7105263157894737,
+        "precision": 0.84375,
+        "recall": 0.6136363636363636,
+        "threshold_selected_on_validation": 0.45000000000000007
+      },
+      "compute": {
+        "f1": 0.65,
+        "precision": 0.65,
+        "recall": 0.65,
+        "threshold_selected_on_validation": 0.30000000000000004
+      }
+    }
+  },
+  "unknown_detection": {
+    "test_episodes": 101,
+    "scenario_ids": [
+      "unknown_capacity_drift"
+    ],
+    "metrics": {
+      "predictive_confidence": {
+        "auroc": 0.2819755659776504,
+        "auprc": 0.30836948161909644
+      },
+      "predictive_entropy": {
+        "auroc": 0.29876671877714095,
+        "auprc": 0.3145303506972824
+      },
+      "mahalanobis_distance": {
+        "auroc": 0.81523941867871,
+        "auprc": 0.7563565669204864
+      }
+    },
+    "rejection": {
+      "confidence_floor_selected_on_validation_known_episodes": 0.7842328658342297,
+      "known_false_rejection_rate": 0.07602339181286549,
+      "unknown_rejection_rate": 0.04950495049504951,
+      "unknown_acceptance_rate": 0.9504950495049505
+    }
+  },
+  "protocol": {
+    "split_unit": "episode_id",
+    "split_counts": {
+      "train": 476,
+      "validation": 76,
+      "calibration": 76,
+      "test": 272
+    },
+    "split_episode_sha256": {
+      "train": "0fff025ddaca9203a71ee67851ea6b6f525562f76afaa4a34d5c7e29dc3258b8",
+      "validation": "14f2d4958521ee5250e289550aea59702a99bcdf10da55a7f8163189993e4969",
+      "calibration": "89bac1378859567b142b5e050819401328ac8f84236e6551c9783bacb73d16a1",
+      "test": "cc98cdf651fcc8da42fa8d49102e46c7aa4647e9913b0e47e3507042ed1dc4e3"
+    },
+    "training_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck"
+    ],
+    "validation_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck"
+    ],
+    "test_scenarios": [
+      "compute_contention",
+      "congestion",
+      "coverage",
+      "coverage_congestion",
+      "healthy",
+      "interference",
+      "interference_transport",
+      "transport_bottleneck",
+      "unknown_capacity_drift"
+    ],
+    "unknown_categories_excluded_from_training": [
+      "unknown_capacity_drift"
+    ],
+    "per_label_threshold_selection": "validation episodes only; F1 grid 0.1 through 0.9",
+    "reject_threshold_selection": "5th percentile of validation known-episode confidence",
+    "model": "100-tree random forest with one binary head per fault; probabilities averaged across episode steps",
+    "diagnostic_window_steps_per_episode": 8,
+    "fit_seconds": 12.147456400001829,
+    "scenario_test_episode_counts": {
+      "compute_contention": 20,
+      "congestion": 21,
+      "coverage": 22,
+      "coverage_congestion": 20,
+      "healthy": 20,
+      "interference": 24,
+      "interference_transport": 22,
+      "transport_bottleneck": 22,
+      "unknown_capacity_drift": 101
+    },
+    "generator_assumptions": [
+      "latent demand, radio, interference, transport, compute and mobility states follow AR(1) trajectories",
+      "KPI observations share latent causes and have demand-dependent noise",
+      "SINR/CQI/BLER/utilization are bounded to documented synthetic ranges",
+      "unknown_capacity_drift jointly changes radio and transport conditions and is entirely held out"
+    ]
+  },
+  "dataset": {
+    "name": "correlated-temporal-faults-v1",
+    "disclosure": "controlled synthetic structural experiment; not physical simulation or network data",
+    "episodes": 900,
+    "steps_per_episode": 64,
+    "rows": 57600,
+    "features": [
+      "traffic_demand",
+      "sinr_db",
+      "cqi_index",
+      "bler_pct",
+      "prb_utilization_pct",
+      "throughput_mbps",
+      "latency_ms",
+      "queue_occupancy",
+      "retransmission_rate_pct",
+      "radio_capacity",
+      "transport_capacity",
+      "compute_availability",
+      "mobility_index"
+    ],
+    "scenario_counts": {
+      "interference": 108,
+      "coverage": 105,
+      "interference_transport": 103,
+      "congestion": 102,
+      "unknown_capacity_drift": 101,
+      "coverage_congestion": 100,
+      "transport_bottleneck": 98,
+      "healthy": 94,
+      "compute_contention": 89
+    }
+  },
+  "provenance": {
+    "git_head": "78438dd0160de41a415a39d3b3ef4d9341760841",
+    "working_tree_dirty": true,
+    "source_sha256": {
+      "scripts\\run_temporal_fault_benchmark.py": "92ce9c9ef53da37c7a66574a49eac601a8848ba5f2d3a245edc3c6f7bcc21517",
+      "src\\synthetic\\temporal_faults.py": "25b5401fafe9ea7cb902b30fec17924a31346bc302af6af6276a1e60bd509899"
+    }
+  }
+}

@@ -1,0 +1,563 @@
+{
+  "experiment_id": "correlated-temporal-sequential-risk-v1",
+  "seed": 23,
+  "dataset": "correlated-temporal-faults-v1",
+  "dataset_type": "synthetic structural experiment; not simulator or network data",
+  "training_episodes": 63,
+  "validation_episodes": 8,
+  "calibration_episodes": 8,
+  "test_episodes": 33,
+  "models": {
+    "gaussian_nb": {
+      "validation_selected_acceptance_threshold": 0.26703012110216706,
+      "model_fit_seconds": 0.0005115999992995057,
+      "policies": {
+        "random": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.19230769230769232,
+          "diagnostic_coverage": 0.7878787878787878,
+          "selective_risk": 0.8076923076923077,
+          "area_under_risk_coverage_curve": 0.7430055336748884,
+          "false_confident_diagnoses": 21,
+          "abstention_frequency": 0.21212121212121213,
+          "mean_diagnostic_loss": 0.7918420955237828,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6646024095633738,
+            0.8989348301360354
+          ],
+          "mean_measurement_cost": 1.4803030303030305,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.8181060606060606,
+            2.256136363636363
+          ],
+          "mean_diagnostic_time_seconds": 130.45454545454547,
+          "failed_or_stale_measurements_per_episode": 0.7575757575757576,
+          "paired_loss_difference_vs_initial_only": -0.012055129496575686,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.08075301195421711,
+            0.04855093110948492
+          ]
+        },
+        "fixed_order": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.17857142857142858,
+          "diagnostic_coverage": 0.8484848484848485,
+          "selective_risk": 0.8214285714285714,
+          "area_under_risk_coverage_curve": 0.7951668527479723,
+          "false_confident_diagnoses": 23,
+          "abstention_frequency": 0.15151515151515152,
+          "mean_diagnostic_loss": 0.8080257392269444,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6847493609115302,
+            0.915118473839197
+          ],
+          "mean_measurement_cost": 0.9015151515151516,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.42723484848484844,
+            1.4500378787878787
+          ],
+          "mean_diagnostic_time_seconds": 102.27272727272727,
+          "failed_or_stale_measurements_per_episode": 0.5757575757575758,
+          "paired_loss_difference_vs_initial_only": 0.004128514206585955,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.07868875485092414,
+            0.06679883191593954
+          ]
+        },
+        "cheapest_first": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.2,
+          "diagnostic_coverage": 0.7575757575757576,
+          "selective_risk": 0.8,
+          "area_under_risk_coverage_curve": 0.8268245880852374,
+          "false_confident_diagnoses": 20,
+          "abstention_frequency": 0.24242424242424243,
+          "mean_diagnostic_loss": 0.783750273672202,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6544463306084999,
+            0.8908430082844545
+          ],
+          "mean_measurement_cost": 1.4257575757575758,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.6832954545454545,
+            2.224431818181817
+          ],
+          "mean_diagnostic_time_seconds": 147.27272727272728,
+          "failed_or_stale_measurements_per_episode": 1.2727272727272727,
+          "paired_loss_difference_vs_initial_only": -0.020146951348156507,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.10095156972995593,
+            0.0404591092579041
+          ]
+        },
+        "greedy_information_gain": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.17857142857142858,
+          "diagnostic_coverage": 0.8484848484848485,
+          "selective_risk": 0.8214285714285714,
+          "area_under_risk_coverage_curve": 0.7646533847345043,
+          "false_confident_diagnoses": 23,
+          "abstention_frequency": 0.15151515151515152,
+          "mean_diagnostic_loss": 0.8080257392269444,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6787217961632424,
+            0.915118473839197
+          ],
+          "mean_measurement_cost": 1.3287878787878789,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.7621212121212121,
+            1.993939393939394
+          ],
+          "mean_diagnostic_time_seconds": 100.45454545454545,
+          "failed_or_stale_measurements_per_episode": 0.5454545454545454,
+          "paired_loss_difference_vs_initial_only": 0.004128514206585955,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.07059693299934332,
+            0.06679883191593954
+          ]
+        },
+        "cost_adjusted_information_gain": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.17857142857142858,
+          "diagnostic_coverage": 0.8484848484848485,
+          "selective_risk": 0.8214285714285714,
+          "area_under_risk_coverage_curve": 0.7646533847345043,
+          "false_confident_diagnoses": 23,
+          "abstention_frequency": 0.15151515151515152,
+          "mean_diagnostic_loss": 0.8080257392269444,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6787217961632424,
+            0.915118473839197
+          ],
+          "mean_measurement_cost": 1.3287878787878789,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.7621212121212121,
+            1.993939393939394
+          ],
+          "mean_diagnostic_time_seconds": 100.45454545454545,
+          "failed_or_stale_measurements_per_episode": 0.5454545454545454,
+          "paired_loss_difference_vs_initial_only": 0.004128514206585955,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.07059693299934332,
+            0.06679883191593954
+          ]
+        },
+        "expected_loss_reduction": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.18181818181818182,
+          "accepted_prediction_accuracy": 0.20689655172413793,
+          "diagnostic_coverage": 0.8787878787878788,
+          "selective_risk": 0.7931034482758621,
+          "area_under_risk_coverage_curve": 0.7717917151625648,
+          "false_confident_diagnoses": 23,
+          "abstention_frequency": 0.12121212121212122,
+          "mean_diagnostic_loss": 0.7858145307754949,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6484187658602121,
+            0.8989348301360354
+          ],
+          "mean_measurement_cost": 0.5181818181818182,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.2333333333333333,
+            0.8485227272727272
+          ],
+          "mean_diagnostic_time_seconds": 41.81818181818182,
+          "failed_or_stale_measurements_per_episode": 0.15151515151515152,
+          "paired_loss_difference_vs_initial_only": -0.01808269424486353,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.10899178515395444,
+            0.05664275296106574
+          ]
+        },
+        "delay_aware_loss_reduction": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.15151515151515152,
+          "accepted_prediction_accuracy": 0.19230769230769232,
+          "diagnostic_coverage": 0.7878787878787878,
+          "selective_risk": 0.8076923076923077,
+          "area_under_risk_coverage_curve": 0.7548412263291484,
+          "false_confident_diagnoses": 21,
+          "abstention_frequency": 0.21212121212121213,
+          "mean_diagnostic_loss": 0.7918420955237828,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6625381524600807,
+            0.9049623948843232
+          ],
+          "mean_measurement_cost": 0.2303030303030303,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.05757575757575757,
+            0.4576136363636362
+          ],
+          "mean_diagnostic_time_seconds": 6.363636363636363,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": -0.012055129496575686,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.08678057670250496,
+            0.04855093110948492
+          ]
+        },
+        "initial_only": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.09090909090909091,
+          "accepted_prediction_accuracy": 0.15,
+          "diagnostic_coverage": 0.6060606060606061,
+          "selective_risk": 0.85,
+          "area_under_risk_coverage_curve": 0.8548700593326127,
+          "false_confident_diagnoses": 17,
+          "abstention_frequency": 0.3939393939393939,
+          "mean_diagnostic_loss": 0.8038972250203584,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7008813981871095,
+            0.8887787511811616
+          ],
+          "mean_measurement_cost": 0.0,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": 0.0,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "complete_evidence_upper_bound": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.3333333333333333,
+          "accepted_prediction_accuracy": 0.3333333333333333,
+          "diagnostic_coverage": 1.0,
+          "selective_risk": 0.6666666666666667,
+          "area_under_risk_coverage_curve": 0.6388897027221079,
+          "false_confident_diagnoses": 22,
+          "abstention_frequency": 0.0,
+          "mean_diagnostic_loss": 0.6666666666666666,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.5151515151515151,
+            0.8181818181818182
+          ],
+          "mean_measurement_cost": 15.900000000000002,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            15.900000000000002,
+            15.900000000000002
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": -0.13723055835369177,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.2968375317204241,
+            0.022376415013040572
+          ]
+        }
+      }
+    },
+    "logistic_regression": {
+      "validation_selected_acceptance_threshold": 0.25337253588586595,
+      "model_fit_seconds": 0.011557199999515433,
+      "policies": {
+        "random": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.12121212121212122,
+          "accepted_prediction_accuracy": 0.17391304347826086,
+          "diagnostic_coverage": 0.696969696969697,
+          "selective_risk": 0.8260869565217391,
+          "area_under_risk_coverage_curve": 0.7344724875705089,
+          "false_confident_diagnoses": 19,
+          "abstention_frequency": 0.30303030303030304,
+          "mean_diagnostic_loss": 0.8020083224588285,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6807859814409926,
+            0.9005953690008244
+          ],
+          "mean_measurement_cost": 2.234848484848485,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            1.471098484848485,
+            2.9788257575757577
+          ],
+          "mean_diagnostic_time_seconds": 177.72727272727272,
+          "failed_or_stale_measurements_per_episode": 0.9090909090909091,
+          "paired_loss_difference_vs_initial_only": 0.008495540090084653,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.06746643178178602,
+            0.0767795563290503
+          ]
+        },
+        "fixed_order": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.12121212121212122,
+          "accepted_prediction_accuracy": 0.16,
+          "diagnostic_coverage": 0.7575757575757576,
+          "selective_risk": 0.84,
+          "area_under_risk_coverage_curve": 0.763631291729313,
+          "false_confident_diagnoses": 21,
+          "abstention_frequency": 0.24242424242424243,
+          "mean_diagnostic_loss": 0.8173642337246385,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7032497666374394,
+            0.9159512802666345
+          ],
+          "mean_measurement_cost": 1.390909090909091,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.7969318181818182,
+            2.0138636363636353
+          ],
+          "mean_diagnostic_time_seconds": 165.45454545454547,
+          "failed_or_stale_measurements_per_episode": 0.8787878787878788,
+          "paired_loss_difference_vs_initial_only": 0.02385145135589471,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.059788476148880984,
+            0.09213546759486034
+          ]
+        },
+        "cheapest_first": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.09090909090909091,
+          "accepted_prediction_accuracy": 0.15,
+          "diagnostic_coverage": 0.6060606060606061,
+          "selective_risk": 0.85,
+          "area_under_risk_coverage_curve": 0.7954223397913103,
+          "false_confident_diagnoses": 17,
+          "abstention_frequency": 0.3939393939393939,
+          "mean_diagnostic_loss": 0.8092774858631436,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7101203576188796,
+            0.8934977148759015
+          ],
+          "mean_measurement_cost": 2.1454545454545455,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            1.3363257575757574,
+            2.9227651515151516
+          ],
+          "mean_diagnostic_time_seconds": 243.63636363636363,
+          "failed_or_stale_measurements_per_episode": 1.696969696969697,
+          "paired_loss_difference_vs_initial_only": 0.01576470349439987,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.044841357111660735,
+            0.06142364506324023
+          ]
+        },
+        "greedy_information_gain": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.12121212121212122,
+          "accepted_prediction_accuracy": 0.16,
+          "diagnostic_coverage": 0.7575757575757576,
+          "selective_risk": 0.84,
+          "area_under_risk_coverage_curve": 0.7037966818947032,
+          "false_confident_diagnoses": 21,
+          "abstention_frequency": 0.24242424242424243,
+          "mean_diagnostic_loss": 0.8173642337246385,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7034212759168326,
+            0.9159512802666345
+          ],
+          "mean_measurement_cost": 2.3166666666666664,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            1.5832954545454543,
+            3.0924242424242423
+          ],
+          "mean_diagnostic_time_seconds": 168.63636363636363,
+          "failed_or_stale_measurements_per_episode": 0.7575757575757576,
+          "paired_loss_difference_vs_initial_only": 0.02385145135589471,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.05937968392029117,
+            0.09213546759486035
+          ]
+        },
+        "cost_adjusted_information_gain": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.18181818181818182,
+          "accepted_prediction_accuracy": 0.25,
+          "diagnostic_coverage": 0.7272727272727273,
+          "selective_risk": 0.75,
+          "area_under_risk_coverage_curve": 0.6878391382256861,
+          "false_confident_diagnoses": 18,
+          "abstention_frequency": 0.2727272727272727,
+          "mean_diagnostic_loss": 0.7490802174856729,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.6201901406406467,
+            0.8707011309263839
+          ],
+          "mean_measurement_cost": 1.7212121212121214,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            1.0742424242424242,
+            2.3667424242424238
+          ],
+          "mean_diagnostic_time_seconds": 191.8181818181818,
+          "failed_or_stale_measurements_per_episode": 0.7575757575757576,
+          "paired_loss_difference_vs_initial_only": -0.044432564883070916,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.14301961142506686,
+            0.04647652602601998
+          ]
+        },
+        "expected_loss_reduction": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.06060606060606061,
+          "accepted_prediction_accuracy": 0.14285714285714285,
+          "diagnostic_coverage": 0.42424242424242425,
+          "selective_risk": 0.8571428571428572,
+          "area_under_risk_coverage_curve": 0.8223042397623412,
+          "false_confident_diagnoses": 12,
+          "abstention_frequency": 0.5757575757575758,
+          "mean_diagnostic_loss": 0.7935127823687438,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7098728548639681,
+            0.8694747542406145
+          ],
+          "mean_measurement_cost": 0.0,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": 0.0,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "delay_aware_loss_reduction": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.06060606060606061,
+          "accepted_prediction_accuracy": 0.14285714285714285,
+          "diagnostic_coverage": 0.42424242424242425,
+          "selective_risk": 0.8571428571428572,
+          "area_under_risk_coverage_curve": 0.8223042397623412,
+          "false_confident_diagnoses": 12,
+          "abstention_frequency": 0.5757575757575758,
+          "mean_diagnostic_loss": 0.7935127823687438,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7098728548639681,
+            0.8694747542406145
+          ],
+          "mean_measurement_cost": 0.0,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": 0.0,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "initial_only": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.06060606060606061,
+          "accepted_prediction_accuracy": 0.14285714285714285,
+          "diagnostic_coverage": 0.42424242424242425,
+          "selective_risk": 0.8571428571428572,
+          "area_under_risk_coverage_curve": 0.8223042397623412,
+          "false_confident_diagnoses": 12,
+          "abstention_frequency": 0.5757575757575758,
+          "mean_diagnostic_loss": 0.7935127823687438,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.7098728548639681,
+            0.8694747542406145
+          ],
+          "mean_measurement_cost": 0.0,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": 0.0,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "complete_evidence_upper_bound": {
+          "test_episodes": 33,
+          "diagnostic_accuracy_all_episodes": 0.3939393939393939,
+          "accepted_prediction_accuracy": 0.41935483870967744,
+          "diagnostic_coverage": 0.9393939393939394,
+          "selective_risk": 0.5806451612903225,
+          "area_under_risk_coverage_curve": 0.4041126961576546,
+          "false_confident_diagnoses": 18,
+          "abstention_frequency": 0.06060606060606061,
+          "mean_diagnostic_loss": 0.590704694794796,
+          "diagnostic_loss_episode_bootstrap_95pct_ci": [
+            0.41656446860951923,
+            0.7571669653471678
+          ],
+          "mean_measurement_cost": 15.900000000000002,
+          "measurement_cost_episode_bootstrap_95pct_ci": [
+            15.900000000000002,
+            15.900000000000002
+          ],
+          "mean_diagnostic_time_seconds": 0.0,
+          "failed_or_stale_measurements_per_episode": 0.0,
+          "paired_loss_difference_vs_initial_only": -0.20280808757394783,
+          "paired_loss_difference_vs_initial_only_episode_bootstrap_95pct_ci": [
+            -0.3696791503549094,
+            -0.02907665361726087
+          ]
+        }
+      }
+    }
+  },
+  "protocol": {
+    "split_unit": "episode_id",
+    "episode_sha256": {
+      "train": "7d0ad16ea9ff9110fbe5f19d43e2ef79e4b87380b98ff887fe022cc172c2621a",
+      "validation": "4792e3319f7adb65415c7e4f87f0f4b84ae2e8d7790734317f5edb2912611117",
+      "calibration": "6e00d88bcbc838e9e1b0993f27ee24456f399c1198326de8b75e01bb78a6d0c5",
+      "test": "b9d0d2c23e7b6230d0f7e1cf2c98be6cffcb10c191e504955b4d4a2746dc2e4b"
+    },
+    "diagnostic_window_steps": 8,
+    "initial_evidence": [
+      "sinr_db"
+    ],
+    "measurement_budget": 6.0,
+    "diagnostic_time_budget_seconds": 600,
+    "maximum_evidence_age_seconds": 300,
+    "measurement_failure_probability": 0.08,
+    "unavailability_probability": 0.04,
+    "paired_test_conditions": true,
+    "decision_thresholds": "selected on validation only as the 80% initial-evidence confidence-coverage operating point; abstention cost is 1 minus that threshold",
+    "expected_information_gain_assumption": "per-class, per-feature independent Gaussian marginals fitted on training episodes; correlation is not conditioned on already observed evidence",
+    "conditional_measurement_model_trained_on": "training episodes only",
+    "test_labels_visible_to_policy": false,
+    "trace_path": "C:\\Users\\Ninad Naik\\AppData\\Local\\Temp\\pytest-of-Ninad Naik\\pytest-66\\test_sequential_experiment_com0\\traces.jsonl",
+    "policies": [
+      "random",
+      "fixed_order",
+      "cheapest_first",
+      "greedy_information_gain",
+      "cost_adjusted_information_gain",
+      "expected_loss_reduction",
+      "delay_aware_loss_reduction",
+      "initial_only",
+      "complete_evidence_upper_bound"
+    ]
+  },
+  "limitations": [
+    "all results are synthetic and reflect generator structure",
+    "episode-level scenario label is a controlled class, not physical fault truth",
+    "complete evidence is an idealized upper-bound comparator that ignores failures and delay",
+    "information-gain and expected-loss scores use an independent Gaussian marginal approximation",
+    "two model families and one fixed generator configuration are preliminary"
+  ],
+  "provenance": {
+    "git_head": "78438dd0160de41a415a39d3b3ef4d9341760841",
+    "working_tree_dirty": true,
+    "source_sha256": {
+      "scripts\\run_sequential_diagnosis.py": "5bd24333ab54a2794894d634fd4aad9e14b5eec3f771c4e008403054ad9a3662",
+      "src\\acquisition\\probabilistic.py": "eae991d58f7a8e9ba887267358b3e21be4ff52f2120b21f5f133911a2e933e2b",
+      "src\\acquisition\\sequential.py": "a5aa4ac312788a702078015d1026785e7139c7a94b87870262aad74ef309c0d6",
+      "src\\synthetic\\temporal_faults.py": "25b5401fafe9ea7cb902b30fec17924a31346bc302af6af6276a1e60bd509899"
+    }
+  },
+  "runtime_seconds": 21.16532709999956
+}

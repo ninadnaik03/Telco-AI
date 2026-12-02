@@ -44,18 +44,24 @@ def _file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_spotlight_sample(root: str | Path, alignment_tolerance: str | pd.Timedelta = "500ms") -> SpotlightSample:
-    """Join public sample KPIs on nearest timestamp and apply source label intervals.
+def load_spotlight_sample(root: str | Path, alignment_tolerance: str | pd.Timedelta = "500ms",
+                          alignment_method: str = "nearest") -> SpotlightSample:
+    """Join public sample KPIs and apply source label intervals.
 
     Labels in the upstream sample encode anomaly time intervals only. This adapter
-    does not infer or synthesize platform/radio/network anomaly subtypes.
+    does not infer or synthesize platform/radio/network anomaly subtypes. ``nearest``
+    supports retrospective analysis; ``backward`` is causal for online replay.
     """
     root = Path(root)
     tolerance = pd.Timedelta(alignment_tolerance)
     if pd.isna(tolerance) or tolerance < pd.Timedelta(0):
         raise ValueError("alignment_tolerance must be finite and non-negative")
+    if alignment_method not in {"nearest", "backward"}:
+        raise ValueError("alignment_method must be 'nearest' or 'backward'")
     radio, radio_stats = _read_measurements(root / "radio.csv", "radio")
     platform, platform_stats = _read_measurements(root / "platform.csv", "platform")
+    radio["radio_source_timestamp"] = radio["timestamp"]
+    platform = platform.rename(columns={"timestamp": "platform_source_timestamp"})
     labels_path = root / "label"
     if not labels_path.is_file():
         raise FileNotFoundError(labels_path)
@@ -74,7 +80,14 @@ def load_spotlight_sample(root: str | Path, alignment_tolerance: str | pd.Timede
     intervals["start"] = pd.to_datetime(intervals["start_epoch_ns"], unit="ns", utc=True)
     intervals["end"] = pd.to_datetime(intervals["end_epoch_ns"], unit="ns", utc=True)
 
-    joined = pd.merge_asof(radio, platform, on="timestamp", direction="nearest", tolerance=tolerance)
+    joined = pd.merge_asof(radio.sort_values("timestamp"), platform.sort_values("platform_source_timestamp"),
+                           left_on="timestamp", right_on="platform_source_timestamp",
+                           direction=alignment_method, tolerance=tolerance)
+    offset = (joined["platform_source_timestamp"] - joined["radio_source_timestamp"]).dt.total_seconds() * 1000
+    joined["alignment_offset_ms"] = offset
+    joined["platform_age_seconds"] = -offset / 1000
+    joined["platform_missing"] = joined["platform_source_timestamp"].isna()
+    joined["alignment_method"] = alignment_method
     time_ns = joined["timestamp"].astype("int64").to_numpy()
     positive = np.zeros(len(joined), dtype=bool)
     for start, end in intervals[["start_epoch_ns", "end_epoch_ns"]].itertuples(index=False, name=None):
@@ -98,6 +111,7 @@ def load_spotlight_sample(root: str | Path, alignment_tolerance: str | pd.Timede
         "labeled_radio_rows": int(positive.sum()),
         "aligned_platform_rows": int(joined[[c for c in joined if c.startswith("platform__")]].notna().any(axis=1).sum()),
         "alignment_tolerance": str(tolerance),
+        "alignment_method": alignment_method,
         "label_semantics": "timestamp interval; anomaly subtype not asserted",
         "checksums_sha256": {name: _file_sha256(root / name) for name in ("radio.csv", "platform.csv", "label")},
         "limitations": ["Sample represents one anomaly scenario; no statistically meaningful category comparison.",

@@ -1,0 +1,3294 @@
+{
+  "experiment_id": "live-pm-dataset01-multi-horizon-forecast-v1",
+  "created_at": "2026-12-02T15:31:55.069248+00:00",
+  "code_revision": "78438dd0160de41a415a39d3b3ef4d9341760841",
+  "seed": 42,
+  "code_provenance": {
+    "git_head": "78438dd0160de41a415a39d3b3ef4d9341760841",
+    "working_tree_dirty": true,
+    "source_sha256": {
+      "scripts\\run_live_pm_forecast_benchmark.py": "b6426a5a942a6a27b621afcad5d28017c0696c3fce02581579d8a83f4995df08",
+      "src\\forecasting\\live_pm.py": "dae245312d59f96733bf03b2d759f4addcac0b1a2e05a9fc3d29d4647523fde6",
+      "src\\datasets\\live_pm.py": "f96d505d94b2768ea0695cfaebf513a2721f1329266b07c9ce1f9167f24adaf3"
+    }
+  },
+  "dataset": {
+    "name": "Performance Management Counters from Live 5G, 4G and 2G Radio Access Network",
+    "source_url": "https://zenodo.org/records/17815388",
+    "doi": "10.5281/zenodo.17815388",
+    "version": "v1 Dataset_01",
+    "article_doi": "10.1038/s41597-026-07723-0",
+    "license": "CC BY 4.0",
+    "archive": {
+      "file": "Dataset_01.zip",
+      "bytes": 8333223,
+      "md5": "cba4e8c2887c0d9382c6a63736fe5ad5",
+      "sha256": "e54a08b7df91526a02b3c214cd54bb42e0ddd938fe4d00e4e91ce44fc6c7abae"
+    },
+    "inputs": {
+      "LTE": {
+        "source_file": "Dataset_01_LTE_2100.csv",
+        "sha256": "295360ceb081973fe34a137177ac64a83ac8d6663b6f8c5b3d215439f286a3fd",
+        "technology": "LTE",
+        "records": 151026,
+        "features": 16,
+        "base_stations": 25,
+        "base_station_sector_pairs": 75,
+        "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+        "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+        "cadence_documented_minutes": 15,
+        "target": "4G RB utilization",
+        "target_units": "%",
+        "target_nonmissing": 134429,
+        "target_missing": 16597,
+        "target_min": 0.0,
+        "target_median": 7.29,
+        "target_max": 96.7,
+        "supervised_fault_labels": false,
+        "label_status": "no fault/anomaly ground truth; not used for fault diagnosis",
+        "integrity": {
+          "input_rows": 151026,
+          "invalid_timestamp_rows_dropped": 0,
+          "invalid_station_identifiers": 0,
+          "invalid_sector_identifiers": 0,
+          "duplicate_entity_timestamp_keys": 0,
+          "nonfinite_kpi_values": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "4G max active users DL": 0,
+            "4G max active users UL": 0,
+            "4G data volume DL": 0,
+            "4G data volume UL": 0,
+            "4G max RRC users": 0,
+            "4G RB utilization": 0,
+            "4G CQI rank 1": 0,
+            "4G CQI rank 2": 0,
+            "4G CQI rank 3": 0,
+            "4G CQI rank 4": 0,
+            "4G RRC users": 0,
+            "4G active users UL": 0,
+            "4G active users DL": 0,
+            "4G MIMO rank DL": 0
+          },
+          "zero_values_by_kpi": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "4G max active users DL": 13721,
+            "4G max active users UL": 14033,
+            "4G data volume DL": 13462,
+            "4G data volume UL": 13890,
+            "4G max RRC users": 13519,
+            "4G RB utilization": 159,
+            "4G CQI rank 1": 13153,
+            "4G CQI rank 2": 13184,
+            "4G CQI rank 3": 15571,
+            "4G CQI rank 4": 26304,
+            "4G RRC users": 13604,
+            "4G active users UL": 429,
+            "4G active users DL": 30,
+            "4G MIMO rank DL": 13153
+          },
+          "zero_semantics": "source-defined; zeros retained, not reinterpreted",
+          "sort_order": [
+            "Base station",
+            "Sector",
+            "Timestamp"
+          ]
+        },
+        "forecast": {
+          "target": "4G RB utilization",
+          "target_units": "%",
+          "test_pairs": 26261,
+          "independent_base_stations": 24,
+          "persistence_mae": 3.1615349758196567,
+          "train_sector_median_mae": 5.69290259319904,
+          "base_station_mean_persistence_mae": 3.121234111001962,
+          "base_station_mean_median_mae": 5.611478930220286,
+          "base_station_bootstrap_95pct_ci_mae_difference_persistence_minus_median": [
+            -3.089316578131793,
+            -1.932239507514462
+          ]
+        }
+      },
+      "NR": {
+        "source_file": "Dataset_01_NR_1800.csv",
+        "sha256": "56e9f080ae1ad265333d6151877bc268f3fcde378d80d9f692a7ef43b8bab3a3",
+        "technology": "NR",
+        "records": 151026,
+        "features": 16,
+        "base_stations": 25,
+        "base_station_sector_pairs": 75,
+        "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+        "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+        "cadence_documented_minutes": 15,
+        "target": "5G RB utilization",
+        "target_units": "%",
+        "target_nonmissing": 147470,
+        "target_missing": 3556,
+        "target_min": 0.0,
+        "target_median": 2.94,
+        "target_max": 91.34,
+        "supervised_fault_labels": false,
+        "label_status": "no fault/anomaly ground truth; not used for fault diagnosis",
+        "integrity": {
+          "input_rows": 151026,
+          "invalid_timestamp_rows_dropped": 0,
+          "invalid_station_identifiers": 0,
+          "invalid_sector_identifiers": 0,
+          "duplicate_entity_timestamp_keys": 0,
+          "nonfinite_kpi_values": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "5G max active users DL": 0,
+            "5G max active users UL": 0,
+            "5G data volume DL": 0,
+            "5G data volume UL": 0,
+            "5G max RRC users": 0,
+            "5G RB utilization": 0,
+            "5G CQI rank 1": 0,
+            "5G CQI rank 2": 0,
+            "5G CQI rank 3": 0,
+            "5G CQI rank 4": 0,
+            "5G RRC users": 0,
+            "5G active users UL": 0,
+            "5G active users DL": 0,
+            "5G MIMO rank DL": 0
+          },
+          "zero_values_by_kpi": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "5G max active users DL": 6035,
+            "5G max active users UL": 7342,
+            "5G data volume DL": 4130,
+            "5G data volume UL": 10296,
+            "5G max RRC users": 2937,
+            "5G RB utilization": 12,
+            "5G CQI rank 1": 9121,
+            "5G CQI rank 2": 3354,
+            "5G CQI rank 3": 11506,
+            "5G CQI rank 4": 31600,
+            "5G RRC users": 2937,
+            "5G active users UL": 0,
+            "5G active users DL": 0,
+            "5G MIMO rank DL": 2692
+          },
+          "zero_semantics": "source-defined; zeros retained, not reinterpreted",
+          "sort_order": [
+            "Base station",
+            "Sector",
+            "Timestamp"
+          ]
+        },
+        "forecast": {
+          "target": "5G RB utilization",
+          "target_units": "%",
+          "test_pairs": 29515,
+          "independent_base_stations": 24,
+          "persistence_mae": 0.8920118583770965,
+          "train_sector_median_mae": 1.2893237336947314,
+          "base_station_mean_persistence_mae": 0.9159502665983968,
+          "base_station_mean_median_mae": 1.3427069870242478,
+          "base_station_bootstrap_95pct_ci_mae_difference_persistence_minus_median": [
+            -0.7194045149377936,
+            -0.2024779412709836
+          ]
+        }
+      }
+    }
+  },
+  "task": "operational RB-utilization forecasting; the source has no fault labels and results are not diagnosis",
+  "technologies": {
+    "LTE": {
+      "source_schema": {
+        "records": 151026,
+        "target": "4G RB utilization",
+        "target_units": "%",
+        "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+        "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+        "integrity": {
+          "input_rows": 151026,
+          "invalid_timestamp_rows_dropped": 0,
+          "invalid_station_identifiers": 0,
+          "invalid_sector_identifiers": 0,
+          "duplicate_entity_timestamp_keys": 0,
+          "nonfinite_kpi_values": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "4G max active users DL": 0,
+            "4G max active users UL": 0,
+            "4G data volume DL": 0,
+            "4G data volume UL": 0,
+            "4G max RRC users": 0,
+            "4G RB utilization": 0,
+            "4G CQI rank 1": 0,
+            "4G CQI rank 2": 0,
+            "4G CQI rank 3": 0,
+            "4G CQI rank 4": 0,
+            "4G RRC users": 0,
+            "4G active users UL": 0,
+            "4G active users DL": 0,
+            "4G MIMO rank DL": 0
+          },
+          "zero_values_by_kpi": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "4G max active users DL": 13721,
+            "4G max active users UL": 14033,
+            "4G data volume DL": 13462,
+            "4G data volume UL": 13890,
+            "4G max RRC users": 13519,
+            "4G RB utilization": 159,
+            "4G CQI rank 1": 13153,
+            "4G CQI rank 2": 13184,
+            "4G CQI rank 3": 15571,
+            "4G CQI rank 4": 26304,
+            "4G RRC users": 13604,
+            "4G active users UL": 429,
+            "4G active users DL": 30,
+            "4G MIMO rank DL": 13153
+          },
+          "zero_semantics": "source-defined; zeros retained, not reinterpreted",
+          "sort_order": [
+            "Base station",
+            "Sector",
+            "Timestamp"
+          ]
+        }
+      },
+      "forecast": {
+        "target": "4G RB utilization",
+        "target_units": "%",
+        "horizons": {
+          "15min": {
+            "horizon": "15min",
+            "horizon_steps": 1,
+            "test_pairs": 39519,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 55665,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:15:00+00:00"
+              },
+              "validation": {
+                "rows": 19505,
+                "first_issue": "2023-10-13T00:45:00+00:00",
+                "last_issue": "2023-10-16T02:15:00+00:00"
+              },
+              "calibration": {
+                "rows": 19447,
+                "first_issue": "2023-10-16T02:45:00+00:00",
+                "last_issue": "2023-10-19T04:30:00+00:00"
+              },
+              "test": {
+                "rows": 39519,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T09:15:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 5.683813608643944,
+                "rmse_observation_weighted": 8.673944997659055,
+                "median_absolute_error": 3.7049999999999996,
+                "sector_macro_mae": 5.567839230395059,
+                "station_macro_mae": 5.611308264239028,
+                "skill_vs_persistence": -0.7603333321447239,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.8529918619046715,
+                  2.971559546715088
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  2.0607989795918367,
+                  3.098009188361409
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 4.651613175675676
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 4.282313416009019
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 3.700258149201487
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 4.191543561536195
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 10.003623066890254
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.175,
+                "interval_coverage": 0.9995192186037096,
+                "high_load_interval_coverage": 0.3448275862068966,
+                "mean_interval_width": 164.35,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 3.228828032085832,
+                "rmse_observation_weighted": 5.195593607267687,
+                "median_absolute_error": 1.9299999999999997,
+                "sector_macro_mae": 3.1930155669305202,
+                "station_macro_mae": 3.201976736249188,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.837344060213693e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 4.651613175675676
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 1.0277181510710258
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 2.1541063224677317
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 3.2600108044396423
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 5.8549869573318425
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 85.2,
+                "interval_coverage": 1.0,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 170.4,
+                "test_block_coverage": 1.0,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 5.336544193932033,
+                "rmse_observation_weighted": 8.760241570472571,
+                "median_absolute_error": 3.16,
+                "sector_macro_mae": 5.288893972310691,
+                "station_macro_mae": 5.3057783562851055,
+                "skill_vs_persistence": -0.6527805571870642,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.7386978698684576,
+                  2.4927927358512543
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  2.0900342857142857,
+                  2.1365600239696385
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.2738176632614151e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 2.9819003378378377
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 2.23676099210823
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 3.817402647123168
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 5.569630684608585
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 9.100654928265325
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 84.39,
+                "interval_coverage": 0.9995698271717401,
+                "high_load_interval_coverage": 0.6551724137931034,
+                "mean_interval_width": 168.78,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 3.3394687998178085,
+                "rmse_observation_weighted": 5.320203905656606,
+                "median_absolute_error": 2.0375000000000005,
+                "sector_macro_mae": 3.307347957603535,
+                "station_macro_mae": 3.316351792060163,
+                "skill_vs_persistence": -0.034266540872572415,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.04721244598744993,
+                  0.19122840622404425
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.07259414965986395,
+                  0.1727049626029252
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.495230140500387e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 3.0260557432432433
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 1.2439523675310034
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 2.389163111645883
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 3.480010804439643
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 5.764436913856282
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 74.31500000000001,
+                "interval_coverage": 0.9999493914319695,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 148.63000000000002,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 2.9884735029883265,
+                "rmse_observation_weighted": 4.73251806196288,
+                "median_absolute_error": 1.8563541865532303,
+                "sector_macro_mae": 2.9592720157090557,
+                "station_macro_mae": 2.9672901510662846,
+                "skill_vs_persistence": 0.07444017665513003,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.3025216969354094,
+                  -0.1675501901254102
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.25733105900492526,
+                  -0.2126612750371969
+                ],
+                "fit_seconds": 0.12988860000041313,
+                "test_predict_seconds_per_sample": 6.489612591542532e-07,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 1.6645954635785443
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 1.0847312152049426
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 2.0993146811057977
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 3.092774836301974
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 5.292994461359207
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 72.34719179064743,
+                "interval_coverage": 1.0,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 144.69438358129486,
+                "test_block_coverage": 1.0,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 39519,
+                "mae_observation_weighted": 2.939406964898572,
+                "rmse_observation_weighted": 4.7097811675586225,
+                "median_absolute_error": 1.8013944397737198,
+                "sector_macro_mae": 2.909927535126154,
+                "station_macro_mae": 2.9184020612959833,
+                "skill_vs_persistence": 0.08963656915487472,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.35637766383105696,
+                  -0.21583261726630648
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.3007293241145476,
+                  -0.27097428013628955
+                ],
+                "fit_seconds": 3.7858185000004596,
+                "test_predict_seconds_per_sample": 5.430911713396297e-06,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 592,
+                    "mae": 1.643013391244752
+                  },
+                  "q1": {
+                    "test_pairs": 8870,
+                    "mae": 1.0025864203298676
+                  },
+                  "q2": {
+                    "test_pairs": 9142,
+                    "mae": 2.018967026030704
+                  },
+                  "q3": {
+                    "test_pairs": 10181,
+                    "mae": 3.055269689738383
+                  },
+                  "q4": {
+                    "test_pairs": 10734,
+                    "mae": 5.285422126577665
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 71.83787334623288,
+                "interval_coverage": 1.0,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 143.67574669246576,
+                "test_block_coverage": 1.0,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "30min": {
+            "horizon": "30min",
+            "horizon_steps": 2,
+            "test_pairs": 39469,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 55559,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:00:00+00:00"
+              },
+              "validation": {
+                "rows": 19464,
+                "first_issue": "2023-10-13T00:45:00+00:00",
+                "last_issue": "2023-10-16T02:15:00+00:00"
+              },
+              "calibration": {
+                "rows": 19379,
+                "first_issue": "2023-10-16T03:00:00+00:00",
+                "last_issue": "2023-10-19T04:15:00+00:00"
+              },
+              "test": {
+                "rows": 39469,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T09:00:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 5.680978869492513,
+                "rmse_observation_weighted": 8.672296153703577,
+                "median_absolute_error": 3.7,
+                "sector_macro_mae": 5.56586509632597,
+                "station_macro_mae": 5.609081882362162,
+                "skill_vs_persistence": -0.42626253598891295,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.1957638978577645,
+                  2.1904644623330527
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.3286080414304937,
+                  2.3037083500602167
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 4.615392344497607
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 4.222217202333296
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 3.8435893054024257
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 4.537838796721967
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 9.638628477133427
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.16499999999999,
+                "interval_coverage": 0.9995186095416656,
+                "high_load_interval_coverage": 0.3448275862068966,
+                "mean_interval_width": 164.32999999999998,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 3.983122830575895,
+                "rmse_observation_weighted": 6.39565229765292,
+                "median_absolute_error": 2.4099999999999997,
+                "sector_macro_mae": 3.942196702876663,
+                "station_macro_mae": 3.9533221900759528,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.9534318049015524e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 4.615392344497607
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 1.3647935491250145
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 2.6875622932745316
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 4.008345992404557
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 7.1636680810938245
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 85.96,
+                "interval_coverage": 0.9999746636600877,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 171.92,
+                "test_block_coverage": 0.8571428571428571,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 5.413523524791608,
+                "rmse_observation_weighted": 8.875740348894091,
+                "median_absolute_error": 3.1999999999999997,
+                "sector_macro_mae": 5.362697793732202,
+                "station_macro_mae": 5.3811282996585375,
+                "skill_vs_persistence": -0.35911538635852214,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.1341332904699903,
+                  1.755723793682035
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  1.41623720588835,
+                  1.4536397698380836
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.3334515656723384e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 3.170856459330144
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 2.309773533112204
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 4.013083241455347
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 5.770958924645213
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 9.053803394625177
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.91,
+                "interval_coverage": 0.9995692822214903,
+                "high_load_interval_coverage": 0.6206896551724138,
+                "mean_interval_width": 165.82,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 3.785397168241742,
+                "rmse_observation_weighted": 6.0140122915955985,
+                "median_absolute_error": 2.3375000000000004,
+                "sector_macro_mae": 3.751544324638247,
+                "station_macro_mae": 3.7618973133937463,
+                "skill_vs_persistence": 0.04964086490538,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.2840338674568034,
+                  -0.11166737541432709
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.23186828011798447,
+                  -0.14170536152370758
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.3243304875899303e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 3.1359984051036682
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 1.4989392466354037
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 2.7944129915472247
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 3.9760159737490843
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 6.402089108910891
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 76.06,
+                "interval_coverage": 0.9998986546403507,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 152.12,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 3.541112921444191,
+                "rmse_observation_weighted": 5.582062808004925,
+                "median_absolute_error": 2.2444390482040637,
+                "sector_macro_mae": 3.511614545689183,
+                "station_macro_mae": 3.5208359659226858,
+                "skill_vs_persistence": 0.11097069508845558,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.5584354231584252,
+                  -0.3068886362176315
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.4642872938101776,
+                  -0.40545776779153303
+                ],
+                "fit_seconds": 0.1044328999996651,
+                "test_predict_seconds_per_sample": 5.223339836735106e-07,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 1.776117982404755
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 1.4679134684068005
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 2.6015755963347216
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 3.7120459610492227
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 6.066492466343488
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 74.38235543933973,
+                "interval_coverage": 0.9999746636600877,
+                "high_load_interval_coverage": 0.9655172413793104,
+                "mean_interval_width": 148.76471087867947,
+                "test_block_coverage": 0.8571428571428571,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 39469,
+                "mae_observation_weighted": 3.4227546999042926,
+                "rmse_observation_weighted": 5.477015805008361,
+                "median_absolute_error": 2.1418411137307602,
+                "sector_macro_mae": 3.3922093187209925,
+                "station_macro_mae": 3.401723609566364,
+                "skill_vs_persistence": 0.14068562645621008,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.6823537055833551,
+                  -0.432353439803607
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.5623587320503302,
+                  -0.5571020047776807
+                ],
+                "fit_seconds": 1.1886819999999716,
+                "test_predict_seconds_per_sample": 3.2655172413867536e-06,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1045,
+                    "mae": 1.6744294922489222
+                  },
+                  "q1": {
+                    "test_pairs": 8743,
+                    "mae": 1.2994988073538654
+                  },
+                  "q2": {
+                    "test_pairs": 9070,
+                    "mae": 2.443331626615156
+                  },
+                  "q3": {
+                    "test_pairs": 10006,
+                    "mae": 3.5987381654367585
+                  },
+                  "q4": {
+                    "test_pairs": 10605,
+                    "mae": 6.017106687568872
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 75.2058831611614,
+                "interval_coverage": 1.0,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 150.4117663223228,
+                "test_block_coverage": 1.0,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "60min": {
+            "horizon": "60min",
+            "horizon_steps": 4,
+            "test_pairs": 39385,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 55475,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:00:00+00:00"
+              },
+              "validation": {
+                "rows": 19240,
+                "first_issue": "2023-10-13T01:15:00+00:00",
+                "last_issue": "2023-10-16T01:45:00+00:00"
+              },
+              "calibration": {
+                "rows": 19318,
+                "first_issue": "2023-10-16T03:00:00+00:00",
+                "last_issue": "2023-10-19T03:45:00+00:00"
+              },
+              "test": {
+                "rows": 39385,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T08:30:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 5.679741525961661,
+                "rmse_observation_weighted": 8.677703720885049,
+                "median_absolute_error": 3.6999999999999993,
+                "sector_macro_mae": 5.5662595811319715,
+                "station_macro_mae": 5.608916946351532,
+                "skill_vs_persistence": -0.2580584232150551,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.6970206205152961,
+                  1.5723464014901845
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.8415409802725239,
+                  1.7024554054054055
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 4.321030612244898
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 4.076839511966213
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 3.9905684467636284
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 4.848173552884129
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 9.409499761564138
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.16,
+                "interval_coverage": 0.9995175828361051,
+                "high_load_interval_coverage": 0.3448275862068966,
+                "mean_interval_width": 164.32,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 4.514688206169861,
+                "rmse_observation_weighted": 7.163148262617895,
+                "median_absolute_error": 2.7799999999999994,
+                "sector_macro_mae": 4.474210285935641,
+                "station_macro_mae": 4.486456688459825,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 2.1619905985143877e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 4.321030612244898
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 1.7468230877522293
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 3.176516043077606
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 4.554101424386302
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 7.9043614687649
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 88.2,
+                "interval_coverage": 0.9998984384918116,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 176.4,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 5.545336041640218,
+                "rmse_observation_weighted": 8.959803952335589,
+                "median_absolute_error": 3.3400000000000007,
+                "sector_macro_mae": 5.495671014965382,
+                "station_macro_mae": 5.513256486671757,
+                "skill_vs_persistence": -0.22828771077963994,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.7669866120840577,
+                  1.3009844560422288
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.9901443969900346,
+                  1.0979300675675676
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 2.0175193614768965e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 3.474078231292517
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 2.4809866259971844
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 4.3022637948262465
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 6.055807152237599
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 8.912857415355269
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.61,
+                "interval_coverage": 0.9994414117049638,
+                "high_load_interval_coverage": 0.5862068965517241,
+                "mean_interval_width": 165.22,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 4.363093161525115,
+                "rmse_observation_weighted": 6.881038611672127,
+                "median_absolute_error": 2.714999999999999,
+                "sector_macro_mae": 4.323825158357248,
+                "station_macro_mae": 4.3370221493451995,
+                "skill_vs_persistence": 0.033578186958198586,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.20030556439275363,
+                  -0.09924904027009311
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.18409155311504302,
+                  -0.09761351351351351
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.0910245052808266e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 3.3961643990929704
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 1.8562692593461596
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 3.302334388068539
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 4.614486311748661
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 7.210519551740584
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 76.31750000000001,
+                "interval_coverage": 0.9997714866065761,
+                "high_load_interval_coverage": 0.9655172413793104,
+                "mean_interval_width": 152.63500000000002,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 3.9968847870785695,
+                "rmse_observation_weighted": 6.191125774975366,
+                "median_absolute_error": 2.6673226963958028,
+                "sector_macro_mae": 3.9710488538714626,
+                "station_macro_mae": 3.9804806670127277,
+                "skill_vs_persistence": 0.11469306305220617,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.6537040997640422,
+                  -0.35154623941664037
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.5562192419712384,
+                  -0.45398902682754405
+                ],
+                "fit_seconds": 0.10964270000113174,
+                "test_predict_seconds_per_sample": 4.868680969890896e-07,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 2.3685631483034544
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 1.868946519592235
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 3.1034326449591436
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 4.2310879135288895
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 6.50152239283831
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 77.09598574683577,
+                "interval_coverage": 0.9999746096229529,
+                "high_load_interval_coverage": 0.9655172413793104,
+                "mean_interval_width": 154.19197149367153,
+                "test_block_coverage": 0.8571428571428571,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 39385,
+                "mae_observation_weighted": 3.7509768693211365,
+                "rmse_observation_weighted": 5.924573210313795,
+                "median_absolute_error": 2.391257502570129,
+                "sector_macro_mae": 3.723400753542735,
+                "station_macro_mae": 3.7334716580230656,
+                "skill_vs_persistence": 0.16916147959122008,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.9026424197503041,
+                  -0.6012999998172534
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.7878410806539975,
+                  -0.7491853979299529
+                ],
+                "fit_seconds": 1.6489277000000584,
+                "test_predict_seconds_per_sample": 3.930255173254843e-06,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 1470,
+                    "mae": 2.1319342713391367
+                  },
+                  "q1": {
+                    "test_pairs": 8524,
+                    "mae": 1.5665059286500254
+                  },
+                  "q2": {
+                    "test_pairs": 9007,
+                    "mae": 2.8305006942730837
+                  },
+                  "q3": {
+                    "test_pairs": 9899,
+                    "mae": 3.9770861006106517
+                  },
+                  "q4": {
+                    "test_pairs": 10485,
+                    "mae": 6.331129138795336
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 75.58407485631717,
+                "interval_coverage": 0.9999746096229529,
+                "high_load_interval_coverage": 0.9655172413793104,
+                "mean_interval_width": 151.16814971263435,
+                "test_block_coverage": 0.8571428571428571,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "120min": {
+            "horizon": "120min",
+            "horizon_steps": 8,
+            "test_pairs": 39235,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 55133,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-12T23:30:00+00:00"
+              },
+              "validation": {
+                "rows": 19015,
+                "first_issue": "2023-10-13T01:45:00+00:00",
+                "last_issue": "2023-10-16T01:00:00+00:00"
+              },
+              "calibration": {
+                "rows": 19027,
+                "first_issue": "2023-10-16T03:15:00+00:00",
+                "last_issue": "2023-10-19T02:30:00+00:00"
+              },
+              "test": {
+                "rows": 39235,
+                "first_issue": "2023-10-19T04:45:00+00:00",
+                "last_issue": "2023-10-25T07:30:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 5.681712501592966,
+                "rmse_observation_weighted": 8.684935890285917,
+                "median_absolute_error": 3.6999999999999997,
+                "sector_macro_mae": 5.569601861602162,
+                "station_macro_mae": 5.61177427008566,
+                "skill_vs_persistence": -0.05275638057256815,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.051976937027191854,
+                  0.5733743543845566
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.06721114488348529,
+                  0.653349587912088
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.8879808142255508
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 3.824959084440228
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 4.1712797178933
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 5.329811995027968
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 9.219997554055377
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 82.14999999999999,
+                "interval_coverage": 0.9995157384987894,
+                "high_load_interval_coverage": 0.3448275862068966,
+                "mean_interval_width": 164.29999999999998,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 5.3969870014018095,
+                "rmse_observation_weighted": 8.43856710267803,
+                "median_absolute_error": 3.370000000000001,
+                "sector_macro_mae": 5.341408485331958,
+                "station_macro_mae": 5.3609331761619075,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 2.0124888462469653e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.8879808142255508
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 2.66900260910816
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 3.8838516664770784
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 5.32132483944479
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 9.335889834654143
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 87.19,
+                "interval_coverage": 0.9997961004205429,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 174.38,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 6.0344538040015285,
+                "rmse_observation_weighted": 9.527327151814594,
+                "median_absolute_error": 3.74,
+                "sector_macro_mae": 5.969503049534154,
+                "station_macro_mae": 5.993301842388521,
+                "skill_vs_persistence": -0.11811531182753332,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.4476042469281456,
+                  0.8313235113402868
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.61193515704154,
+                  0.680735576923077
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.4930546716151362e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.823219466541881
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 3.0422230787476283
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 4.888902286429303
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 6.607816449140253
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 9.408996184326387
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 79.38,
+                "interval_coverage": 0.9991334267873072,
+                "high_load_interval_coverage": 0.3793103448275862,
+                "mean_interval_width": 158.76,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 5.298313070812625,
+                "rmse_observation_weighted": 8.202637705722276,
+                "median_absolute_error": 3.3599999999999994,
+                "sector_macro_mae": 5.237769271680913,
+                "station_macro_mae": 5.259366569295374,
+                "skill_vs_persistence": 0.018283151425703803,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.14204455860878223,
+                  -0.056555785983614444
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.13179442755825735,
+                  -0.04254424221611722
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.1520326245012151e-08,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.8348502573701455
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 2.7212337919038587
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 4.066721931520874
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 5.468193322284373
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 8.629126716237812
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 72.40666666666667,
+                "interval_coverage": 0.9995667133936537,
+                "high_load_interval_coverage": 0.896551724137931,
+                "mean_interval_width": 144.81333333333333,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 4.658263737555663,
+                "rmse_observation_weighted": 7.098123260903383,
+                "median_absolute_error": 3.2149148964593666,
+                "sector_macro_mae": 4.630040452510151,
+                "station_macro_mae": 4.642212381417398,
+                "skill_vs_persistence": 0.13687697666388143,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.9611183887612216,
+                  -0.4530438740176276
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.7681584370196873,
+                  -0.6888391362323346
+                ],
+                "fit_seconds": 0.11810649999824818,
+                "test_predict_seconds_per_sample": 5.791971454317562e-07,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.3319445092207807
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 2.677235494864754
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 3.7811773612713373
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 4.828653105902386
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 7.163292766536939
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 78.10333233057017,
+                "interval_coverage": 0.9999490251051357,
+                "high_load_interval_coverage": 0.9310344827586207,
+                "mean_interval_width": 156.20666466114034,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 39235,
+                "mae_observation_weighted": 4.128117973649656,
+                "rmse_observation_weighted": 6.468108975499543,
+                "median_absolute_error": 2.723765566474249,
+                "sector_macro_mae": 4.100240758956207,
+                "station_macro_mae": 4.111924757280633,
+                "skill_vs_persistence": 0.23510692677647338,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -1.5338752158525228,
+                  -0.9545770651501447
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -1.3762197234958347,
+                  -1.2055245037388607
+                ],
+                "fit_seconds": 1.2917942999993102,
+                "test_predict_seconds_per_sample": 3.163162992251649e-06,
+                "high_load_test_pairs": 29,
+                "mae_by_issuance_utilization_quartile": {
+                  "missing": {
+                    "test_pairs": 2137,
+                    "mae": 3.0305686747506133
+                  },
+                  "q1": {
+                    "test_pairs": 8432,
+                    "mae": 2.0629428650375843
+                  },
+                  "q2": {
+                    "test_pairs": 8791,
+                    "mae": 3.250354272853584
+                  },
+                  "q3": {
+                    "test_pairs": 9654,
+                    "mae": 4.34267529891761
+                  },
+                  "q4": {
+                    "test_pairs": 10221,
+                    "mae": 6.613599202798046
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 80.67487886129143,
+                "interval_coverage": 1.0,
+                "high_load_interval_coverage": 1.0,
+                "mean_interval_width": 161.34975772258286,
+                "test_block_coverage": 1.0,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          }
+        },
+        "protocol": {
+          "issuance_features_are_causal": true,
+          "test_predictions_used_for_interval_fit": false,
+          "partition_fractions": {
+            "train": 0.6,
+            "validation": 0.1,
+            "calibration": 0.1,
+            "test": 0.2
+          },
+          "models": [
+            "persistence",
+            "sector_median",
+            "seasonal_persistence",
+            "rolling_mean",
+            "ridge_autoregression",
+            "hist_gradient_boosting"
+          ],
+          "historical_lags_minutes": [
+            0,
+            15,
+            30,
+            45,
+            60,
+            1440
+          ],
+          "time_features_available_at_issue_only": true,
+          "thresholds": {
+            "high_utilization_percent": 80.0
+          }
+        }
+      },
+      "sustained_utilization_event_support": {
+        "experiment": "prospective-utilization-event-support-v1",
+        "source": "Live PM Dataset_01; LTE 2100 and NR 1800 evaluated separately",
+        "threshold_percent": 80.0,
+        "sustain_samples": 3,
+        "minimum_positive_windows_per_train_calibration_test_partition": 20,
+        "horizons": {
+          "15min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 53666,
+                "positive_windows": 2,
+                "positive_rate": 3.7267543696194986e-05
+              },
+              "validation": {
+                "cases": 18760,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 18706,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 38250,
+                "positive_windows": 15,
+                "positive_rate": 0.000392156862745098
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "30min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 53623,
+                "positive_windows": 2,
+                "positive_rate": 3.72974283423158e-05
+              },
+              "validation": {
+                "cases": 18669,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 18685,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 38216,
+                "positive_windows": 15,
+                "positive_rate": 0.00039250575675109904
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "60min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 53442,
+                "positive_windows": 2,
+                "positive_rate": 3.7423749111185956e-05
+              },
+              "validation": {
+                "cases": 18556,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 18592,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 38183,
+                "positive_windows": 15,
+                "positive_rate": 0.00039284498336956237
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "120min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 53048,
+                "positive_windows": 2,
+                "positive_rate": 3.770170411702609e-05
+              },
+              "validation": {
+                "cases": 18371,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 18369,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 38060,
+                "positive_windows": 15,
+                "positive_rate": 0.00039411455596426696
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          }
+        },
+        "limitation": "Threshold crossings denote high utilization only, not verified faults or root causes."
+      }
+    },
+    "NR": {
+      "source_schema": {
+        "records": 151026,
+        "target": "5G RB utilization",
+        "target_units": "%",
+        "first_timestamp_utc": "2023-03-03T08:30:00+00:00",
+        "last_timestamp_utc": "2023-10-25T09:30:00+00:00",
+        "integrity": {
+          "input_rows": 151026,
+          "invalid_timestamp_rows_dropped": 0,
+          "invalid_station_identifiers": 0,
+          "invalid_sector_identifiers": 0,
+          "duplicate_entity_timestamp_keys": 0,
+          "nonfinite_kpi_values": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "5G max active users DL": 0,
+            "5G max active users UL": 0,
+            "5G data volume DL": 0,
+            "5G data volume UL": 0,
+            "5G max RRC users": 0,
+            "5G RB utilization": 0,
+            "5G CQI rank 1": 0,
+            "5G CQI rank 2": 0,
+            "5G CQI rank 3": 0,
+            "5G CQI rank 4": 0,
+            "5G RRC users": 0,
+            "5G active users UL": 0,
+            "5G active users DL": 0,
+            "5G MIMO rank DL": 0
+          },
+          "zero_values_by_kpi": {
+            "Radio unit energy consumption": 0,
+            "Baseband energy consumption": 0,
+            "5G max active users DL": 6035,
+            "5G max active users UL": 7342,
+            "5G data volume DL": 4130,
+            "5G data volume UL": 10296,
+            "5G max RRC users": 2937,
+            "5G RB utilization": 12,
+            "5G CQI rank 1": 9121,
+            "5G CQI rank 2": 3354,
+            "5G CQI rank 3": 11506,
+            "5G CQI rank 4": 31600,
+            "5G RRC users": 2937,
+            "5G active users UL": 0,
+            "5G active users DL": 0,
+            "5G MIMO rank DL": 2692
+          },
+          "zero_semantics": "source-defined; zeros retained, not reinterpreted",
+          "sort_order": [
+            "Base station",
+            "Sector",
+            "Timestamp"
+          ]
+        }
+      },
+      "forecast": {
+        "target": "5G RB utilization",
+        "target_units": "%",
+        "horizons": {
+          "15min": {
+            "horizon": "15min",
+            "horizon_steps": 1,
+            "test_pairs": 43356,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 60613,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:15:00+00:00"
+              },
+              "validation": {
+                "rows": 21535,
+                "first_issue": "2023-10-13T00:45:00+00:00",
+                "last_issue": "2023-10-16T02:15:00+00:00"
+              },
+              "calibration": {
+                "rows": 21608,
+                "first_issue": "2023-10-16T02:45:00+00:00",
+                "last_issue": "2023-10-19T04:30:00+00:00"
+              },
+              "test": {
+                "rows": 43356,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T09:15:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 1.4354532244672018,
+                "rmse_observation_weighted": 3.451218531925581,
+                "median_absolute_error": 0.46999999999999975,
+                "sector_macro_mae": 1.4353664732603089,
+                "station_macro_mae": 1.4429999886249885,
+                "skill_vs_persistence": -0.5280264791916591,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.19479082404690048,
+                  0.9212446950778108
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.46727240228789324,
+                  0.5142055547192533
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.4334989112683724
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.618085289066972
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 0.9071362826603325
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 3.5591598569969354
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 54.120000000000005,
+                "interval_coverage": 0.9998846757080911,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 108.24000000000001,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 0.9394164590829411,
+                "rmse_observation_weighted": 2.117475265313811,
+                "median_absolute_error": 0.33999999999999986,
+                "sector_macro_mae": 0.9393819792706779,
+                "station_macro_mae": 0.9412334311900284,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.7891410611793627e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.12751769188894937
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.4305981682884946
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 0.7861638954869359
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 2.286934797412325
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 39.45,
+                "interval_coverage": 0.9998385459913276,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 78.9,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 1.5171837807915858,
+                "rmse_observation_weighted": 3.5849209953949535,
+                "median_absolute_error": 0.4900000000000002,
+                "sector_macro_mae": 1.5171189830864489,
+                "station_macro_mae": 1.5227848121164094,
+                "skill_vs_persistence": -0.6150278889861707,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.36206934913922756,
+                  0.8619932463634717
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.519066968541468,
+                  0.614844949570977
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.9203801145587646e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.3495699510070768
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.8242902117916427
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 1.2851207442596992
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 3.4304553966632625
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 50.870000000000005,
+                "interval_coverage": 0.9995156379739828,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 101.74000000000001,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 0.975868122828059,
+                "rmse_observation_weighted": 2.176143622531557,
+                "median_absolute_error": 0.37749999999999995,
+                "sector_macro_mae": 0.9758371507793596,
+                "station_macro_mae": 0.9780021548142207,
+                "skill_vs_persistence": -0.03880245379211478,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.006117436032149563,
+                  0.07287453342211368
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.015684630203368282,
+                  0.04956900120427517
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.782221601322348e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.188610884292022
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.5051537556445972
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 0.8718952065188705
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 2.223886477130859
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 44.0925,
+                "interval_coverage": 0.9998385459913276,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 88.185,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 0.8946316526714327,
+                "rmse_observation_weighted": 1.9443446293881612,
+                "median_absolute_error": 0.3703666866796598,
+                "sector_macro_mae": 0.8946009770447652,
+                "station_macro_mae": 0.896446757422512,
+                "skill_vs_persistence": 0.04767300591606338,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.06487315274362161,
+                  -0.025402668990407874
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.045971809825083726,
+                  -0.04403504480931656
+                ],
+                "fit_seconds": 0.10249640000256477,
+                "test_predict_seconds_per_sample": 4.100954884923024e-07,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.17294713479569665
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.4429525911206444
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 0.783013565570521
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 2.070720844982408
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 42.93156091310652,
+                "interval_coverage": 0.9998846757080911,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 85.86312182621305,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 43356,
+                "mae_observation_weighted": 0.9025748697619985,
+                "rmse_observation_weighted": 2.0060716926962896,
+                "median_absolute_error": 0.39440252540682397,
+                "sector_macro_mae": 0.9025439204991861,
+                "station_macro_mae": 0.9045929348161351,
+                "skill_vs_persistence": 0.03921752590635619,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.06361045993268118,
+                  -0.0064063883150314565
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.0456441674197852,
+                  -0.03128150837818461
+                ],
+                "fit_seconds": 0.9167864000010013,
+                "test_predict_seconds_per_sample": 2.8930021219603444e-06,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11022,
+                    "mae": 0.17262787514666195
+                  },
+                  "q2": {
+                    "test_pairs": 10482,
+                    "mae": 0.45561677979767057
+                  },
+                  "q3": {
+                    "test_pairs": 10104,
+                    "mae": 0.7861832455398068
+                  },
+                  "q4": {
+                    "test_pairs": 11748,
+                    "mae": 2.086309245383155
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 39.34758941334486,
+                "interval_coverage": 0.9997693514161823,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 78.69517882668973,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "30min": {
+            "horizon": "30min",
+            "horizon_steps": 2,
+            "test_pairs": 43283,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 60507,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:00:00+00:00"
+              },
+              "validation": {
+                "rows": 21535,
+                "first_issue": "2023-10-13T00:45:00+00:00",
+                "last_issue": "2023-10-16T02:15:00+00:00"
+              },
+              "calibration": {
+                "rows": 21462,
+                "first_issue": "2023-10-16T03:00:00+00:00",
+                "last_issue": "2023-10-19T04:15:00+00:00"
+              },
+              "test": {
+                "rows": 43283,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T09:00:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.4359553404338883,
+                "rmse_observation_weighted": 3.4519903926947153,
+                "median_absolute_error": 0.46499999999999986,
+                "sector_macro_mae": 1.4358683995680235,
+                "station_macro_mae": 1.4434937616849393,
+                "skill_vs_persistence": -0.2621558679603573,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.04463862954446453,
+                  0.6411552194584969
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.29741218359164623,
+                  0.29878481107933164
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.45967955700798835
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.688972105464272
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 1.0023785445171525
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 3.3950717151882523
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 54.120000000000005,
+                "interval_coverage": 0.9998844812050921,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 108.24000000000001,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.1377004828685626,
+                "rmse_observation_weighted": 2.5675188097259953,
+                "median_absolute_error": 0.3999999999999999,
+                "sector_macro_mae": 1.1376628940056948,
+                "station_macro_mae": 1.140157895789126,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 2.5391031143334735e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.1899527959331881
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.5409638899503247
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 0.9245181439619274
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 2.745929309314437
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 43.900000000000006,
+                "interval_coverage": 0.9998151699281473,
+                "high_load_interval_coverage": 0.6666666666666666,
+                "mean_interval_width": 87.80000000000001,
+                "test_block_coverage": 0.5714285714285714,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.529588522052538,
+                "rmse_observation_weighted": 3.6115481885069345,
+                "median_absolute_error": 0.5,
+                "sector_macro_mae": 1.529522422373628,
+                "station_macro_mae": 1.5351544908687462,
+                "skill_vs_persistence": -0.34445624756691773,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.22631261999998734,
+                  0.6130062535132095
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.36934534139189756,
+                  0.40606503085955137
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.870249283918178e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.3823729121278141
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.8818379824226215
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 1.3352458853856832
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 3.354784427559122
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 50.760000000000005,
+                "interval_coverage": 0.9995148210613867,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 101.52000000000001,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.0885167964327798,
+                "rmse_observation_weighted": 2.444966671881972,
+                "median_absolute_error": 0.41249999999999964,
+                "sector_macro_mae": 1.0884828753345037,
+                "station_macro_mae": 1.0911160047862876,
+                "skill_vs_persistence": 0.0432307862889999,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.0721275182151401,
+                  -0.02775110789948662
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.05933726288073724,
+                  -0.04279815219027548
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.1410946540863362e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.23687182280319535
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.5873122054515348
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 0.973155942230154
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 2.436750405532315
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 45.9425,
+                "interval_coverage": 0.9997920661691657,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 91.885,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.0507321005705244,
+                "rmse_observation_weighted": 2.2797041263725153,
+                "median_absolute_error": 0.45415992321617704,
+                "sector_macro_mae": 1.050698295136305,
+                "station_macro_mae": 1.0530193577838167,
+                "skill_vs_persistence": 0.0764422478566229,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.12123962750871235,
+                  -0.057883897054688806
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.08810422445320688,
+                  -0.08516229063702863
+                ],
+                "fit_seconds": 0.09696600000097533,
+                "test_predict_seconds_per_sample": 4.4588637575667037e-07,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.25809214115950035
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.5718180735237953
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 0.9231436511717312
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 2.334079742390146
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 43.70048519442797,
+                "interval_coverage": 0.9998382736871289,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 87.40097038885594,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 43283,
+                "mae_observation_weighted": 1.041601060946722,
+                "rmse_observation_weighted": 2.2846076078541286,
+                "median_absolute_error": 0.479583468478169,
+                "sector_macro_mae": 1.0415690508868702,
+                "station_macro_mae": 1.0439939719299818,
+                "skill_vs_persistence": 0.08446812088849487,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.13577574569368972,
+                  -0.06097983323378492
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.09734777746633459,
+                  -0.09411442380513431
+                ],
+                "fit_seconds": 1.1375745000004827,
+                "test_predict_seconds_per_sample": 4.291689577912983e-06,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.24801506160788636
+                  },
+                  "q2": {
+                    "test_pairs": 10468,
+                    "mae": 0.586279663077734
+                  },
+                  "q3": {
+                    "test_pairs": 10086,
+                    "mae": 0.9261613559937364
+                  },
+                  "q4": {
+                    "test_pairs": 11713,
+                    "mae": 2.2942923121859415
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 38.07856570219047,
+                "interval_coverage": 0.9996996511332393,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 76.15713140438093,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "60min": {
+            "horizon": "60min",
+            "horizon_steps": 4,
+            "test_pairs": 43137,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 60423,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-13T00:00:00+00:00"
+              },
+              "validation": {
+                "rows": 21243,
+                "first_issue": "2023-10-13T01:15:00+00:00",
+                "last_issue": "2023-10-16T01:45:00+00:00"
+              },
+              "calibration": {
+                "rows": 21316,
+                "first_issue": "2023-10-16T03:00:00+00:00",
+                "last_issue": "2023-10-19T03:45:00+00:00"
+              },
+              "test": {
+                "rows": 43137,
+                "first_issue": "2023-10-19T05:00:00+00:00",
+                "last_issue": "2023-10-25T08:30:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.43591904861256,
+                "rmse_observation_weighted": 3.449285579960604,
+                "median_absolute_error": 0.46999999999999975,
+                "sector_macro_mae": 1.4358320147232562,
+                "station_macro_mae": 1.443438983154856,
+                "skill_vs_persistence": -0.11462222279005907,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.07145838819729523,
+                  0.4446873325578115
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.1321891464699684,
+                  0.1724841533353456
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.47702018365305937
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.7399032752346294
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.069242529880478
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 3.2801329787234037
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 54.1,
+                "interval_coverage": 0.9998840902241695,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 108.2,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.288256253332406,
+                "rmse_observation_weighted": 2.958837937333231,
+                "median_absolute_error": 0.4500000000000002,
+                "sector_macro_mae": 1.2882161176239146,
+                "station_macro_mae": 1.2913914848338164,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 2.1911584053064723e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.24935630511864715
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.6308417927600076
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.0426593625498006
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 3.0690880233356213
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 51.1,
+                "interval_coverage": 0.9997449984931729,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 102.2,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.5566453392679138,
+                "rmse_observation_weighted": 3.6548251857219705,
+                "median_absolute_error": 0.52,
+                "sector_macro_mae": 1.5565753550586126,
+                "station_macro_mae": 1.562456771557006,
+                "skill_vs_persistence": -0.20833517030579163,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.13815605024440683,
+                  0.43390188622156395
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.26741231371368357,
+                  0.26995593118019917
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.3482625151705863e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.42259205382307485
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.9275876268914001
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.3903466135458165
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 3.333559540150995
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 49.78,
+                "interval_coverage": 0.9995131789415119,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 99.56,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.21858881779756,
+                "rmse_observation_weighted": 2.769294862963457,
+                "median_absolute_error": 0.4575,
+                "sector_macro_mae": 1.2185488495891992,
+                "station_macro_mae": 1.2217588307911926,
+                "skill_vs_persistence": 0.0540788646316549,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.09225905286168788,
+                  -0.044818469134718555
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.07125425093067712,
+                  -0.0686782139093783
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.5715047397202595e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.29070286692729647
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.6661622933026878
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.0733636288180612
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 2.7141547271791353
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 50.5275,
+                "interval_coverage": 0.9997449984931729,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 101.055,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.1726002527009107,
+                "rmse_observation_weighted": 2.5665767825185752,
+                "median_absolute_error": 0.5301358231609345,
+                "sector_macro_mae": 1.1725616835315775,
+                "station_macro_mae": 1.1755106149381254,
+                "skill_vs_persistence": 0.08977716997866014,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.16035654807176744,
+                  -0.07378053256744359
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.12340980531993478,
+                  -0.10321808344578964
+                ],
+                "fit_seconds": 0.11940859999958775,
+                "test_predict_seconds_per_sample": 4.770846373261108e-07,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.3366797350716297
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.6745043609323307
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.041159382432033
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 2.5208392208504913
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 51.1635336439801,
+                "interval_coverage": 0.9998609082690034,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 102.3270672879602,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 43137,
+                "mae_observation_weighted": 1.142458875118542,
+                "rmse_observation_weighted": 2.512491411203402,
+                "median_absolute_error": 0.5310051782944045,
+                "sector_macro_mae": 1.1424229534462338,
+                "station_macro_mae": 1.1454521262458854,
+                "skill_vs_persistence": 0.11317420570381209,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.19791720421539424,
+                  -0.09690271467499943
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.15251126931232023,
+                  -0.1350275916597937
+                ],
+                "fit_seconds": 1.0121983000026376,
+                "test_predict_seconds_per_sample": 3.01886315688405e-06,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 10999,
+                    "mae": 0.31078502240671163
+                  },
+                  "q2": {
+                    "test_pairs": 10442,
+                    "mae": 0.677355019295087
+                  },
+                  "q3": {
+                    "test_pairs": 10040,
+                    "mae": 1.0355807329947484
+                  },
+                  "q4": {
+                    "test_pairs": 11656,
+                    "mae": 2.435977381931241
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 47.05850941220616,
+                "interval_coverage": 0.9997913624035051,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 94.11701882441233,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          },
+          "120min": {
+            "horizon": "120min",
+            "horizon_steps": 8,
+            "test_pairs": 42918,
+            "independent_stations": 24,
+            "test_weeks": 2,
+            "splits": {
+              "train": {
+                "rows": 60097,
+                "first_issue": "2023-03-03T08:30:00+00:00",
+                "last_issue": "2023-10-12T23:30:00+00:00"
+              },
+              "validation": {
+                "rows": 20878,
+                "first_issue": "2023-10-13T01:45:00+00:00",
+                "last_issue": "2023-10-16T01:00:00+00:00"
+              },
+              "calibration": {
+                "rows": 20878,
+                "first_issue": "2023-10-16T03:15:00+00:00",
+                "last_issue": "2023-10-19T02:30:00+00:00"
+              },
+              "test": {
+                "rows": 42918,
+                "first_issue": "2023-10-19T04:45:00+00:00",
+                "last_issue": "2023-10-25T07:30:00+00:00"
+              }
+            },
+            "validation_rows_used_for_model_fit": 0,
+            "protocol": {
+              "test_predictions_used_for_interval_fit": false,
+              "interval_fit_partition": "calibration",
+              "validation_used_for_tuning": false
+            },
+            "models": {
+              "sector_median": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.436267999440794,
+                "rmse_observation_weighted": 3.4459662151929837,
+                "median_absolute_error": 0.46999999999999975,
+                "sector_macro_mae": 1.4361806318207304,
+                "station_macro_mae": 1.44378785053555,
+                "skill_vs_persistence": 0.026608490120609396,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.17799614874539357,
+                  0.14924377598261523
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.06874610621129668,
+                  0.009015547225465501
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 0.0,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.5021132897603486
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 0.7943052314274601
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.1210471360381862
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 3.1714742259124717
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 54.1,
+                "interval_coverage": 0.9998834987650869,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 108.2,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "persistence": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.475529614613915,
+                "rmse_observation_weighted": 3.3677747790067256,
+                "median_absolute_error": 0.5150000000000006,
+                "sector_macro_mae": 1.4754722991632483,
+                "station_macro_mae": 1.4797603805102815,
+                "skill_vs_persistence": 0.0,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.0,
+                  0.0
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.4721096076912444e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.3573184458968773
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 0.7383138856476079
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.1392949482895784
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 3.489101366545581
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 56.33,
+                "interval_coverage": 0.9997669975301738,
+                "high_load_interval_coverage": 0.3333333333333333,
+                "mean_interval_width": 112.66,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "seasonal_persistence": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.645217391304348,
+                "rmse_observation_weighted": 3.785843599160513,
+                "median_absolute_error": 0.56,
+                "sector_macro_mae": 1.6451434204052373,
+                "station_macro_mae": 1.6514868829713343,
+                "skill_vs_persistence": -0.11500126802594424,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.07342018316736061,
+                  0.2833894843204631
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  0.14815950459748545,
+                  0.20493762674368585
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.1167808395869536e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.5168346042120552
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 1.0185122520420071
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.475210819411297
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 3.425608891195295
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 54.230000000000004,
+                "interval_coverage": 0.9995805955543129,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 108.46000000000001,
+                "test_block_coverage": 0.42857142857142855,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "rolling_mean": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.3989104222004753,
+                "rmse_observation_weighted": 3.157537186866051,
+                "median_absolute_error": 0.5249999999999999,
+                "sector_macro_mae": 1.3988539498973183,
+                "station_macro_mae": 1.4030284969149776,
+                "skill_vs_persistence": 0.05192657040196902,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.10008182899896069,
+                  -0.05687012057086297
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.08144895852880465,
+                  -0.0687110551219812
+                ],
+                "fit_seconds": 0.0,
+                "test_predict_seconds_per_sample": 1.0331329517266119e-08,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.3926475883563302
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 0.7820634804874886
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.1838122348183504
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 3.0933986334544197
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 55.1325,
+                "interval_coverage": 0.9998368982711217,
+                "high_load_interval_coverage": 0.6666666666666666,
+                "mean_interval_width": 110.265,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "ridge_autoregression": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.3158557157101585,
+                "rmse_observation_weighted": 2.8601402144926826,
+                "median_absolute_error": 0.6309896110314579,
+                "sector_macro_mae": 1.3158035894360245,
+                "station_macro_mae": 1.3196138115375686,
+                "skill_vs_persistence": 0.1082146351535862,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.23256024008907805,
+                  -0.09467252554350068
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.176585690735999,
+                  -0.1319829572599227
+                ],
+                "fit_seconds": 0.11658249999891268,
+                "test_predict_seconds_per_sample": 5.154084533318632e-07,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.46454987228639444
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 0.7938551982969666
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.1426166768180148
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 2.74193513685986
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 55.15684332121876,
+                "interval_coverage": 0.9998368982711217,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 110.31368664243752,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              },
+              "hist_gradient_boosting": {
+                "test_pairs": 42918,
+                "mae_observation_weighted": 1.2452741443769764,
+                "rmse_observation_weighted": 2.742119287900362,
+                "median_absolute_error": 0.5819247410187265,
+                "sector_macro_mae": 1.2452286324534607,
+                "station_macro_mae": 1.2490031118806355,
+                "skill_vs_persistence": 0.15604937234498473,
+                "base_station_cluster_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.318037846421749,
+                  -0.15169180397096843
+                ],
+                "shared_week_block_95pct_ci_paired_mae_difference_vs_persistence": [
+                  -0.2480445560505719,
+                  -0.20112806954227488
+                ],
+                "fit_seconds": 1.0480543000012403,
+                "test_predict_seconds_per_sample": 3.1677734283459517e-06,
+                "high_load_test_pairs": 3,
+                "mae_by_issuance_utilization_quartile": {
+                  "q1": {
+                    "test_pairs": 11016,
+                    "mae": 0.4226609636687997
+                  },
+                  "q2": {
+                    "test_pairs": 10284,
+                    "mae": 0.7679068744113211
+                  },
+                  "q3": {
+                    "test_pairs": 10056,
+                    "mae": 1.1052032315418852
+                  },
+                  "q4": {
+                    "test_pairs": 11562,
+                    "mae": 2.575468306500982
+                  }
+                },
+                "nominal_coverage": 0.8,
+                "interval_calibration_blocks": 4,
+                "interval_radius": 53.686837427735995,
+                "interval_coverage": 0.9998834987650869,
+                "high_load_interval_coverage": 0.0,
+                "mean_interval_width": 107.37367485547199,
+                "test_block_coverage": 0.7142857142857143,
+                "method": "finite-sample rank of daily maximum absolute calibration residuals; no IID guarantee"
+              }
+            },
+            "uncertainty_note": "Intervals use maxima of daily calibration-block absolute residuals; adjacent days may remain dependent, so coverage summaries are empirical and do not imply a distribution-free time-series guarantee."
+          }
+        },
+        "protocol": {
+          "issuance_features_are_causal": true,
+          "test_predictions_used_for_interval_fit": false,
+          "partition_fractions": {
+            "train": 0.6,
+            "validation": 0.1,
+            "calibration": 0.1,
+            "test": 0.2
+          },
+          "models": [
+            "persistence",
+            "sector_median",
+            "seasonal_persistence",
+            "rolling_mean",
+            "ridge_autoregression",
+            "hist_gradient_boosting"
+          ],
+          "historical_lags_minutes": [
+            0,
+            15,
+            30,
+            45,
+            60,
+            1440
+          ],
+          "time_features_available_at_issue_only": true,
+          "thresholds": {
+            "high_utilization_percent": 80.0
+          }
+        }
+      },
+      "sustained_utilization_event_support": {
+        "experiment": "prospective-utilization-event-support-v1",
+        "source": "Live PM Dataset_01; LTE 2100 and NR 1800 evaluated separately",
+        "threshold_percent": 80.0,
+        "sustain_samples": 3,
+        "minimum_positive_windows_per_train_calibration_test_partition": 20,
+        "horizons": {
+          "15min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 60590,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "validation": {
+                "cases": 21535,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 21535,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 43204,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "30min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 60563,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "validation": {
+                "cases": 21389,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 21462,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 43131,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "60min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 60406,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "validation": {
+                "cases": 21170,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 21243,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 43058,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          },
+          "120min": {
+            "evaluable": false,
+            "threshold_percent": 80.0,
+            "definition": "utilization >= 80% for 3 consecutive 15-minute readings, including the horizon target",
+            "partition_counts": {
+              "train": {
+                "cases": 60080,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "validation": {
+                "cases": 20805,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "calibration": {
+                "cases": 20805,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              },
+              "test": {
+                "cases": 42839,
+                "positive_windows": 0,
+                "positive_rate": 0.0
+              }
+            },
+            "model_status": "not fit: fewer than 20 positive windows in train, calibration, or test"
+          }
+        },
+        "limitation": "Threshold crossings denote high utilization only, not verified faults or root causes."
+      }
+    }
+  },
+  "protocol": {
+    "horizons_minutes": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "interval_minutes": 15,
+    "partition": "chronological issuance-time split with target-horizon purge at boundaries",
+    "partition_fractions": {
+      "train": 0.6,
+      "validation": 0.1,
+      "calibration": 0.1,
+      "test": 0.2
+    },
+    "validation_usage": "reserved; no hyperparameter tuning in this increment",
+    "models": [
+      "persistence",
+      "sector_median",
+      "seasonal_persistence",
+      "rolling_mean",
+      "ridge_autoregression",
+      "hist_gradient_boosting"
+    ],
+    "feature_columns": [
+      "observed_at_issue",
+      "lag_15m",
+      "lag_30m",
+      "lag_60m",
+      "lag_1440m",
+      "rolling_mean_4",
+      "rolling_count_4",
+      "hour_sin",
+      "hour_cos",
+      "weekday_sin",
+      "weekday_cos"
+    ],
+    "target_pairing": "exact timestamps only; no interpolation across gaps",
+    "uncertainty": "80% nominal intervals from the finite-sample rank of daily maximum absolute calibration residuals; only four calibration days are available in this temporal split, so the interval estimate is highly uncertain; no IID or distribution-free time-series claim",
+    "confidence_intervals": "paired base-station cluster bootstrap plus shared calendar-week block bootstrap; stations can share temporal conditions, so week-block estimates are included",
+    "event_definition": {
+      "threshold_percent": 80.0,
+      "consecutive_samples": 3
+    }
+  },
+  "limitations": [
+    "Forecasting, not fault diagnosis or anomaly detection.",
+    "Dataset is anonymized and aggregated to 15 minutes; fast events cannot be resolved.",
+    "Only LTE 2100 MHz and NR 1800 MHz are included in Dataset_01.",
+    "Daily residual blocks may remain dependent; interval metrics are empirical.",
+    "No hyperparameter search or unseen-station evaluation was performed."
+  ]
+}
