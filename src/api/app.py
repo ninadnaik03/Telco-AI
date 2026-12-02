@@ -2,19 +2,23 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
+import asyncio
 from pathlib import Path
 import uuid
 from typing import Any, Literal
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
 from src.diagnosis.model import GaussianDiagnosticModel
 from src.synthetic.temporal_faults import FEATURES, generate_episodes, split_episode_ids
+from src.api.live_sessions import LiveSimulationHub
 
 
 UNITS = {"traffic_demand": "normalized synthetic index", "sinr_db": "dB", "cqi_index": "index",
@@ -81,8 +85,20 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     spotlight_path = root / "experiments" / "external" / "spotlight_sample_validation.json"
     model = _fit_demo_model(training_episodes, training_steps, seed)
     sessions: dict[str, dict[str, Any]] = {}
+    live_hub = LiveSimulationHub()
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        await live_hub.start()
+        try:
+            yield
+        finally:
+            await live_hub.stop()
+
     app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
+                  lifespan=lifespan,
                   description="Research-only forecasts and hidden-evidence diagnostic session replay.")
+    app.state.live_hub = live_hub
 
     def session_state(session_id: str) -> dict[str, Any]:
         if session_id not in sessions:
@@ -107,6 +123,85 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     @app.get("/v1/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "api_version": "1.0.0", "model": "synthetic Gaussian diagnostic baseline"}
+
+    @app.get("/v1/simulation/scenarios")
+    def simulation_scenarios() -> dict[str, Any]:
+        from src.api.live_sessions import SCENARIO_REGISTRY
+        return {"scenarios": SCENARIO_REGISTRY, "disclosure": "hypothetical virtual infrastructure; not carrier sites"}
+
+    @app.post("/v1/simulation/sessions", status_code=status.HTTP_201_CREATED)
+    async def create_simulation_session(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = payload or {}
+        try:
+            return await live_hub.create_session(seed=payload.get("seed", 42), users=payload.get("users", 60))
+        except (ValueError, RuntimeError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/v1/simulation/sessions/{session_id}")
+    def get_simulation_session(session_id: str) -> dict[str, Any]:
+        try:
+            session = live_hub.session(session_id)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        return session.snapshot()
+
+    @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
+    def simulation_heatmap(session_id: str, metric: str) -> dict[str, Any]:
+        try:
+            return live_hub.session(session_id).engine.heatmap(metric)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.post("/v1/simulation/sessions/{session_id}/commands")
+    async def simulation_command(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return await live_hub.apply_command(session_id, payload)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except (ValueError, TypeError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.websocket("/v1/simulation/sessions/{session_id}/stream")
+    async def simulation_stream(websocket: WebSocket, session_id: str):
+        try:
+            session = live_hub.session(session_id)
+        except KeyError:
+            await websocket.close(code=4404, reason="simulation session not found")
+            return
+        cursor = websocket.query_params.get("after_sequence")
+        try:
+            after_sequence = int(cursor) if cursor is not None else None
+        except ValueError:
+            await websocket.close(code=4400, reason="after_sequence must be an integer")
+            return
+        await websocket.accept()
+        queue = await session.subscribe(after_sequence)
+        async def send_events():
+            while True:
+                await websocket.send_json(await queue.get())
+        async def receive_commands():
+            while True:
+                command = await websocket.receive_json()
+                try:
+                    await live_hub.apply_command(session_id, command)
+                except (ValueError, TypeError) as error:
+                    await websocket.send_json({"schema_version": "telco-ai.event.v1", "event_type": "CommandRejected",
+                                               "detail": str(error)})
+        sender = asyncio.create_task(send_events())
+        receiver = asyncio.create_task(receive_commands())
+        try:
+            done, pending = await asyncio.wait((sender, receiver), return_when=asyncio.FIRST_COMPLETED)
+            for task in pending:
+                task.cancel()
+            for task in done:
+                task.result()
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+        finally:
+            sender.cancel(); receiver.cancel()
+            session.unsubscribe(queue)
 
     @app.get("/v1/datasets")
     def datasets() -> dict[str, Any]:
@@ -233,6 +328,9 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         session["decision_events"].append(event)
         return session_state(session_id)
 
+    web_root = root / "web"
+    if web_root.is_dir():
+        app.mount("/", StaticFiles(directory=web_root, html=True), name="live-lab-web")
     return app
 
 

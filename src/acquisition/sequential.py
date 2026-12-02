@@ -94,6 +94,22 @@ class SequentialMeasurementEnvironment:
     def pending_measurements(self) -> tuple[str, ...]:
         return tuple(item[2].measurement_id for item in sorted(self._pending))
 
+    @property
+    def next_arrival_time(self) -> datetime | None:
+        """Scheduled arrival for advancing a separate simulation clock."""
+        return min((item[0] for item in self._pending), default=None)
+
+    def advance_due(self, now: datetime) -> list[dict[str, Any]]:
+        """Deliver only measurements due by an externally maintained clock."""
+        target = min(_aware(now, "now"), self.deadline)
+        if target < self.current_time:
+            raise ValueError("external time cannot move backwards")
+        self.current_time = target
+        arrivals = []
+        while self._pending and self._pending[0][0] <= target:
+            arrivals.append(self.advance_next())
+        return arrivals
+
     def _event(self, event_type: str, **fields: Any) -> dict[str, Any]:
         event = {"schema_version": "telco-ai.event.v1", "event_type": event_type,
                  "event_time": self.current_time.isoformat(), **fields}
@@ -147,14 +163,14 @@ class SequentialMeasurementEnvironment:
             return self._event("MeasurementFailed", measurement_id=plan.measurement_id,
                                source_entity=plan.source_entity, source_timestamp=plan.source_timestamp.isoformat(),
                                request_time=request_time.isoformat(), reason="measurement_failure")
-        age = (arrival - plan.source_timestamp).total_seconds()
+        age = (self.current_time - plan.source_timestamp).total_seconds()
         freshness_limit = self.default_freshness_seconds if plan.freshness_limit_seconds is None else plan.freshness_limit_seconds
         if age < 0 or age > freshness_limit:
             return self._event("EvidenceRejected", measurement_id=plan.measurement_id, source_entity=plan.source_entity,
-                               source_timestamp=plan.source_timestamp.isoformat(), arrival_time=arrival.isoformat(),
+                               source_timestamp=plan.source_timestamp.isoformat(), arrival_time=self.current_time.isoformat(),
                                observation_age_seconds=age, reason="stale")
         self._observations[plan.measurement_id] = float(plan.value)
         return self._event("MeasurementArrived", measurement_id=plan.measurement_id, source_entity=plan.source_entity,
                            source_timestamp=plan.source_timestamp.isoformat(), request_time=request_time.isoformat(),
-                           arrival_time=arrival.isoformat(), observation_age_seconds=age, units=plan.units,
+                           arrival_time=self.current_time.isoformat(), observation_age_seconds=age, units=plan.units,
                            value=float(plan.value), remaining_budget=self.remaining_budget)

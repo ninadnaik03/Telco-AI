@@ -1,6 +1,6 @@
 # Research status
 
-Updated 2026-12-02. This repository is an offline research prototype. Results below distinguish generated synthetic records, a testbed sample, and anonymized operational PM counters; no result is an operational fault-diagnosis claim.
+Updated 2026-12-02. This repository is an offline research prototype. Results below distinguish generated synthetic records, a testbed sample, anonymized operational PM counters, and an interactive virtual network; no result is an operational fault-diagnosis claim.
 
 ## Implemented
 
@@ -12,6 +12,8 @@ Updated 2026-12-02. This repository is an offline research prototype. Results be
 - SpotLight CSV adapter preserves source timestamps, layer prefixes, interval labels, provenance, and source revision. The inspected sample is used only for ingestion and anomaly-window replay.
 - Live PM reader and temporal forecasting analysis preserve technology/units and use chronological within-sector splits. Uncertainty intervals resample base stations as clusters.
 - Machine-readable dataset registry and actual output JSON/figures are under `docs/dataset-registry.json` and `experiments/external/`.
+- Phase V provides a deterministic NumPy virtual RAN, server-computed RF heatmaps, simulated mobility and controlled faults, one shared bounded session scheduler, and versioned WebSocket events. The Cesium client uses token-free OpenStreetMap imagery. Its virtual infrastructure is positioned in South Mumbai only to ground the view; site and device coordinates are fictional. No OSM building footprints are bundled in this release.
+- A simulator-trained Gaussian diagnostic baseline operates on observations and acquired sensor values, with a held-out validation distance rule for unsupported inputs and a budgeted expected-loss evidence policy. Reported hypothesis scores are uncalibrated and must not be read as probabilities of real carrier faults.
 
 ## Synthetic benchmark
 
@@ -55,7 +57,9 @@ The seed-42 run uses 300 episodes / 24 steps, synthetic group-disjoint train/val
 
 ### Research API and simulator
 
-The FastAPI app exposes typed health, dataset/experiment registry, saved forecast retrieval, SpotLight replay, and synthetic diagnostic session creation/state/measurement request/arrival/event-log/accept/abstain operations. Hidden feature values and ground-truth labels are not returned before acquisition; diagnostic sessions are controlled synthetic fixtures, not live network sessions. Event log retrieval is polling, not a streaming transport. Start with `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000`.
+The FastAPI app exposes health, dataset/experiment registry, saved forecast retrieval, SpotLight replay, Phase IV hidden-evidence sessions, and Phase V live simulation session create/state/heatmap/command routes plus `/v1/simulation/sessions/{id}/stream`. Phase V WebSocket messages carry `telco-ai.event.v1` sequence numbers and simulated timestamps; bounded history supports reconnect replay and queue overflow resynchronizes from a snapshot. The app lifespan owns one bounded scheduler. It is a research harness, not a live network connection or network control plane. Start with `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000`.
+
+The Phase V live model uses an approximate 3GPP TR 38.901 UMi street-canyon link budget with seeded shadowing and simplified sector geometry. It omits detailed ray tracing, building blockage, handover procedures, scheduler-specific MAC/PHY behavior, real traffic traces, and calibrated operational models. The map currently renders OSM basemap imagery and hypothetical radio sites/users; it does not include OSM-derived 3D building extrusions. A Cesium CDN and network access to OSM tiles are needed for the map; the API and non-map interface remain local.
 
 The checked Windows environment has WSL with only `docker-desktop`, Docker CLI but no running Docker engine, and no CMake/C++ compiler or `ns3` executable. No ns-3/5G-LENA simulation was run. The official 5G-LENA compatible release page lists `5g-lena-v5.3.y` with `ns-3.49`; this is a documented setup target, not an installation or smoke-test result.
 

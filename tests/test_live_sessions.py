@@ -1,0 +1,82 @@
+import asyncio
+
+from src.api.live_sessions import LiveSimulationHub
+from src.simulator.diagnostics import SimulatorDiagnosticModel
+
+
+def _model():
+    return SimulatorDiagnosticModel.fit(episodes_per_scenario=2, steps=1, seed=71)
+
+
+def test_sessions_are_isolated_and_public_state_has_no_fault_truth_or_hidden_sensors():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), max_sessions=2, auto_fault_after_ticks=100)
+        first = await hub.create_session(seed=5, users=12)
+        second = await hub.create_session(seed=6, users=12)
+        assert first["session_id"] != second["session_id"]
+        assert first["snapshot"]["users"] != second["snapshot"]["users"]
+        serialized = str(first).lower()
+        assert "fault_names" not in serialized and "ground_truth" not in serialized
+        assert "diagnostic_measurement_values" not in serialized
+        await hub.apply_command(first["session_id"], {"command": "inject_fault", "fault": "congestion", "site_index": 0})
+        assert hub.session(second["session_id"]).engine._fault_names == frozenset()
+    asyncio.run(run())
+
+
+def test_stream_sequences_and_overflow_recovery_use_snapshot_resynchronization():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), queue_size=3, auto_fault_after_ticks=100)
+        created = await hub.create_session(seed=8, users=9)
+        session_id = created["session_id"]
+        queue = await hub.subscribe(session_id)
+        initial = await queue.get()
+        assert initial["event_type"] == "Snapshot"
+        for _ in range(6):
+            hub.session(session_id).emit("TestEvent", {"ok": True})
+        resync = await queue.get()
+        assert resync["event_type"] == "Snapshot"
+        assert resync["resync"] is True
+        assert resync["sequence"] > initial["sequence"]
+        history = hub.session(session_id).history
+        assert all(a["sequence"] < b["sequence"] for a, b in zip(history, list(history)[1:]))
+    asyncio.run(run())
+
+
+def test_automatic_investigation_starts_from_observed_trigger_without_emitting_fault_labels():
+    async def run():
+        model = _model()
+        hub = LiveSimulationHub(model=model, auto_fault_after_ticks=1, max_sessions=2)
+        created = await hub.create_session(seed=42, users=48)
+        session_id = created["session_id"]
+        for _ in range(6):
+            await hub.advance_once()
+        events = hub.session(session_id).history
+        serialized = str(list(events)).lower()
+        assert any(event["event_type"] == "AnomalyDetected" for event in events)
+        assert any(event["event_type"] == "MeasurementRequested" for event in events)
+        assert "fault_names" not in serialized and "ground_truth" not in serialized
+        assert hub.session(session_id).incident is not None
+        for _ in range(20):
+            await hub.advance_once()
+        assert sum(event["event_type"] == "AnomalyDetected" for event in hub.session(session_id).history) == 1
+    asyncio.run(run())
+
+
+def test_pause_speed_and_reset_commands_control_server_owned_clock():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)
+        created = await hub.create_session(seed=13, users=9)
+        session_id = created["session_id"]
+        await hub.apply_command(session_id, {"command": "pause"})
+        before = hub.session(session_id).engine.tick
+        await hub.advance_once()
+        assert hub.session(session_id).engine.tick == before
+        await hub.apply_command(session_id, {"command": "set_speed", "speed": 2.0})
+        await hub.apply_command(session_id, {"command": "resume"})
+        await hub.advance_once()
+        assert hub.session(session_id).engine.tick == before + 2
+        reset = await hub.apply_command(session_id, {"command": "reset", "seed": 13})
+        assert reset["event_type"] == "SessionReset"
+        assert hub.session(session_id).engine.tick == 0
+        assert hub.session(session_id).snapshot()["users"] == created["snapshot"]["users"]
+    asyncio.run(run())
