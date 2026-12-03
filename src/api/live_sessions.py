@@ -111,7 +111,7 @@ class LiveSimulationSession:
         self.emit("ScenarioInitialized", {"seed": seed, "site_count": len(self.engine._site_xy),
                                             "sector_count": len(self.engine._sector_xy),
                                             "user_count": users,
-                                            "disclosure": "hypothetical virtual RAN positioned in South Mumbai"})
+                                            "disclosure": f"hypothetical virtual RAN positioned in {'Mumbai metropolitan region' if scenario == 'metropolitan' else 'South Mumbai'}"})
 
     def _new_engine(self, seed: int) -> LiveNetworkSimulator:
         config = SimulationConfig(seed=seed, users=self.users, simulated_seconds_per_tick=1.0)
@@ -158,6 +158,8 @@ class LiveSimulationSession:
         raw["seed"] = self.seed
         raw["status"] = "paused" if self.paused else "running"
         raw["speed_multiplier"] = self.speed
+        if self.scenario == "metropolitan":
+            raw["model_disclosure"] = "Virtual metropolitan network with hypothetical sites and users. Simplified UMi link budget, not a field-calibrated coverage forecast."
         if self._active_incident:
             raw["incident"] = self._active_incident.public(self.engine._sector_ids[self._active_incident.sector_index])
         elif self._incidents:
@@ -491,7 +493,7 @@ class LiveSimulationHub:
     async def apply_command(self, session_id: str, command: Mapping[str, Any]) -> dict[str, Any]:
         return self.session(session_id).apply_command(command)
 
-    async def advance_once(self) -> None:
+    async def advance_once(self, *, active_only: bool = False) -> None:
         now = time.monotonic()
         expired = [key for key, session in self._sessions.items()
                    if now - session.last_access > self.session_ttl_seconds]
@@ -501,6 +503,8 @@ class LiveSimulationHub:
                 session._subscribers.discard(queue)
         self._speed_steps: dict[str, int] = getattr(self, "_speed_steps", {})
         for session_id, session in tuple(self._sessions.items()):
+            if active_only and not session._subscribers and now - session.last_access > 10.0:
+                continue
             if session.paused:
                 continue
             session._speed_accumulator += session.speed
@@ -512,7 +516,7 @@ class LiveSimulationHub:
     async def _run(self) -> None:
         while not self._closed:
             started = time.perf_counter()
-            await self.advance_once()
+            await self.advance_once(active_only=True)
             await asyncio.sleep(max(0.0, self.tick_interval_seconds - (time.perf_counter() - started)))
 
     async def start(self) -> None:

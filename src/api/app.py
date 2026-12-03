@@ -13,6 +13,7 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
@@ -100,6 +101,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
                   lifespan=lifespan,
                   description="Research-only forecasts and hidden-evidence diagnostic session replay.")
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
     app.state.live_hub = live_hub
 
     def session_state(session_id: str) -> dict[str, Any]:

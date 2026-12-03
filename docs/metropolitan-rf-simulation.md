@@ -13,7 +13,9 @@ The footprints and land geometry are from [Overture Maps](https://docs.overturem
 
 ## Numerical and visual model
 
-The backend computes RF on the same geographic coordinates for each request. The metro grid has 10 × 10 selectable geographic tiles; neighboring tiles sample their shared border at identical coordinates. The UI fetches a 128 × 128 full-domain overview or nearby 32, 64, or 128 square tiles according to camera height. Server-side display alpha removes sea and regions beyond the modeled link range and feathers the domain edge. Alpha is separate from the numerical values.
+The backend computes RF on the same geographic coordinates for each request. The metro grid has 10 × 10 selectable geographic tiles; neighboring tiles sample their shared border at identical coordinates. The UI fetches a 64 × 64 full-domain overview or nearby 32, 64, or 128 square tiles according to camera height. Server-side display alpha removes sea and regions beyond the modeled link range and feathers the domain edge. Alpha is separate from the numerical values.
+
+The API gzip-compresses static geometry and numerical rasters. The browser coalesces initial RF redraws and avoids updating off-screen user markers at overview scale. The background scheduler skips sessions with no subscribers or recent REST access, then resumes them on access. On the local reference machine, the full-domain RF endpoint took about 0.7 s at 64 × 64 versus 2.2 s at 128 × 128; a cold browser run reached the first RF layer in about 8 s. These timings vary with basemap network and GPU performance.
 
 The network uses a simplified 3.5 GHz outdoor UMi link budget, tri-sector antennas, per-user demand, resource load, mobility, and localized faults. The obstruction sample currently covers the original South Mumbai OSM area; elsewhere, buildings are visual geometry and are **not** used for path-loss obstruction. This is a research simulation, not a field-calibrated coverage forecast. Results beyond 5 km from modeled sites are masked instead of extrapolated.
 

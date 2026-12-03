@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from src.api.live_sessions import LiveSimulationHub
 from src.simulator.diagnostics import SimulatorDiagnosticModel
@@ -92,4 +93,19 @@ def test_network_parameter_command_updates_existing_session():
         assert hub.session(session_id).engine.traffic_multiplier == 2.0
         assert hub.session(session_id).engine.tick == 0
         assert hub.session(session_id).snapshot()["summary"]["mean_prb_utilization_pct"] > created["snapshot"]["summary"]["mean_prb_utilization_pct"]
+    asyncio.run(run())
+
+
+def test_background_scheduler_skips_idle_sessions_and_resumes_subscribers():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)
+        created = await hub.create_session(seed=31, users=12)
+        session = hub.session(created["session_id"])
+        session.last_access = time.monotonic() - 11
+        await hub.advance_once(active_only=True)
+        assert session.engine.tick == 0
+        queue = await hub.subscribe(created["session_id"])
+        await hub.advance_once(active_only=True)
+        assert session.engine.tick == 1
+        session.unsubscribe(queue)
     asyncio.run(run())

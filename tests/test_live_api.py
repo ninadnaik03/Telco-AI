@@ -28,7 +28,9 @@ def test_live_simulation_api_rest_and_websocket_contract():
 def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
         assert "MUMBAI METROPOLITAN" in client.get("/").text
-        assert client.get("/assets/metro/manifest.json").json()["source"] == "Overture Maps Foundation"
+        manifest = client.get("/assets/metro/manifest.json")
+        assert manifest.json()["source"] == "Overture Maps Foundation"
+        assert manifest.headers["content-encoding"] == "gzip"
         assert "Experiment inventory" in client.get("/research.html").text
 
 
@@ -38,6 +40,7 @@ def test_metropolitan_tile_api_and_scenario_validation():
         assert created.status_code == 201
         body = created.json()
         assert len(body["snapshot"]["base_stations"]) == 25
+        assert "metropolitan network" in body["snapshot"]["model_disclosure"]
         session_id = body["session_id"]
         tile = client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=32")
         assert tile.status_code == 200
