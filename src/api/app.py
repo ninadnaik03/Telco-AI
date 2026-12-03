@@ -135,7 +135,8 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     async def create_simulation_session(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = payload or {}
         try:
-            return await live_hub.create_session(seed=payload.get("seed", 42), users=payload.get("users", 60))
+            return await live_hub.create_session(seed=payload.get("seed", 42), users=payload.get("users", 60),
+                                                 scenario=payload.get("scenario", "south"))
         except (ValueError, RuntimeError) as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -151,6 +152,22 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
         try:
             return live_hub.session(session_id).engine.heatmap(metric, resolution)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}/tile/{x}/{y}")
+    def simulation_heatmap_tile(session_id: str, metric: str, x: int, y: int,
+                                resolution: int = 64) -> dict[str, Any]:
+        from src.simulator.metropolitan import tile_bounds
+        try:
+            session = live_hub.session(session_id)
+            if session.scenario != "metropolitan":
+                raise ValueError("tiled heatmaps require a metropolitan session")
+            layer = session.engine.heatmap(metric, resolution, tile_bounds(x, y))
+            layer.update({"tile_x": x, "tile_y": y})
+            return layer
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:

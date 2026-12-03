@@ -143,7 +143,7 @@ class LiveNetworkSimulator:
         self._create_topology()
         self._initialize_users()
         self._los = self._make_los()
-        self._shadow_db = self._rng.normal(0.0, 4.0, size=(self.config.users, 9))
+        self._shadow_db = self._rng.normal(0.0, 4.0, size=(self.config.users, len(self._sector_xy)))
         self._last_metrics = self._calculate_metrics()
 
     def _create_topology(self) -> None:
@@ -151,7 +151,8 @@ class LiveNetworkSimulator:
         self._sector_xy = np.repeat(self._site_xy, 3, axis=0)
         self._sector_azimuth = np.tile(np.asarray(self._AZIMUTHS), 3)
         self._site_names = [name for _, _, name in self._SITES]
-        self._sector_ids = [f"MUM-V{site + 1:02d}-S{sector + 1}" for site in range(3) for sector in range(3)]
+        self._sector_ids = [f"MUM-V{site + 1:02d}-S{sector + 1}"
+                            for site in range(len(self._SITES)) for sector in range(3)]
 
     def _initialize_users(self) -> None:
         self._positions = self._rng.uniform(-1350.0, 1350.0, size=(self.config.users, 2))
@@ -193,17 +194,18 @@ class LiveNetworkSimulator:
         distance = np.maximum(np.linalg.norm(delta, axis=2), 10.0)
         los = self._los if user_links else self._grid_los(positions, distance)
         pathloss = np.where(los,
-            umi_street_canyon_pathloss_db(distance, self.config.carrier_frequency_ghz, los=True),
-            umi_street_canyon_pathloss_db(distance, self.config.carrier_frequency_ghz, los=False))
+            umi_street_canyon_pathloss_db(np.minimum(distance, 5_000.0), self.config.carrier_frequency_ghz, los=True),
+            umi_street_canyon_pathloss_db(np.minimum(distance, 5_000.0), self.config.carrier_frequency_ghz, los=False))
         shadow = self._shadow_db if user_links else np.zeros_like(distance)
-        power = np.full(9, self.config.transmit_power_dbm)
+        power = np.full(len(self._sector_xy), self.config.transmit_power_dbm)
         power += self.power_offset_db
         if "coverage_degradation" in self._fault_names:
             power[self._fault_site * 3:self._fault_site * 3 + 3] -= 15.0
         gain = self._sector_gain_db(positions, self._sector_xy, self._sector_azimuth)
         from src.simulator.building_obstruction import obstruction_attenuation_db
         obstruction = obstruction_attenuation_db(positions, self._sector_xy)
-        received_dbm = power[None, :] + gain - pathloss - shadow - obstruction
+        received_dbm = np.where(distance <= 5_000.0,
+                                power[None, :] + gain - pathloss - shadow - obstruction, -250.0)
         return received_dbm, dbm_to_mw(received_dbm), distance
 
     def _grid_los(self, positions: np.ndarray, distance: np.ndarray) -> np.ndarray:
@@ -225,33 +227,39 @@ class LiveNetworkSimulator:
         cqi = np.clip(np.rint((sinr_db + 2.0) * 0.38), 0, 15).astype(int)
         bler = 100.0 / (1.0 + np.exp(-np.clip(0.55 * (7.0 - sinr_db), -30.0, 30.0)))
 
-        demand = self._traffic_mbps * self.traffic_multiplier * (3.0 if "congestion" in self._fault_names else 1.0)
-        cell_users = np.bincount(associated, minlength=9)
-        demand_sum = np.bincount(associated, weights=demand, minlength=9)
-        cell_sinr_sum = np.bincount(associated, weights=sinr_db, minlength=9)
-        mean_cell_sinr = np.divide(cell_sinr_sum, cell_users, out=np.zeros(9), where=cell_users > 0)
+        demand = self._traffic_mbps * self.traffic_multiplier
+        if "congestion" in self._fault_names:
+            if getattr(self, "localized_faults", False):
+                demand = demand * np.where(associated // 3 == self._fault_site, 3.0, 1.0)
+            else:
+                demand = demand * 3.0
+        sectors = len(self._sector_xy)
+        cell_users = np.bincount(associated, minlength=sectors)
+        demand_sum = np.bincount(associated, weights=demand, minlength=sectors)
+        cell_sinr_sum = np.bincount(associated, weights=sinr_db, minlength=sectors)
+        mean_cell_sinr = np.divide(cell_sinr_sum, cell_users, out=np.zeros(sectors), where=cell_users > 0)
         spectral = np.minimum(6.0, np.log2(1.0 + np.power(10.0, mean_cell_sinr / 10.0))) * 0.72
         radio_capacity = self.config.bandwidth_mhz * spectral
-        transport_capacity = np.full(9, self.transport_capacity_mbps)
-        compute_capacity = np.full(9, 120.0)
+        transport_capacity = np.full(sectors, self.transport_capacity_mbps)
+        compute_capacity = np.full(sectors, 120.0)
         if "transport_bottleneck" in self._fault_names:
             transport_capacity[self._fault_site * 3:self._fault_site * 3 + 3] = 2.0
         if "compute_reduction" in self._fault_names:
             compute_capacity[self._fault_site * 3:self._fault_site * 3 + 3] = 5.0
         delivered_capacity = np.minimum.reduce((radio_capacity, transport_capacity, compute_capacity))
         cell_delivered = np.minimum(demand_sum, delivered_capacity)
-        scale = np.divide(cell_delivered, demand_sum, out=np.zeros(9), where=demand_sum > 0)
+        scale = np.divide(cell_delivered, demand_sum, out=np.zeros(sectors), where=demand_sum > 0)
         delivered = demand * scale[associated]
-        prb_utilization = np.clip(np.divide(demand_sum, radio_capacity, out=np.zeros(9), where=radio_capacity > 0) * 100, 0, 100)
+        prb_utilization = np.clip(np.divide(demand_sum, radio_capacity, out=np.zeros(sectors), where=radio_capacity > 0) * 100, 0, 100)
         queue_mbps = np.maximum(demand_sum - delivered_capacity, 0.0)
-        sector_latency = 12.0 + queue_mbps * 3.0 + np.bincount(associated, weights=bler, minlength=9) / np.maximum(cell_users, 1)
+        sector_latency = 12.0 + queue_mbps * 3.0 + np.bincount(associated, weights=bler, minlength=sectors) / np.maximum(cell_users, 1)
         latency = sector_latency[associated]
         per_user_interference_dbm = np.asarray(mw_to_dbm(np.maximum(interference_mw, 1e-20)))
         serving_received_dbm = received_dbm[rows, associated]
-        cell_received_dbm = np.divide(np.bincount(associated, weights=serving_received_dbm, minlength=9),
-                                      cell_users, out=np.full(9, -120.0), where=cell_users > 0)
-        cell_bler = np.divide(np.bincount(associated, weights=bler, minlength=9), cell_users,
-                              out=np.zeros(9), where=cell_users > 0)
+        cell_received_dbm = np.divide(np.bincount(associated, weights=serving_received_dbm, minlength=sectors),
+                                      cell_users, out=np.full(sectors, -120.0), where=cell_users > 0)
+        cell_bler = np.divide(np.bincount(associated, weights=bler, minlength=sectors), cell_users,
+                              out=np.zeros(sectors), where=cell_users > 0)
         return {"received_dbm": received_dbm, "associated": associated, "sinr_db": sinr_db,
                 "interference_dbm": per_user_interference_dbm, "cqi": cqi, "bler_pct": bler,
                 "demand_mbps": demand, "throughput_mbps": delivered, "latency_ms": latency,
@@ -301,8 +309,8 @@ class LiveNetworkSimulator:
         faults = tuple(names)
         if len(set(faults)) != len(faults) or set(faults).difference(SUPPORTED_FAULTS):
             raise ValueError(f"faults must be unique members of {SUPPORTED_FAULTS}")
-        if isinstance(site_index, bool) or not isinstance(site_index, int) or not 0 <= site_index < 3:
-            raise ValueError("site_index must be an integer in [0, 2]")
+        if isinstance(site_index, bool) or not isinstance(site_index, int) or not 0 <= site_index < len(self._site_xy):
+            raise ValueError("site_index must identify a simulated site")
         self._fault_names = frozenset(faults)
         self._fault_site = site_index
         self._last_metrics = self._calculate_metrics()
@@ -316,7 +324,7 @@ class LiveNetworkSimulator:
         lat, lon = self._xy_to_latlon(self._site_xy)
         return [{"id": f"MUM-V{index + 1:02d}", "name": self._site_names[index],
                  "latitude": float(lat[index]), "longitude": float(lon[index]), "height_m": 20.0,
-                 "location_provenance": "hypothetical_simulation_coordinate"} for index in range(3)]
+                 "location_provenance": "hypothetical_simulation_coordinate"} for index in range(len(self._site_xy))]
 
     def _sector_records(self, metrics: dict[str, np.ndarray]) -> list[dict[str, Any]]:
         lat, lon = self._xy_to_latlon(self._sector_xy)
@@ -328,7 +336,7 @@ class LiveNetworkSimulator:
                  "estimated_throughput_mbps": float(metrics["demand_sum"][i] * min(1.0, metrics["delivered_capacity_mbps"][i] / max(metrics["demand_sum"][i], 1e-12))),
                  "estimated_capacity_mbps": float(metrics["delivered_capacity_mbps"][i]),
                  "mean_latency_ms": float(np.mean(metrics["latency_ms"][metrics["associated"] == i])) if metrics["cell_users"][i] else 12.0}
-                for i in range(9)]
+                for i in range(len(self._sector_xy))]
 
     def snapshot(self) -> dict[str, Any]:
         metrics = self._last_metrics
@@ -342,7 +350,7 @@ class LiveNetworkSimulator:
                  for i in range(self.config.users)]
         sectors = self._sector_records(metrics)
         return {"schema_version": "1.0", "simulation_time_seconds": self.tick * self.config.simulated_seconds_per_tick,
-                "tick": self.tick, "geographic_bounds": dict(GEOGRAPHIC_BOUNDS), "base_stations": self._site_records(),
+                "tick": self.tick, "geographic_bounds": dict(getattr(self, "geographic_bounds", GEOGRAPHIC_BOUNDS)), "base_stations": self._site_records(),
                 "sectors": sectors, "users": users,
                 "summary": {"connected_users": self.config.users,
                             "mean_prb_utilization_pct": float(np.mean(metrics["prb_utilization_pct"])),
@@ -354,8 +362,8 @@ class LiveNetworkSimulator:
 
     def diagnostic_measurements(self, sector_index: int) -> dict[str, float]:
         """Return current timestamped sensor values to trusted server-side code only."""
-        if isinstance(sector_index, bool) or not isinstance(sector_index, int) or not 0 <= sector_index < 9:
-            raise ValueError("sector_index must be an integer in [0, 8]")
+        if isinstance(sector_index, bool) or not isinstance(sector_index, int) or not 0 <= sector_index < len(self._sector_xy):
+            raise ValueError("sector_index must identify a simulated sector")
         metrics = self._last_metrics
         return {"sinr_db": float(metrics["cell_sinr_db"][sector_index]),
                 "received_power_dbm": float(metrics["cell_received_dbm"][sector_index]),
@@ -365,21 +373,29 @@ class LiveNetworkSimulator:
                 "latency_ms": float(metrics["cell_latency_ms"][sector_index]),
                 "connected_users": float(metrics["cell_users"][sector_index])}
 
-    def heatmap(self, metric: str, resolution: int | None = None) -> dict[str, Any]:
+    def heatmap(self, metric: str, resolution: int | None = None,
+                bounds: dict[str, float] | None = None) -> dict[str, Any]:
         if metric not in HEATMAP_UNITS:
             raise ValueError(f"unsupported heatmap metric: {metric}")
         if resolution is None:
             rows, cols = self.config.heatmap_rows, self.config.heatmap_cols
         else:
-            if isinstance(resolution, bool) or resolution not in {64, 128, 256}:
-                raise ValueError("resolution must be 64, 128, or 256")
+            if isinstance(resolution, bool) or resolution not in {32, 64, 128, 256}:
+                raise ValueError("resolution must be 32, 64, 128, or 256")
             rows = cols = resolution
-        bounds = GEOGRAPHIC_BOUNDS
+        domain = getattr(self, "geographic_bounds", GEOGRAPHIC_BOUNDS)
+        bounds = dict(domain) if bounds is None else dict(bounds)
+        if (set(bounds) != {"west", "south", "east", "north"}
+                or not all(isinstance(value, (int, float)) and math.isfinite(value) for value in bounds.values())
+                or not domain["west"] <= bounds["west"] < bounds["east"] <= domain["east"]
+                or not domain["south"] <= bounds["south"] < bounds["north"] <= domain["north"]):
+            raise ValueError("heatmap bounds must be a finite rectangle inside the scenario domain")
         latitudes = np.linspace(bounds["south"], bounds["north"], rows)
         longitudes = np.linspace(bounds["west"], bounds["east"], cols)
         lon_grid, lat_grid = np.meshgrid(longitudes, latitudes)
         positions = self._latlon_to_xy(lat_grid.ravel(), lon_grid.ravel())
-        received_dbm, received_mw, _ = self._radio_matrix(positions)
+        received_dbm, received_mw, distances = self._radio_matrix(positions)
+        nearest_distance = distances.min(axis=1)
         association = np.argmax(received_dbm, axis=1)
         signal = received_mw[np.arange(len(positions)), association]
         interference = np.maximum(received_mw.sum(axis=1) - signal, 1e-20)
@@ -398,9 +414,26 @@ class LiveNetworkSimulator:
         else:
             values = self._last_metrics["delivered_capacity_mbps"][association]
         array = np.asarray(values, dtype=np.float32).reshape(rows, cols)
+        # Alpha is a display-only validity mask. Numerical values are never
+        # changed to hide tile edges; adjacent tiles share the same coordinates.
+        edge_m = np.minimum.reduce(((lon_grid.ravel() - domain["west"]) * 111_320.0
+                                    * math.cos(math.radians(REFERENCE_LATITUDE)),
+                                    (domain["east"] - lon_grid.ravel()) * 111_320.0
+                                    * math.cos(math.radians(REFERENCE_LATITUDE)),
+                                    (lat_grid.ravel() - domain["south"]) * 111_320.0,
+                                    (domain["north"] - lat_grid.ravel()) * 111_320.0))
+        domain_feather = 1_500.0 if hasattr(self, "geographic_bounds") else 450.0
+        edge_fraction = np.clip(edge_m / domain_feather, 0.0, 1.0)
+        coverage_fraction = np.clip((5_000.0 - nearest_distance) / 500.0, 0.0, 1.0)
+        alpha = edge_fraction * edge_fraction * (3.0 - 2.0 * edge_fraction)
+        alpha *= coverage_fraction * coverage_fraction * (3.0 - 2.0 * coverage_fraction)
+        if hasattr(self, "geographic_bounds"):
+            from src.simulator.metro_land import land_display_alpha
+            alpha *= land_display_alpha(lon_grid.ravel(), lat_grid.ravel())
         return {"metric": metric, "unit": HEATMAP_UNITS[metric], "bounds": dict(bounds),
                 "rows": rows, "columns": cols,
                 "simulation_time_seconds": self.tick * self.config.simulated_seconds_per_tick,
                 "propagation_model": "simplified_3gpp_tr_38_901_umi_street_canyon",
                 "source": "computed_from_simulator_link_budget", "values": array.ravel().tolist(),
+                "display_alpha": np.rint(alpha * 255).astype(np.uint8).tolist(),
                 "minimum": float(array.min()), "maximum": float(array.max())}

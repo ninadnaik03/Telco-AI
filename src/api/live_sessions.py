@@ -80,10 +80,12 @@ class LiveSimulationSession:
     """One isolated network session, with no public access to fault labels."""
 
     def __init__(self, session_id: str, seed: int, users: int, model: SimulatorDiagnosticModel,
-                 *, queue_size: int = SUBSCRIBER_QUEUE_SIZE, auto_fault_after_ticks: int | None = 8):
+                 *, scenario: str = "south", queue_size: int = SUBSCRIBER_QUEUE_SIZE,
+                 auto_fault_after_ticks: int | None = 8):
         self.session_id = session_id
         self.seed = seed
         self.users = users
+        self.scenario = scenario
         self.model = model
         self.engine = self._new_engine(seed)
         self._last_associations = {user["id"]: user["associated_sector_id"]
@@ -106,13 +108,17 @@ class LiveSimulationSession:
         self._trigger_latched = False
         self._active_incident: _Incident | None = None
         self._incidents: list[_Incident] = []
-        self.emit("ScenarioInitialized", {"seed": seed, "site_count": 3, "sector_count": 9,
+        self.emit("ScenarioInitialized", {"seed": seed, "site_count": len(self.engine._site_xy),
+                                            "sector_count": len(self.engine._sector_xy),
                                             "user_count": users,
                                             "disclosure": "hypothetical virtual RAN positioned in South Mumbai"})
 
     def _new_engine(self, seed: int) -> LiveNetworkSimulator:
-        return LiveNetworkSimulator(SimulationConfig(seed=seed, users=self.users,
-                                                      simulated_seconds_per_tick=1.0))
+        config = SimulationConfig(seed=seed, users=self.users, simulated_seconds_per_tick=1.0)
+        if self.scenario == "metropolitan":
+            from src.simulator.metropolitan import MetropolitanNetworkSimulator
+            return MetropolitanNetworkSimulator(config)
+        return LiveNetworkSimulator(config)
 
     @property
     def history(self) -> tuple[dict[str, Any], ...]:
@@ -314,7 +320,7 @@ class LiveSimulationSession:
             self.emit("Handover", {"user_id": user_id, "from_sector_id": previous,
                                     "to_sector_id": current})
         high_utilization = any(cell["prb_utilization_pct"] >= 85.0 for cell in metrics["sectors"])
-        radio = [self.engine.diagnostic_measurements(index) for index in range(9)]
+        radio = [self.engine.diagnostic_measurements(index) for index in range(len(self.engine._sector_xy))]
         low_signal = min(item["sinr_db"] for item in radio) <= -5.0
         high_latency = max(item["latency_ms"] for item in radio) >= 100.0
         abnormal = high_utilization or low_signal or high_latency
@@ -450,22 +456,32 @@ class LiveSimulationHub:
         self._sessions[session_id].last_access = time.monotonic()
         return self._sessions[session_id]
 
-    async def create_session(self, seed: int = 42, users: int = 60) -> dict[str, Any]:
+    async def create_session(self, seed: int = 42, users: int = 60,
+                             scenario: str = "south") -> dict[str, Any]:
         if len(self._sessions) >= self.max_sessions:
             raise RuntimeError("simulation session capacity reached")
         if isinstance(seed, bool) or not isinstance(seed, int):
             raise ValueError("seed must be an integer")
-        if isinstance(users, bool) or not isinstance(users, int) or not 1 <= users <= 120:
-            raise ValueError("users must be an integer in [1, 120]")
+        if scenario not in {"south", "metropolitan"}:
+            raise ValueError("scenario must be south or metropolitan")
+        limit = 300 if scenario == "metropolitan" else 120
+        if isinstance(users, bool) or not isinstance(users, int) or not 1 <= users <= limit:
+            raise ValueError(f"users must be an integer in [1, {limit}]")
         if self.model is None:
             self.model = cached_simulator_diagnostic_model(seed)
         session_id = uuid.uuid4().hex
-        session = LiveSimulationSession(session_id, seed, users, self.model,
+        session = LiveSimulationSession(session_id, seed, users, self.model, scenario=scenario,
                                         queue_size=self.queue_size,
                                         auto_fault_after_ticks=self.auto_fault_after_ticks)
         self._sessions[session_id] = session
+        grid = None
+        if scenario == "metropolitan":
+            from src.simulator.metropolitan import METRO_BOUNDS, TILE_COLUMNS, TILE_ROWS
+            grid = {"bounds": METRO_BOUNDS, "columns": TILE_COLUMNS, "rows": TILE_ROWS}
         return {"session_id": session_id, "stream_url": f"/v1/simulation/sessions/{session_id}/stream",
                 "snapshot": session._public_snapshot(), "seed": seed,
+                "scenario": scenario,
+                "grid": grid,
                 "scenario_registry": SCENARIO_REGISTRY,
                 "model_disclosure": "Simulator-trained Gaussian baseline; uncalibrated hypotheses; not field validation."}
 

@@ -1,0 +1,331 @@
+{
+  "source": "Overture Maps Foundation",
+  "license": "ODbL-1.0",
+  "tiles": [
+    {
+      "name": "Colaba",
+      "asset": "/assets/metro/colaba.geojson",
+      "bounds": {
+        "west": 72.81596909999999,
+        "south": 18.905091,
+        "east": 72.8359691,
+        "north": 18.925091000000002
+      },
+      "latitude": 18.915091,
+      "longitude": 72.8259691,
+      "features": 3183
+    },
+    {
+      "name": "Marine Drive",
+      "asset": "/assets/metro/marine-drive.geojson",
+      "bounds": {
+        "west": 72.8141067,
+        "south": 18.9300598,
+        "east": 72.8341067,
+        "north": 18.950059800000002
+      },
+      "latitude": 18.9400598,
+      "longitude": 72.8241067,
+      "features": 2640
+    },
+    {
+      "name": "Nariman Point",
+      "asset": "/assets/metro/nariman-point.geojson",
+      "bounds": {
+        "west": 72.8080282,
+        "south": 18.9153433,
+        "east": 72.8280282,
+        "north": 18.935343300000003
+      },
+      "latitude": 18.9253433,
+      "longitude": 72.8180282,
+      "features": 1406
+    },
+    {
+      "name": "Worli",
+      "asset": "/assets/metro/worli.geojson",
+      "bounds": {
+        "west": 72.8078706,
+        "south": 19.0017388,
+        "east": 72.82787060000001,
+        "north": 19.0217388
+      },
+      "latitude": 19.0117388,
+      "longitude": 72.8178706,
+      "features": 4583
+    },
+    {
+      "name": "Lower Parel",
+      "asset": "/assets/metro/lower-parel.geojson",
+      "bounds": {
+        "west": 72.82027559999999,
+        "south": 18.98568,
+        "east": 72.8402756,
+        "north": 19.00568
+      },
+      "latitude": 18.99568,
+      "longitude": 72.8302756,
+      "features": 3359
+    },
+    {
+      "name": "Dadar",
+      "asset": "/assets/metro/dadar.geojson",
+      "bounds": {
+        "west": 72.83284789999999,
+        "south": 19.009226899999998,
+        "east": 72.8528479,
+        "north": 19.0292269
+      },
+      "latitude": 19.0192269,
+      "longitude": 72.8428479,
+      "features": 4064
+    },
+    {
+      "name": "Bandra",
+      "asset": "/assets/metro/bandra.geojson",
+      "bounds": {
+        "west": 72.8302203,
+        "south": 19.044979199999997,
+        "east": 72.8502203,
+        "north": 19.0649792
+      },
+      "latitude": 19.0549792,
+      "longitude": 72.8402203,
+      "features": 5284
+    },
+    {
+      "name": "Kurla",
+      "asset": "/assets/metro/kurla.geojson",
+      "bounds": {
+        "west": 72.86938049999999,
+        "south": 19.0552797,
+        "east": 72.8893805,
+        "north": 19.075279700000003
+      },
+      "latitude": 19.0652797,
+      "longitude": 72.8793805,
+      "features": 6959
+    },
+    {
+      "name": "Andheri",
+      "asset": "/assets/metro/andheri.geojson",
+      "bounds": {
+        "west": 72.83642049999999,
+        "south": 19.109697599999997,
+        "east": 72.8564205,
+        "north": 19.1296976
+      },
+      "latitude": 19.1196976,
+      "longitude": 72.8464205,
+      "features": 7027
+    },
+    {
+      "name": "Powai",
+      "asset": "/assets/metro/powai.geojson",
+      "bounds": {
+        "west": 72.89734759999999,
+        "south": 19.1087195,
+        "east": 72.9173476,
+        "north": 19.128719500000003
+      },
+      "latitude": 19.1187195,
+      "longitude": 72.9073476,
+      "features": 2414
+    },
+    {
+      "name": "Chembur",
+      "asset": "/assets/metro/chembur.geojson",
+      "bounds": {
+        "west": 72.88797129999999,
+        "south": 19.044818,
+        "east": 72.9079713,
+        "north": 19.064818000000002
+      },
+      "latitude": 19.054818,
+      "longitude": 72.8979713,
+      "features": 6312
+    },
+    {
+      "name": "Ghatkopar",
+      "asset": "/assets/metro/ghatkopar.geojson",
+      "bounds": {
+        "west": 72.89836679999999,
+        "south": 19.0756928,
+        "east": 72.9183668,
+        "north": 19.095692800000002
+      },
+      "latitude": 19.0856928,
+      "longitude": 72.9083668,
+      "features": 6199
+    },
+    {
+      "name": "Mulund",
+      "asset": "/assets/metro/mulund.geojson",
+      "bounds": {
+        "west": 72.9466971,
+        "south": 19.1621366,
+        "east": 72.9666971,
+        "north": 19.182136600000003
+      },
+      "latitude": 19.1721366,
+      "longitude": 72.9566971,
+      "features": 5078
+    },
+    {
+      "name": "Thane",
+      "asset": "/assets/metro/thane.geojson",
+      "bounds": {
+        "west": 72.96017789999999,
+        "south": 19.1843294,
+        "east": 72.9801779,
+        "north": 19.204329400000002
+      },
+      "latitude": 19.1943294,
+      "longitude": 72.9701779,
+      "features": 6148
+    },
+    {
+      "name": "Airoli",
+      "asset": "/assets/metro/airoli.geojson",
+      "bounds": {
+        "west": 72.98940189999999,
+        "south": 19.1485147,
+        "east": 73.0094019,
+        "north": 19.168514700000003
+      },
+      "latitude": 19.1585147,
+      "longitude": 72.9994019,
+      "features": 7080
+    },
+    {
+      "name": "Ghansoli",
+      "asset": "/assets/metro/ghansoli.geojson",
+      "bounds": {
+        "west": 72.9969928,
+        "south": 19.106379699999998,
+        "east": 73.01699280000001,
+        "north": 19.1263797
+      },
+      "latitude": 19.1163797,
+      "longitude": 73.0069928,
+      "features": 5230
+    },
+    {
+      "name": "Kopar Khairane",
+      "asset": "/assets/metro/kopar-khairane.geojson",
+      "bounds": {
+        "west": 72.9888648,
+        "south": 19.0956227,
+        "east": 73.00886480000001,
+        "north": 19.115622700000003
+      },
+      "latitude": 19.1056227,
+      "longitude": 72.9988648,
+      "features": 6772
+    },
+    {
+      "name": "Vashi",
+      "asset": "/assets/metro/vashi.geojson",
+      "bounds": {
+        "west": 72.9887966,
+        "south": 19.053248099999998,
+        "east": 73.00879660000001,
+        "north": 19.0732481
+      },
+      "latitude": 19.0632481,
+      "longitude": 72.9987966,
+      "features": 1914
+    },
+    {
+      "name": "Sanpada",
+      "asset": "/assets/metro/sanpada.geojson",
+      "bounds": {
+        "west": 72.99953289999999,
+        "south": 19.0559774,
+        "east": 73.0195329,
+        "north": 19.075977400000003
+      },
+      "latitude": 19.0659774,
+      "longitude": 73.0095329,
+      "features": 3812
+    },
+    {
+      "name": "Nerul",
+      "asset": "/assets/metro/nerul.geojson",
+      "bounds": {
+        "west": 73.008164,
+        "south": 19.023593799999997,
+        "east": 73.028164,
+        "north": 19.0435938
+      },
+      "latitude": 19.0335938,
+      "longitude": 73.018164,
+      "features": 4643
+    },
+    {
+      "name": "Seawoods",
+      "asset": "/assets/metro/seawoods.geojson",
+      "bounds": {
+        "west": 73.00862359999999,
+        "south": 19.011674799999998,
+        "east": 73.0286236,
+        "north": 19.0316748
+      },
+      "latitude": 19.0216748,
+      "longitude": 73.0186236,
+      "features": 3065
+    },
+    {
+      "name": "CBD Belapur",
+      "asset": "/assets/metro/cbd-belapur.geojson",
+      "bounds": {
+        "west": 73.0290629,
+        "south": 19.009024399999998,
+        "east": 73.04906290000001,
+        "north": 19.0290244
+      },
+      "latitude": 19.0190244,
+      "longitude": 73.0390629,
+      "features": 3235
+    },
+    {
+      "name": "Kharghar",
+      "asset": "/assets/metro/kharghar.geojson",
+      "bounds": {
+        "west": 73.0635111,
+        "south": 19.042529799999997,
+        "east": 73.08351110000001,
+        "north": 19.0625298
+      },
+      "latitude": 19.0525298,
+      "longitude": 73.0735111,
+      "features": 2588
+    },
+    {
+      "name": "Kamothe",
+      "asset": "/assets/metro/kamothe.geojson",
+      "bounds": {
+        "west": 73.07065519999999,
+        "south": 19.0064338,
+        "east": 73.0906552,
+        "north": 19.026433800000003
+      },
+      "latitude": 19.0164338,
+      "longitude": 73.0806552,
+      "features": 1082
+    },
+    {
+      "name": "Panvel",
+      "asset": "/assets/metro/panvel.geojson",
+      "bounds": {
+        "west": 73.11219349999999,
+        "south": 18.979524899999998,
+        "east": 73.1321935,
+        "north": 18.9995249
+      },
+      "latitude": 18.9895249,
+      "longitude": 73.1221935,
+      "features": 4454
+    }
+  ]
+}

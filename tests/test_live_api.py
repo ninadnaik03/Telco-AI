@@ -27,8 +27,24 @@ def test_live_simulation_api_rest_and_websocket_contract():
 
 def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
-        assert "SOUTH MUMBAI" in client.get("/").text
+        assert "MUMBAI METROPOLITAN" in client.get("/").text
+        assert client.get("/assets/metro/manifest.json").json()["source"] == "Overture Maps Foundation"
         assert "Experiment inventory" in client.get("/research.html").text
+
+
+def test_metropolitan_tile_api_and_scenario_validation():
+    with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
+        created = client.post("/v1/simulation/sessions", json={"scenario": "metropolitan", "seed": 42, "users": 24})
+        assert created.status_code == 201
+        body = created.json()
+        assert len(body["snapshot"]["base_stations"]) == 25
+        session_id = body["session_id"]
+        tile = client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=32")
+        assert tile.status_code == 200
+        assert tile.json()["tile_x"] == 4
+        assert len(tile.json()["display_alpha"]) == 32 * 32
+        assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/10/4").status_code == 422
+        assert client.post("/v1/simulation/sessions", json={"scenario": "unknown"}).status_code == 422
 
 
 def test_research_artifact_route_is_allowlisted_and_reads_repository_outputs():

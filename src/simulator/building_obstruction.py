@@ -33,11 +33,13 @@ def obstruction_attenuation_db(receiver_xy: np.ndarray, transmitter_xy: np.ndarr
     """Sample six static-footprint intersections per link; return an illustrative 12 dB penalty."""
     positions = np.asarray(receiver_xy, dtype=float)
     transmitters = np.asarray(transmitter_xy, dtype=float)
-    if positions.ndim != 2 or positions.shape[1] != 2 or transmitters.shape != (9, 2) or not np.isfinite(positions).all():
-        raise ValueError("receiver coordinates must be finite local metre pairs and transmitters must be nine local metre pairs")
+    if (positions.ndim != 2 or positions.shape[1] != 2 or transmitters.ndim != 2
+            or transmitters.shape[1] != 2 or len(transmitters) < 1
+            or not np.isfinite(positions).all() or not np.isfinite(transmitters).all()):
+        raise ValueError("receiver and transmitter coordinates must be finite local metre pairs")
     grid = building_height_grid()
     bounds = GEOGRAPHIC_BOUNDS
-    attenuation = np.zeros((len(positions), 9), dtype=np.float32)
+    attenuation = np.zeros((len(positions), len(transmitters)), dtype=np.float32)
     for fraction in (0.18, 0.30, 0.42, 0.54, 0.66, 0.78):
         sample = transmitters[None, :, :] * (1.0-fraction) + positions[:, None, :] * fraction
         longitude = REFERENCE_LONGITUDE + sample[..., 0] / (111_320.0 * np.cos(np.radians(REFERENCE_LATITUDE)))

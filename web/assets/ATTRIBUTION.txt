@@ -2,3 +2,14 @@ Contains OpenStreetMap data © OpenStreetMap contributors, licensed under the Op
 Source extract: https://api.openstreetmap.org/api/0.6/map?bbox=72.810000,18.908000,72.842000,18.944000
 Retrieved: 2026-12-02T19:05:04.709705+00:00
 Building heights derived from building:levels or defaults are estimates, not OSM height measurements.
+
+Metropolitan building footprints and land geometry: Overture Maps Foundation,
+buildings and base themes, licensed under ODbL 1.0. The compact district assets
+retain Overture feature IDs and height provenance where available. Missing height
+tags use floor count × 3 m or a 9 m display estimate.
+https://docs.overturemaps.org/attribution/
+https://docs.overturemaps.org/guides/buildings/
+
+District place anchors: OpenStreetMap Nominatim, cached in mumbai_districts.json.
+These are place coordinates, not real cell site locations.
+https://nominatim.openstreetmap.org/
