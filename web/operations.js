@@ -69,6 +69,7 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
     const opening = panel.hidden;
     panel.hidden = !panel.hidden;
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    if (opening && !portrait.src) portrait.src = '/assets/vinod.webp';
     if (opening && !manualMute) {
       if (audio.enabled) audio.cue('activate');
       else audio.enable().then(syncAudio);
@@ -261,8 +262,8 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
   async function init() {
     catalog = (await api('/v1/missions')).missions;
     try { mission = await api(`${base}/mission`); } catch (_) { mission = null; }
-    panel.hidden = false;
-    portrait.src = '/assets/vinod.webp';
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
     render();
   }
   async function onEvent(event) {
