@@ -25,7 +25,7 @@ foreach ($file in (Get-ChildItem -LiteralPath "$stage/web" -Recurse -File | Wher
     $content = $content.Replace('/v1/', '/telco-ai/v1/').Replace('/assets/', '/telco-ai/assets/')
     if ($file.Extension -eq '.html') {
         $content = $content.Replace('href="/"', 'href="/telco-ai/"').Replace('href="/research.html"', 'href="/telco-ai/research.html"')
-        $content = $content.Replace('href="/styles.css"', 'href="/telco-ai/styles.css"').Replace('href="/research.css"', 'href="/telco-ai/research.css"')
+        $content = $content.Replace('href="/styles.css"', 'href="/telco-ai/styles.css"').Replace('href="/research.css"', 'href="/telco-ai/research.css"').Replace('href="/editorial.css"', 'href="/telco-ai/editorial.css"')
         $content = $content.Replace('src="/app.js"', 'src="/telco-ai/app.js"').Replace('src="/research.js"', 'src="/telco-ai/research.js"')
     }
     if ($file.Name -eq 'app.js') {
