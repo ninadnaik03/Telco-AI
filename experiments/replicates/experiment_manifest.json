@@ -1,0 +1,66 @@
+{
+  "revision": "597f42cf1ae15ead8d8d0c86a3a47974374956d4-worktree-5172374ce2c6c3cbc1947008f47614660e22e65755955e73ffcd7d94d54d0832",
+  "seed": 44,
+  "config": {
+    "samples_per_class": 90,
+    "splits": {
+      "train": 162,
+      "temperature": 27,
+      "conformal": 27,
+      "test": 54
+    },
+    "costs": {
+      "sinr_db": 1.0,
+      "prb_utilization_pct": 3.0,
+      "bler_pct": 2.0
+    },
+    "budgets": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      6.0
+    ],
+    "policies": [
+      "random",
+      "fixed_order",
+      "cheapest",
+      "greedy_information_gain",
+      "cost_adjusted_information_gain",
+      "initial_only",
+      "complete"
+    ],
+    "policy_count": 7,
+    "policy_budget_config_count": 31,
+    "calibration_size_examples": [
+      3,
+      6,
+      9,
+      15,
+      27
+    ],
+    "regularized_temperature_penalty_log_t_squared": 0.5,
+    "feature_order": [
+      "sinr_db",
+      "prb_utilization_pct",
+      "bler_pct"
+    ],
+    "class_order": [
+      "congestion",
+      "coverage",
+      "interference"
+    ]
+  },
+  "dataset_provenance": "Internally generated synthetic telemetry; no carrier, TeleLogs, O-RAN, or simulator records.",
+  "environment": {
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "scipy": "1.17.0"
+  },
+  "result_path": "experiments\\replicates\\seed_44.json",
+  "figures_path": "experiments\\replicates\\figures",
+  "prediction_cache_path": "experiments\\replicates\\prediction_cache.json"
+}
