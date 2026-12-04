@@ -16,7 +16,7 @@ foreach ($name in 'live_pm_multi_horizon.json', 'spotlight_sample_validation.jso
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination "$stage/experiments/external/" }
 }
 Set-Content -LiteralPath "$stage/app.py" -Value 'from src.api.app import app' -Encoding utf8
-Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi>=0.110,<1','numpy==2.4.1','pandas>=2.2,<4','shapely>=2.1,<3','Pillow>=11,<13') -Encoding utf8
+Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi==0.117.1','numpy==2.4.1','pandas>=2.2,<4','shapely>=2.1,<3','Pillow>=11,<13') -Encoding utf8
 Set-Content -LiteralPath "$stage/vercel.json" -Value '{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"fastapi","fluid":true,"rewrites":[{"source":"/telco-ai","destination":"/"},{"source":"/telco-ai/","destination":"/"},{"source":"/telco-ai/:path*","destination":"/:path*"}]}' -Encoding utf8
 Set-Content -LiteralPath "$stage/.python-version" -Value '3.12' -Encoding utf8
 Set-Content -LiteralPath "$stage/.vercelignore" -Value @('**/__pycache__/**','**/*.pyc') -Encoding utf8
