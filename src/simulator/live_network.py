@@ -140,6 +140,7 @@ class LiveNetworkSimulator:
         self.traffic_multiplier = 1.0
         self.power_offset_db = 0.0
         self.transport_capacity_mbps = 60.0
+        self.interference_suppression_db = 0.0
         self._create_topology()
         self._initialize_users()
         self._los = self._make_los()
@@ -221,6 +222,7 @@ class LiveNetworkSimulator:
         interference_mw = received_mw.sum(axis=1) - serving_mw
         if "increased_interference" in self._fault_names:
             interference_mw *= 16.0
+        interference_mw *= 10.0 ** (-self.interference_suppression_db / 10.0)
         noise_mw = float(dbm_to_mw(-174.0 + 10.0 * math.log10(self.config.bandwidth_mhz * 1e6)
                                   + self.config.noise_figure_db))
         sinr_db = np.asarray(mw_to_dbm(serving_mw / (interference_mw + noise_mw)))
@@ -295,7 +297,7 @@ class LiveNetworkSimulator:
 
     def set_parameter(self, name: str, value: float) -> None:
         limits = {"traffic_multiplier": (0.25, 4.0), "power_offset_db": (-12.0, 12.0),
-                  "transport_capacity_mbps": (5.0, 200.0)}
+                  "transport_capacity_mbps": (5.0, 200.0), "interference_suppression_db": (0.0, 12.0)}
         if name not in limits or isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("unsupported network parameter")
         number = float(value)
@@ -401,6 +403,7 @@ class LiveNetworkSimulator:
         interference = np.maximum(received_mw.sum(axis=1) - signal, 1e-20)
         if "increased_interference" in self._fault_names:
             interference *= 16.0
+        interference *= 10.0 ** (-self.interference_suppression_db / 10.0)
         noise = float(dbm_to_mw(-174 + 10 * math.log10(self.config.bandwidth_mhz * 1e6) + self.config.noise_figure_db))
         sinr = np.asarray(mw_to_dbm(signal / (interference + noise)))
         if metric == "received_power_dbm":
