@@ -1,0 +1,14 @@
+{
+  "last_release": "2026-11-18.0",
+  "last_run": "2026-12-02T20:48:57.024700+00:00",
+  "theme": "buildings",
+  "type": "building",
+  "bbox": {
+    "xmin": 72.958,
+    "ymin": 19.183,
+    "xmax": 72.982,
+    "ymax": 19.206
+  },
+  "backend": "geojson",
+  "output": "C:\\Users\\Ninad Naik\\Documents\\Codex\\2026-12-01\\ch\\Telco-AI\\experiments\\thane_overture_sample.geojson"
+}

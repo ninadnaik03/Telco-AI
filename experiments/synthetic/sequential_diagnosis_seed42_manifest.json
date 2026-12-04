@@ -60,7 +60,7 @@
     "expected_information_gain_assumption": "per-class, per-feature independent Gaussian marginals fitted on training episodes; correlation is not conditioned on already observed evidence",
     "conditional_measurement_model_trained_on": "training episodes only",
     "test_labels_visible_to_policy": false,
-    "trace_path": "C:\\Users\\Ninad Naik\\AppData\\Local\\Temp\\pytest-of-Ninad Naik\\pytest-66\\test_sequential_experiment_com0\\traces.jsonl",
+    "trace_path": "C:\\Users\\Ninad Naik\\AppData\\Local\\Temp\\pytest-of-Ninad Naik\\pytest-82\\test_sequential_experiment_com0\\traces.jsonl",
     "policies": [
       "random",
       "fixed_order",
@@ -74,18 +74,18 @@
     ]
   },
   "provenance": {
-    "git_head": "78438dd0160de41a415a39d3b3ef4d9341760841",
+    "git_head": "6dce20997871627761d4501c8cda713859d9858d",
     "working_tree_dirty": true,
     "source_sha256": {
       "scripts\\run_sequential_diagnosis.py": "5bd24333ab54a2794894d634fd4aad9e14b5eec3f771c4e008403054ad9a3662",
       "src\\acquisition\\probabilistic.py": "eae991d58f7a8e9ba887267358b3e21be4ff52f2120b21f5f133911a2e933e2b",
-      "src\\acquisition\\sequential.py": "a5aa4ac312788a702078015d1026785e7139c7a94b87870262aad74ef309c0d6",
+      "src\\acquisition\\sequential.py": "d988b88de96f5af83e0f5af1496cc3dcfdb3cb7c9cd86033b9d1f2930b096305",
       "src\\synthetic\\temporal_faults.py": "25b5401fafe9ea7cb902b30fec17924a31346bc302af6af6276a1e60bd509899"
     }
   },
-  "trace_path": "C:\\Users\\Ninad Naik\\AppData\\Local\\Temp\\pytest-of-Ninad Naik\\pytest-66\\test_sequential_experiment_com0\\traces.jsonl",
+  "trace_path": "C:\\Users\\Ninad Naik\\AppData\\Local\\Temp\\pytest-of-Ninad Naik\\pytest-82\\test_sequential_experiment_com0\\traces.jsonl",
   "trace_sha256": "7a45ebccb29d369c2d1815d683bc4f3744ce944f767743dd60bcfacebecd9fcb",
   "result_path": "experiments\\synthetic\\sequential_diagnosis_seed42.json",
   "figures_path": "experiments\\synthetic\\figures",
-  "runtime_seconds": 21.16532709999956
+  "runtime_seconds": 56.25072250000085
 }
