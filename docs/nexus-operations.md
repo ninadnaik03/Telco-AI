@@ -2,7 +2,7 @@
 
 Nexus Operations adds a guided investigation layer to the existing metropolitan simulator. The network keeps running while a visitor accepts, minimizes, or completes a mission. Vinod is a fictional engineer; `web/assets/vinod.webp` is one original generated portrait, reused for every mission. The portrait prompt specified a realistic Indian senior network engineer in a navy shirt and safety vest, with telecom equipment in soft focus. No real engineer or carrier site is represented.
 
-The panel synthesizes quiet electrical cues and a low equipment hum with the browser Web Audio API. Sound begins on a visitor's mission tap or explicit Sound control, can be muted, and stops when the panel is minimized or the tab is hidden. Spoken Vinod dialogue uses the browser's available speech synthesis voice only after Voice or Replay is selected; captions remain visible and no voice is cloned or sent to a service. Audio is optional and mission progression never depends on it.
+The panel synthesizes quiet electrical cues and a low equipment hum with the browser Web Audio API. Sound begins on a visitor's mission tap or explicit Sound control, can be muted, and stops when the panel is minimized or the tab is hidden. Vinod's dialogue is captioned; browser speech synthesis is disabled. A short two-tone cue signals an accepted incident. Audio is optional and mission progression never depends on it.
 
 ## Mission protocol
 
@@ -33,3 +33,5 @@ In one local 120-user, 30-tick check, the free simulation averaged 11.8 ms per t
 ## Limits
 
 The 3.5 GHz UMi model is a simplified research simulation. The current metropolitan building geometry outside the original South Mumbai obstruction sample is visual only. Demand mitigation and interference suppression are abstract controls, not physical RAN procedures. The generated character and every mission incident are fictional. The app records no human study results and makes no claim of field-calibrated recovery.
+
+The map defaults to Esri World Imagery satellite tiles, with light OpenStreetMap streets available from the MAP selector. Both keep source credit visible on desktop and mobile. Metropolitan sessions start without an automatic fault; a mission applies its own fault when accepted. The affected site gains a pulsing red beacon that opens its inspection view.

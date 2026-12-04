@@ -9,7 +9,7 @@ const button = (label, action, secondary = false) => {
   return element;
 };
 
-export function createOperations({ api, sessionId, navigate, selectSite, refreshMap }) {
+export function createOperations({ api, sessionId, navigate, selectSite, refreshMap, onMissionChange }) {
   const panel = document.querySelector('#mission-panel');
   const toggle = document.querySelector('#operations-toggle');
   const actions = panel.querySelector('#op-actions');
@@ -21,8 +21,6 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
   const reportBox = panel.querySelector('#op-report');
   const skip = panel.querySelector('#op-skip');
   const soundControl = panel.querySelector('#op-sound');
-  const voiceControl = panel.querySelector('#op-voice');
-  const replayControl = panel.querySelector('#op-replay');
   const audio = new OperationsAudio();
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
   let catalog = [], mission = null, activeText = '', timer = null, busy = false, manualMute = false,
@@ -35,27 +33,19 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
     if (active) audio.startAmbient(); else audio.stopAmbient();
     soundControl.textContent = audio.enabled ? '♪ Sound on' : '♪ Sound off';
     soundControl.setAttribute('aria-pressed', String(audio.enabled));
-    voiceControl.textContent = audio.voiceEnabled ? '◖ Voice on' : '◖ Voice off';
-    voiceControl.setAttribute('aria-pressed', String(audio.voiceEnabled));
   }
   soundControl.onclick = async () => {
     if (audio.enabled) { manualMute = true; audio.mute(); }
     else { manualMute = false; await audio.enable(); }
     syncAudio();
   };
-  voiceControl.onclick = () => { audio.setVoice(!audio.voiceEnabled, activeText); syncAudio(); };
-  replayControl.onclick = () => { audio.setVoice(true, activeText); syncAudio(); };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) window.speechSynthesis?.cancel();
-    syncAudio();
-  });
+  document.addEventListener('visibilitychange', syncAudio);
 
   function say(text) {
     if (text === activeText) return;
     activeText = text;
     clearInterval(timer);
     dialogue.textContent = '';
-    if (!panel.hidden) audio.speak(text);
     if (prefersReduced.matches) { dialogue.textContent = text; return; }
     let position = 0;
     timer = setInterval(() => {
@@ -74,13 +64,11 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
       if (audio.enabled) audio.cue('activate');
       else audio.enable().then(syncAudio);
     }
-    if (panel.hidden) window.speechSynthesis?.cancel();
     syncAudio();
   };
   panel.querySelector('#op-close').onclick = () => {
     panel.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
-    window.speechSynthesis?.cancel();
     syncAudio();
   };
 
@@ -91,13 +79,13 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
     actions.querySelectorAll('button').forEach(item => item.disabled = true);
     try {
       mission = await api(base + path, { method: 'POST', body: JSON.stringify(payload || {}) });
-      if (path.includes('/accept')) policyVisible = false;
+      if (path.includes('/accept')) { policyVisible = false; audio.cue('alert'); }
       reportBox.hidden = true;
       render();
       syncAudio();
       return mission;
     } catch (error) {
-      say(error.message.replace(/^.*"detail":"?/, '').replace(/"?}\s*$/, ''));
+      say('The simulation could not complete that action. Please try again.');
     } finally { busy = false; }
   }
   const action = (name, fields = {}) => mutate('/mission/actions', { action: name, ...fields });
@@ -146,6 +134,7 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
   }
 
   function render() {
+    onMissionChange?.(mission);
     actions.replaceChildren();
     if (!mission) {
       syncAudio();

@@ -502,7 +502,8 @@ class LiveSimulationHub:
         session_id = uuid.uuid4().hex
         session = LiveSimulationSession(session_id, seed, users, self.model, scenario=scenario,
                                         queue_size=self.queue_size,
-                                        auto_fault_after_ticks=self.auto_fault_after_ticks)
+                                        auto_fault_after_ticks=(None if scenario == "metropolitan"
+                                                                else self.auto_fault_after_ticks))
         self._sessions[session_id] = session
         grid = None
         if scenario == "metropolitan":

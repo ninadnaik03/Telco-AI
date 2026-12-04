@@ -1,9 +1,8 @@
-/** Small synthesized UI cues and an opt-in browser voice. No audio files or network calls. */
+/** Short opt-in synthesized UI cues. No audio files or network calls. */
 export class OperationsAudio {
   constructor() {
     this.context = null;
     this.enabled = false;
-    this.voiceEnabled = false;
     this.ambient = [];
     this.ambientGain = null;
   }
@@ -21,7 +20,6 @@ export class OperationsAudio {
   mute() {
     this.enabled = false;
     this.stopAmbient();
-    window.speechSynthesis?.cancel();
   }
 
   cue(kind) {
@@ -35,6 +33,7 @@ export class OperationsAudio {
       applied: [[350, 520, .13]],
       success: [[480, 610, .1], [610, 810, .13], [810, 1010, .16]],
       failed: [[370, 260, .17]],
+      alert: [[520, 660, .11], [660, 520, .11]],
     };
     let offset = 0;
     for (const [start, end, duration] of patterns[kind] || patterns.tap) {
@@ -94,23 +93,4 @@ export class OperationsAudio {
     this.ambientGain = null;
   }
 
-  setVoice(enabled, text = '') {
-    this.voiceEnabled = enabled && 'speechSynthesis' in window;
-    if (!this.voiceEnabled) window.speechSynthesis?.cancel();
-    else if (text) this.speak(text);
-    return this.voiceEnabled;
-  }
-
-  speak(text) {
-    if (!this.voiceEnabled || !text || !('SpeechSynthesisUtterance' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    utterance.voice = voices.find(voice => voice.lang?.toLowerCase().startsWith('en-in'))
-      || voices.find(voice => voice.lang?.toLowerCase().startsWith('en')) || null;
-    utterance.rate = .95;
-    utterance.pitch = .95;
-    utterance.volume = .7;
-    window.speechSynthesis.speak(utterance);
-  }
 }

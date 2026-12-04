@@ -63,6 +63,19 @@ def test_automatic_investigation_starts_from_observed_trigger_without_emitting_f
     asyncio.run(run())
 
 
+def test_metropolitan_session_waits_for_a_selected_mission_or_manual_fault():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=1)
+        created = await hub.create_session(seed=42, users=24, scenario="metropolitan")
+        for _ in range(10):
+            await hub.advance_once()
+        session = hub.session(created["session_id"])
+        assert session.mission is None
+        assert session.engine._fault_names == frozenset()
+        assert not any(event["event_type"] == "FaultInjected" for event in session.history)
+    asyncio.run(run())
+
+
 def test_pause_speed_and_reset_commands_control_server_owned_clock():
     async def run():
         hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)

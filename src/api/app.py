@@ -217,8 +217,12 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.mission
 
     @app.get("/v1/simulation/sessions/{session_id}/mission")
-    def get_mission(session_id: str) -> dict[str, Any]:
-        return selected_mission(session_id).public()
+    def get_mission(session_id: str) -> dict[str, Any] | None:
+        try:
+            session = live_hub.session(session_id)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        return session.mission.public() if session.mission else None
 
     @app.post("/v1/simulation/sessions/{session_id}/missions/{mission_id}/accept")
     def accept_mission(session_id: str, mission_id: str) -> dict[str, Any]:

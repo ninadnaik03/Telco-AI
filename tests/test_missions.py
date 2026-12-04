@@ -182,6 +182,7 @@ def test_mission_api_validates_actions_and_hides_truth_until_report():
         assert {item["id"] for item in catalog} == {"silent-cell", "rush-hour", "invisible-interference"}
         created = client.post("/v1/simulation/sessions", json={"scenario": "metropolitan", "users": 60}).json()
         base = f"/v1/simulation/sessions/{created['session_id']}"
+        assert client.get(base + "/mission").json() is None
         accepted = client.post(base + "/missions/silent-cell/accept")
         assert accepted.status_code == 200
         assert "simulated_ground_truth" not in str(accepted.json())
