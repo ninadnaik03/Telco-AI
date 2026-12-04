@@ -80,12 +80,16 @@ class LiveSimulationSession:
     """One isolated network session, with no public access to fault labels."""
 
     def __init__(self, session_id: str, seed: int, users: int, model: SimulatorDiagnosticModel,
-                 *, queue_size: int = SUBSCRIBER_QUEUE_SIZE, auto_fault_after_ticks: int | None = 8):
+                 *, scenario: str = "south", queue_size: int = SUBSCRIBER_QUEUE_SIZE,
+                 auto_fault_after_ticks: int | None = 8):
         self.session_id = session_id
         self.seed = seed
         self.users = users
+        self.scenario = scenario
         self.model = model
         self.engine = self._new_engine(seed)
+        self._last_associations = {user["id"]: user["associated_sector_id"]
+                                   for user in self.engine.snapshot()["users"]}
         self.created_monotonic = time.monotonic()
         self.created_utc = datetime.now(timezone.utc)
         self.started_at = self.created_utc
@@ -104,13 +108,20 @@ class LiveSimulationSession:
         self._trigger_latched = False
         self._active_incident: _Incident | None = None
         self._incidents: list[_Incident] = []
-        self.emit("ScenarioInitialized", {"seed": seed, "site_count": 3, "sector_count": 9,
+        self.mission = None
+        self.emit("ScenarioInitialized", {"seed": seed, "site_count": len(self.engine._site_xy),
+                                            "sector_count": len(self.engine._sector_xy),
                                             "user_count": users,
-                                            "disclosure": "hypothetical virtual RAN positioned in South Mumbai"})
+                                            "disclosure": f"hypothetical virtual RAN positioned in {'Mumbai metropolitan region' if scenario == 'metropolitan' else 'South Mumbai'}"})
+        if scenario == "metropolitan":
+            self.emit("MissionAvailable", {"mission_ids": ["silent-cell", "rush-hour", "invisible-interference"]})
 
     def _new_engine(self, seed: int) -> LiveNetworkSimulator:
-        return LiveNetworkSimulator(SimulationConfig(seed=seed, users=self.users,
-                                                      simulated_seconds_per_tick=1.0))
+        config = SimulationConfig(seed=seed, users=self.users, simulated_seconds_per_tick=1.0)
+        if self.scenario == "metropolitan":
+            from src.simulator.metropolitan import MetropolitanNetworkSimulator
+            return MetropolitanNetworkSimulator(config)
+        return LiveNetworkSimulator(config)
 
     @property
     def history(self) -> tuple[dict[str, Any], ...]:
@@ -150,6 +161,9 @@ class LiveSimulationSession:
         raw["seed"] = self.seed
         raw["status"] = "paused" if self.paused else "running"
         raw["speed_multiplier"] = self.speed
+        raw["mission"] = self.mission.public() if self.mission else None
+        if self.scenario == "metropolitan":
+            raw["model_disclosure"] = "Virtual metropolitan network with hypothetical sites and users. Simplified UMi link budget, not a field-calibrated coverage forecast."
         if self._active_incident:
             raw["incident"] = self._active_incident.public(self.engine._sector_ids[self._active_incident.sector_index])
         elif self._incidents:
@@ -304,8 +318,15 @@ class LiveSimulationSession:
         if self._active_incident is not None or self._incidents and self._incidents[-1].status == "investigating":
             return
         metrics = self.engine.snapshot()
+        changes = [(item["id"], self._last_associations.get(item["id"]), item["associated_sector_id"])
+                   for item in metrics["users"]
+                   if self._last_associations.get(item["id"]) != item["associated_sector_id"]]
+        self._last_associations = {item["id"]: item["associated_sector_id"] for item in metrics["users"]}
+        for user_id, previous, current in changes[:8]:
+            self.emit("Handover", {"user_id": user_id, "from_sector_id": previous,
+                                    "to_sector_id": current})
         high_utilization = any(cell["prb_utilization_pct"] >= 85.0 for cell in metrics["sectors"])
-        radio = [self.engine.diagnostic_measurements(index) for index in range(9)]
+        radio = [self.engine.diagnostic_measurements(index) for index in range(len(self.engine._sector_xy))]
         low_signal = min(item["sinr_db"] for item in radio) <= -5.0
         high_latency = max(item["latency_ms"] for item in radio) >= 100.0
         abnormal = high_utilization or low_signal or high_latency
@@ -343,8 +364,10 @@ class LiveSimulationSession:
                 self._consume_environment_events(incident)
                 if any(event["event_type"] == "MeasurementArrived" for event in due):
                     self._update_diagnosis_and_policy()
-        else:
+        elif self.mission is None or self.mission.status in {"available", "abandoned", "resolved", "escalated"}:
             self._check_trigger()
+        if self.mission is not None:
+            self.mission.advance()
         metrics = self.engine.snapshot()
         public_summary = dict(metrics["summary"])
         for name in ("mean_delivered_throughput_mbps", "mean_latency_ms", "mean_received_power_dbm"):
@@ -369,6 +392,9 @@ class LiveSimulationSession:
     def apply_command(self, command: Mapping[str, Any]) -> dict[str, Any]:
         action = command.get("command")
         self.last_access = time.monotonic()
+        if (self.mission is not None and self.mission.status not in {"resolved", "escalated", "abandoned"}
+                and action in {"set_parameter", "inject_fault", "reset"}):
+            raise ValueError("finish or abandon the guided mission before changing its scenario")
         if action == "pause":
             self.paused = True
             return self.emit("SimulationPaused")
@@ -378,6 +404,10 @@ class LiveSimulationSession:
         if action == "set_speed":
             self.set_speed(command.get("speed"))
             return self.emit("SimulationSpeedChanged", {"speed_multiplier": self.speed})
+        if action == "set_parameter":
+            name = command.get("name")
+            self.engine.set_parameter(name, command.get("value"))
+            return self.emit("NetworkParameterChanged", {"name": name, "value": getattr(self.engine, name)})
         if action == "inject_fault":
             fault = command.get("fault")
             site = command.get("site_index", 0)
@@ -397,6 +427,8 @@ class LiveSimulationSession:
                 raise ValueError("seed must be an integer")
             self.seed = seed
             self.engine = self._new_engine(seed)
+            self._last_associations = {user["id"]: user["associated_sector_id"]
+                                       for user in self.engine.snapshot()["users"]}
             self.started_at = datetime.now(timezone.utc)
             self.paused = False
             self.speed = 1.0
@@ -407,8 +439,27 @@ class LiveSimulationSession:
             self._trigger_latched = False
             self._active_incident = None
             self._incidents.clear()
+            self.mission = None
             return self.emit("SessionReset", {"seed": seed, "snapshot": self._public_snapshot()})
         raise ValueError("unsupported simulation command")
+
+    def accept_mission(self, mission_id: str) -> dict[str, Any]:
+        from src.api.missions import MISSIONS, NexusMission
+
+        if mission_id not in MISSIONS:
+            raise ValueError("unknown mission")
+        if self.mission is not None and self.mission.status not in {"resolved", "escalated", "abandoned"}:
+            raise ValueError("finish or abandon the current mission first")
+        if self.mission is not None and self.mission.intervention is not None:
+            previous = self.mission.intervention
+            self.engine.set_parameter(previous["parameter"], previous["previous_value"])
+            previous["rolled_back_tick"] = self.engine.tick
+        self.mission = NexusMission(self, MISSIONS[mission_id])
+        return self.mission.accept()
+
+    def mission_state(self) -> dict[str, Any] | None:
+        self.last_access = time.monotonic()
+        return self.mission.public() if self.mission else None
 
 
 class LiveSimulationHub:
@@ -435,22 +486,32 @@ class LiveSimulationHub:
         self._sessions[session_id].last_access = time.monotonic()
         return self._sessions[session_id]
 
-    async def create_session(self, seed: int = 42, users: int = 60) -> dict[str, Any]:
+    async def create_session(self, seed: int = 42, users: int = 60,
+                             scenario: str = "south") -> dict[str, Any]:
         if len(self._sessions) >= self.max_sessions:
             raise RuntimeError("simulation session capacity reached")
         if isinstance(seed, bool) or not isinstance(seed, int):
             raise ValueError("seed must be an integer")
-        if isinstance(users, bool) or not isinstance(users, int) or not 1 <= users <= 120:
-            raise ValueError("users must be an integer in [1, 120]")
+        if scenario not in {"south", "metropolitan"}:
+            raise ValueError("scenario must be south or metropolitan")
+        limit = 300 if scenario == "metropolitan" else 120
+        if isinstance(users, bool) or not isinstance(users, int) or not 1 <= users <= limit:
+            raise ValueError(f"users must be an integer in [1, {limit}]")
         if self.model is None:
             self.model = cached_simulator_diagnostic_model(seed)
         session_id = uuid.uuid4().hex
-        session = LiveSimulationSession(session_id, seed, users, self.model,
+        session = LiveSimulationSession(session_id, seed, users, self.model, scenario=scenario,
                                         queue_size=self.queue_size,
                                         auto_fault_after_ticks=self.auto_fault_after_ticks)
         self._sessions[session_id] = session
+        grid = None
+        if scenario == "metropolitan":
+            from src.simulator.metropolitan import METRO_BOUNDS, TILE_COLUMNS, TILE_ROWS
+            grid = {"bounds": METRO_BOUNDS, "columns": TILE_COLUMNS, "rows": TILE_ROWS}
         return {"session_id": session_id, "stream_url": f"/v1/simulation/sessions/{session_id}/stream",
                 "snapshot": session._public_snapshot(), "seed": seed,
+                "scenario": scenario,
+                "grid": grid,
                 "scenario_registry": SCENARIO_REGISTRY,
                 "model_disclosure": "Simulator-trained Gaussian baseline; uncalibrated hypotheses; not field validation."}
 
@@ -460,7 +521,7 @@ class LiveSimulationHub:
     async def apply_command(self, session_id: str, command: Mapping[str, Any]) -> dict[str, Any]:
         return self.session(session_id).apply_command(command)
 
-    async def advance_once(self) -> None:
+    async def advance_once(self, *, active_only: bool = False) -> None:
         now = time.monotonic()
         expired = [key for key, session in self._sessions.items()
                    if now - session.last_access > self.session_ttl_seconds]
@@ -470,6 +531,8 @@ class LiveSimulationHub:
                 session._subscribers.discard(queue)
         self._speed_steps: dict[str, int] = getattr(self, "_speed_steps", {})
         for session_id, session in tuple(self._sessions.items()):
+            if active_only and not session._subscribers and now - session.last_access > 10.0:
+                continue
             if session.paused:
                 continue
             session._speed_accumulator += session.speed
@@ -481,7 +544,7 @@ class LiveSimulationHub:
     async def _run(self) -> None:
         while not self._closed:
             started = time.perf_counter()
-            await self.advance_once()
+            await self.advance_once(active_only=True)
             await asyncio.sleep(max(0.0, self.tick_interval_seconds - (time.perf_counter() - started)))
 
     async def start(self) -> None:

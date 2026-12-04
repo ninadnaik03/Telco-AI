@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from src.api.live_sessions import LiveSimulationHub
 from src.simulator.diagnostics import SimulatorDiagnosticModel
@@ -79,4 +80,32 @@ def test_pause_speed_and_reset_commands_control_server_owned_clock():
         assert reset["event_type"] == "SessionReset"
         assert hub.session(session_id).engine.tick == 0
         assert hub.session(session_id).snapshot()["users"] == created["snapshot"]["users"]
+    asyncio.run(run())
+
+
+def test_network_parameter_command_updates_existing_session():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)
+        created = await hub.create_session(seed=31, users=12)
+        session_id = created["session_id"]
+        event = await hub.apply_command(session_id, {"command": "set_parameter", "name": "traffic_multiplier", "value": 2.0})
+        assert event["event_type"] == "NetworkParameterChanged"
+        assert hub.session(session_id).engine.traffic_multiplier == 2.0
+        assert hub.session(session_id).engine.tick == 0
+        assert hub.session(session_id).snapshot()["summary"]["mean_prb_utilization_pct"] > created["snapshot"]["summary"]["mean_prb_utilization_pct"]
+    asyncio.run(run())
+
+
+def test_background_scheduler_skips_idle_sessions_and_resumes_subscribers():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)
+        created = await hub.create_session(seed=31, users=12)
+        session = hub.session(created["session_id"])
+        session.last_access = time.monotonic() - 11
+        await hub.advance_once(active_only=True)
+        assert session.engine.tick == 0
+        queue = await hub.subscribe(created["session_id"])
+        await hub.advance_once(active_only=True)
+        assert session.engine.tick == 1
+        session.unsubscribe(queue)
     asyncio.run(run())

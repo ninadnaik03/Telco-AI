@@ -13,6 +13,7 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
@@ -69,6 +70,23 @@ class DiagnosticEvent(BaseModel):
     event_time: str
 
 
+class MissionActionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["inspect", "request", "rollback", "abandon", "restart"]
+    entity_id: str | None = None
+    measurement_id: str | None = None
+
+
+class MissionDiagnosisRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    hypothesis: str
+
+
+class MissionInterventionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intervention_id: str
+
+
 def _fit_demo_model(episodes: int, steps: int, seed: int) -> GaussianDiagnosticModel:
     data = generate_episodes(n_episodes=episodes, steps=steps, seed=seed)
     split = split_episode_ids(data, seed=seed)
@@ -89,6 +107,8 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        from src.simulator.diagnostics import cached_simulator_diagnostic_model
+        live_hub.model = await asyncio.to_thread(cached_simulator_diagnostic_model, 42)
         await live_hub.start()
         try:
             yield
@@ -98,6 +118,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
                   lifespan=lifespan,
                   description="Research-only forecasts and hidden-evidence diagnostic session replay.")
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
     app.state.live_hub = live_hub
 
     def session_state(session_id: str) -> dict[str, Any]:
@@ -133,7 +154,8 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     async def create_simulation_session(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = payload or {}
         try:
-            return await live_hub.create_session(seed=payload.get("seed", 42), users=payload.get("users", 60))
+            return await live_hub.create_session(seed=payload.get("seed", 42), users=payload.get("users", 60),
+                                                 scenario=payload.get("scenario", "south"))
         except (ValueError, RuntimeError) as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -146,9 +168,25 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.snapshot()
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
-    def simulation_heatmap(session_id: str, metric: str) -> dict[str, Any]:
+    def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
         try:
-            return live_hub.session(session_id).engine.heatmap(metric)
+            return live_hub.session(session_id).engine.heatmap(metric, resolution)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}/tile/{x}/{y}")
+    def simulation_heatmap_tile(session_id: str, metric: str, x: int, y: int,
+                                resolution: int = 64) -> dict[str, Any]:
+        from src.simulator.metropolitan import tile_bounds
+        try:
+            session = live_hub.session(session_id)
+            if session.scenario != "metropolitan":
+                raise ValueError("tiled heatmaps require a metropolitan session")
+            layer = session.engine.heatmap(metric, resolution, tile_bounds(x, y))
+            layer.update({"tile_x": x, "tile_y": y})
+            return layer
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:
@@ -161,6 +199,76 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except (ValueError, TypeError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/v1/missions")
+    def mission_catalog() -> dict[str, Any]:
+        from src.api.missions import MISSIONS
+        return {"missions": [definition.public() for definition in MISSIONS.values()],
+                "disclosure": "fictional simulator incidents; no real carrier infrastructure"}
+
+    def selected_mission(session_id: str):
+        try:
+            session = live_hub.session(session_id)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        if session.mission is None:
+            raise HTTPException(status_code=404, detail="no accepted mission")
+        return session.mission
+
+    @app.get("/v1/simulation/sessions/{session_id}/mission")
+    def get_mission(session_id: str) -> dict[str, Any]:
+        return selected_mission(session_id).public()
+
+    @app.post("/v1/simulation/sessions/{session_id}/missions/{mission_id}/accept")
+    def accept_mission(session_id: str, mission_id: str) -> dict[str, Any]:
+        try:
+            return live_hub.session(session_id).accept_mission(mission_id)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.post("/v1/simulation/sessions/{session_id}/mission/actions")
+    def mission_action(session_id: str, payload: MissionActionRequest) -> dict[str, Any]:
+        mission = selected_mission(session_id)
+        try:
+            if payload.action == "inspect":
+                return mission.inspect(payload.entity_id or "")
+            if payload.action == "request":
+                return mission.request(payload.measurement_id or "")
+            if payload.action == "rollback":
+                return mission.rollback()
+            if payload.action == "abandon":
+                return mission.abandon()
+            session = live_hub.session(session_id)
+            if mission.intervention is not None:
+                session.engine.set_parameter(mission.intervention["parameter"],
+                                             mission.intervention["previous_value"])
+            session.mission = None
+            return session.accept_mission(mission.definition.id)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.post("/v1/simulation/sessions/{session_id}/mission/diagnosis")
+    def mission_diagnosis(session_id: str, payload: MissionDiagnosisRequest) -> dict[str, Any]:
+        try:
+            return selected_mission(session_id).diagnose(payload.hypothesis)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.post("/v1/simulation/sessions/{session_id}/mission/intervention")
+    def mission_intervention(session_id: str, payload: MissionInterventionRequest) -> dict[str, Any]:
+        try:
+            return selected_mission(session_id).intervene(payload.intervention_id)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/v1/simulation/sessions/{session_id}/mission/report")
+    def mission_report(session_id: str) -> dict[str, Any]:
+        try:
+            return selected_mission(session_id).report()
+        except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.websocket("/v1/simulation/sessions/{session_id}/stream")

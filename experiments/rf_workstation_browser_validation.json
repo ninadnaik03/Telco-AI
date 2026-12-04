@@ -1,0 +1,76 @@
+{
+  "samples": [
+    {
+      "clock": "T+111s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.4 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+138s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.1 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+165s",
+      "connection": "\u25cf LIVE",
+      "status": "89% resource use \u00b7 1.8 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+193s",
+      "connection": "\u25cf LIVE",
+      "status": "89% resource use \u00b7 1.7 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+221s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.3 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+249s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.4 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+279s",
+      "connection": "\u25cf LIVE",
+      "status": "89% resource use \u00b7 2.1 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+307s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.4 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+325s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.3 dB SINR",
+      "events": 20
+    },
+    {
+      "clock": "T+348s",
+      "connection": "\u25cf LIVE",
+      "status": "100% resource use \u00b7 2.6 dB SINR",
+      "events": 20
+    }
+  ],
+  "errors": [],
+  "start": {
+    "clock": "T+20s",
+    "grid": "128\u00d7128 backend samples \u00b7 raster interpolation for display"
+  },
+  "heatmap_off": true,
+  "inspector": true,
+  "reconnected": true,
+  "end": {
+    "clock": "T+352s",
+    "grid": "128\u00d7128 backend samples \u00b7 raster interpolation for display"
+  }
+}
