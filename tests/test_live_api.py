@@ -27,7 +27,9 @@ def test_live_simulation_api_rest_and_websocket_contract():
 
 def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
-        assert "MUMBAI METROPOLITAN" in client.get("/").text
+        assert "When a mobile network slows down" in client.get("/").text
+        assert "VIRTUAL RAN" in client.get("/lab.html").text
+        assert client.get("/assets/network-path.svg").status_code == 200
         manifest = client.get("/assets/metro/manifest.json")
         assert manifest.json()["source"] == "Overture Maps Foundation"
         assert manifest.headers["content-encoding"] == "gzip"

@@ -61,6 +61,8 @@ INTERVENTIONS = {
     "boost_power": ("power_offset_db", 12.0, "Raise modeled transmit power by 12 dB"),
     "suppress_interference": ("interference_suppression_db", 12.0,
                               "Apply 12 dB modeled interference suppression"),
+    "offload_neighbors": ("offload_ratio", 0.3,
+                          "Force 30% of affected users to the nearest virtual tower (risky)"),
 }
 
 
@@ -142,6 +144,7 @@ class NexusMission:
                 "diagnosis": self.diagnosis,
                 "interventions": [{"id": key, "label": spec[2]} for key, spec in INTERVENTIONS.items()],
                 "intervention": self.intervention,
+                "offloaded_users": int(self.session.engine._last_metrics["offloaded_users"]),
                 "recovery_samples": len(self.recovery_samples),
                 "recovery_required": 5}
 
@@ -334,6 +337,7 @@ class NexusMission:
                 "model_diagnosis": self.model_result,
                 "intervention": self.intervention,
                 "intervention_history": self.intervention_history,
+                "offloaded_users_at_report": int(self.session.engine._last_metrics["offloaded_users"]),
                 "before_intervention": self.before_intervention,
                 "after_intervention": self.after_intervention,
                 "elapsed_simulation_seconds": self.session.engine.tick - self.started_tick,

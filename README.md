@@ -37,7 +37,7 @@ experiments/        versioned results, manifests, caches, and figures
 tests/              regression and research pipeline tests
 ```
 
-The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The Phase V Live Lab adds a deterministic virtual RAN, server-computed radio heatmaps, automatic movement, controlled fault injection, hidden-evidence diagnosis, and a versioned WebSocket stream. Run `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000` and open `http://127.0.0.1:8000/`. The Cesium map uses OpenStreetMap imagery; site and UE coordinates are hypothetical. This is a simplified UMi link-budget simulation, not a full channel simulator, digital twin, 5G-LENA run, validated RF plan, or network control plane. See [research status](docs/research-status.md) for limitations and API scope.
+The legacy LLM/RAG path remains separate; its confidence score is not calibrated diagnostic probability. The Phase V Network Lab adds a deterministic virtual RAN, server-computed radio heatmaps, automatic movement, controlled fault injection, hidden-evidence diagnosis, and a versioned WebSocket stream. Run `python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000` and open `http://127.0.0.1:8000/` for the project introduction, `/lab.html` for the simulator, or `/research.html` for experiment results. The Cesium map defaults to Esri World Imagery with an OpenStreetMap street-map option; source attribution is displayed. Site and UE coordinates are hypothetical. This is a simplified UMi link-budget simulation, not a full channel simulator, digital twin, 5G-LENA run, validated RF plan, or network control plane. See [research status](docs/research-status.md) for limitations and API scope.
 
 ## Attribution
 

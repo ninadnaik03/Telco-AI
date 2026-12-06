@@ -26,3 +26,32 @@ body.research-page{overflow:auto;min-height:100vh;background:var(--paper)}.resea
 #mission-beacon:hover{background:#83151d}#mission-beacon:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:650px){#mission-beacon{font-size:9px;max-width:180px}.beacon-label{max-width:120px;overflow:hidden;text-overflow:ellipsis}}
 @media(prefers-reduced-motion:reduce){#mission-beacon .beacon-dot:before{animation:none;display:none}}
+
+/* Compact operations console. The map remains the primary surface. */
+#mission-panel{top:265px;width:316px;max-height:calc(100vh - 300px);border-radius:12px;box-shadow:0 18px 58px rgba(6,16,24,.28)}
+.op-top{height:35px;padding:0 10px;font-size:9px}.op-profile{min-height:69px;padding:8px 11px;gap:9px;padding-right:85px}
+#op-portrait{width:48px;height:48px}.op-profile strong{font-size:15px}.op-profile small{font-size:9px}.op-profile span{margin-top:3px;font-size:8px}
+.op-audio{position:absolute;top:45px;right:10px;border:0;padding:0;background:transparent}.op-audio button{padding:5px 6px;font-size:9px}
+.op-body{padding:10px 11px 12px}.op-body p{font-size:12px;line-height:1.45}.op-body #op-skip{font-size:8px}
+#op-actions{gap:6px;margin-top:8px}#op-actions button{padding:8px 9px}#op-evidence{margin:7px 0;max-height:100px;overflow:auto}
+#mission-panel footer{padding:6px 10px;font-size:8px}
+#op-runbook{border-bottom:1px solid var(--rule);padding:7px 11px;background:#f7f9fa}
+#op-runbook summary{cursor:pointer;font:700 9px Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#20252b;list-style:none}
+#op-runbook summary::before{content:'▦';color:#c32639;margin-right:7px}#op-runbook details[open] summary{margin-bottom:7px}
+#op-runbook ol{display:grid;grid-template-columns:1fr 1fr;gap:4px 13px;max-height:170px;overflow:auto;margin:0;padding:0;list-style:none;counter-reset:runbook}
+#op-runbook li{counter-increment:runbook;color:#808991;font:9px/1.25 Inter,"Segoe UI",Arial,sans-serif}
+#op-runbook li::before{content:counter(runbook,decimal-leading-zero) ' ';font-weight:800;color:#a8afb5}
+#op-runbook li.complete{color:#2e644e}#op-runbook li.complete::before{content:'✓ ';color:#168957}
+#op-runbook li.current{color:#b42336;font-weight:800}#op-runbook li.current::before{color:#b42336}
+#op-error{padding:8px 10px;background:#fff0f0;border-bottom:1px solid #e1a6ab;color:#8e1424;font:11px/1.4 Inter,"Segoe UI",Arial,sans-serif}
+#op-error p{margin:0 0 6px}#op-error button{padding:6px 8px;background:#a91e30;color:white;border:0;border-radius:4px;font-size:10px}
+#mission-outcome{position:fixed;z-index:10;left:clamp(24px,3vw,46px);right:clamp(24px,3vw,46px);top:197px;bottom:20px;display:grid;place-items:center;pointer-events:none;border-radius:10px;background:radial-gradient(circle,rgba(162,20,42,.18),rgba(116,4,23,.83));animation:outcome-flash .5s ease-out}
+#mission-outcome.success{background:radial-gradient(circle,rgba(23,158,118,.17),rgba(4,68,59,.74))}
+.outcome-inner{width:min(410px,calc(100% - 32px));padding:24px;background:#111b22;border:1px solid rgba(255,255,255,.5);border-left:5px solid #ff3d58;border-radius:10px;box-shadow:0 22px 80px rgba(0,0,0,.4);color:white;pointer-events:auto}
+.success .outcome-inner{border-left-color:#51e5ad}.outcome-inner small{display:block;color:#ff8999;font:800 10px Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.17em}.success .outcome-inner small{color:#69e6b8}
+.outcome-inner strong{display:block;margin:7px 0;font:800 clamp(25px,4vw,42px)/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em}.outcome-inner p{font-size:12px;line-height:1.5;color:#d8e0e3}
+.outcome-inner button{margin-top:12px;background:white;color:#111b22;border:0;border-radius:4px;padding:9px 12px;font-weight:800}
+@keyframes outcome-flash{from{opacity:.2}to{opacity:1}}
+@media(max-width:650px){#mission-panel{left:11px;right:11px;bottom:76px;width:auto;max-height:49vh;top:auto}.op-profile{padding:7px 9px;padding-right:78px}#op-portrait{width:42px;height:42px}.op-body{padding:9px 10px}#op-runbook ol{grid-template-columns:1fr}#mission-outcome{left:9px;right:9px;top:166px;bottom:9px}.outcome-inner{padding:18px;width:calc(100% - 28px);transform:translateY(-45px)}}
+@media(prefers-reduced-motion:reduce){#mission-outcome{animation:none}}
+@media(max-width:650px){.simulation-page nav a:first-child,.research-page nav a:last-child{display:none}}

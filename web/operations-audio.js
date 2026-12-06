@@ -32,8 +32,8 @@ export class OperationsAudio {
       received: [[590, 690, .09], [780, 900, .11]],
       applied: [[350, 520, .13]],
       success: [[480, 610, .1], [610, 810, .13], [810, 1010, .16]],
-      failed: [[370, 260, .17]],
-      alert: [[520, 660, .11], [660, 520, .11]],
+      failed: [[420, 270, .17], [310, 210, .22]],
+      alert: [[580, 760, .10], [580, 760, .10], [700, 920, .14]],
     };
     let offset = 0;
     for (const [start, end, duration] of patterns[kind] || patterns.tap) {

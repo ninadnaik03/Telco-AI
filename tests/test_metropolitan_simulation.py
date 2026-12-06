@@ -19,6 +19,20 @@ def test_metropolitan_sites_are_sourced_and_simulation_advances():
     assert all(np.isfinite(cell["mean_sinr_db"]) for cell in after["sectors"])
 
 
+def test_risky_neighbor_offload_changes_real_associations_and_can_be_reversed():
+    simulator = MetropolitanNetworkSimulator(SimulationConfig(seed=42, users=240))
+    simulator.set_fault("congestion", site_index=22)
+    before = simulator.snapshot()
+    simulator.set_parameter("offload_ratio", .3)
+    after = simulator.snapshot()
+    moved = [index for index, (old, new) in enumerate(zip(before["users"], after["users"]))
+             if old["associated_sector_id"] != new["associated_sector_id"]]
+    assert after["summary"]["offloaded_users"] == len(moved) > 0
+    simulator.set_parameter("offload_ratio", 0)
+    assert [user["associated_sector_id"] for user in simulator.snapshot()["users"]] == [
+        user["associated_sector_id"] for user in before["users"]]
+
+
 def test_adjacent_rf_tiles_share_numerical_samples_without_alpha_seams():
     simulator = MetropolitanNetworkSimulator(SimulationConfig(seed=7, users=90))
     left = simulator.heatmap("sinr_db", 32, tile_bounds(4, 4))

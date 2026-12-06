@@ -141,6 +141,7 @@ class LiveNetworkSimulator:
         self.power_offset_db = 0.0
         self.transport_capacity_mbps = 60.0
         self.interference_suppression_db = 0.0
+        self.offload_ratio = 0.0
         self._create_topology()
         self._initialize_users()
         self._los = self._make_los()
@@ -217,6 +218,21 @@ class LiveNetworkSimulator:
     def _calculate_metrics(self) -> dict[str, np.ndarray]:
         received_dbm, received_mw, distances = self._radio_matrix(self._positions, user_links=True)
         associated = np.argmax(received_dbm, axis=1)
+        offloaded_users = 0
+        if self.offload_ratio > 0 and len(self._site_xy) > 1:
+            source = self._fault_site
+            distances_to_source = np.linalg.norm(self._site_xy - self._site_xy[source], axis=1)
+            distances_to_source[source] = np.inf
+            target = int(np.argmin(distances_to_source))
+            source_users = np.flatnonzero(associated // 3 == source)
+            if len(source_users):
+                target_power = received_dbm[source_users, target * 3:target * 3 + 3]
+                target_sector = np.argmax(target_power, axis=1)
+                strongest = target_power[np.arange(len(source_users)), target_sector]
+                count = min(len(source_users), int(np.ceil(len(source_users) * self.offload_ratio)))
+                chosen = np.argsort(strongest)[-count:]
+                associated[source_users[chosen]] = target * 3 + target_sector[chosen]
+                offloaded_users = count
         rows = np.arange(self.config.users)
         serving_mw = received_mw[rows, associated]
         interference_mw = received_mw.sum(axis=1) - serving_mw
@@ -262,7 +278,7 @@ class LiveNetworkSimulator:
                                       cell_users, out=np.full(sectors, -120.0), where=cell_users > 0)
         cell_bler = np.divide(np.bincount(associated, weights=bler, minlength=sectors), cell_users,
                               out=np.zeros(sectors), where=cell_users > 0)
-        return {"received_dbm": received_dbm, "associated": associated, "sinr_db": sinr_db,
+        return {"received_dbm": received_dbm, "associated": associated, "offloaded_users": offloaded_users, "sinr_db": sinr_db,
                 "interference_dbm": per_user_interference_dbm, "cqi": cqi, "bler_pct": bler,
                 "demand_mbps": demand, "throughput_mbps": delivered, "latency_ms": latency,
                 "cell_users": cell_users, "demand_sum": demand_sum, "cell_sinr_db": mean_cell_sinr,
@@ -298,6 +314,7 @@ class LiveNetworkSimulator:
     def set_parameter(self, name: str, value: float) -> None:
         limits = {"traffic_multiplier": (0.25, 4.0), "power_offset_db": (-12.0, 12.0),
                   "transport_capacity_mbps": (5.0, 200.0), "interference_suppression_db": (0.0, 12.0)}
+        limits["offload_ratio"] = (0.0, 0.5)
         if name not in limits or isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("unsupported network parameter")
         number = float(value)
@@ -355,6 +372,7 @@ class LiveNetworkSimulator:
                 "tick": self.tick, "geographic_bounds": dict(getattr(self, "geographic_bounds", GEOGRAPHIC_BOUNDS)), "base_stations": self._site_records(),
                 "sectors": sectors, "users": users,
                 "summary": {"connected_users": self.config.users,
+                            "offloaded_users": int(metrics["offloaded_users"]),
                             "mean_prb_utilization_pct": float(np.mean(metrics["prb_utilization_pct"])),
                             "mean_sinr_db": float(np.mean(metrics["sinr_db"])),
                             "mean_delivered_throughput_mbps": float(np.sum(metrics["throughput_mbps"])),
