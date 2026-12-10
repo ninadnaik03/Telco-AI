@@ -9,6 +9,7 @@ from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 import base64
 import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,7 @@ import numpy as np
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
 
 
-STORE_VERSION = 1
+STORE_VERSION = 2
 _ENGINE_FIELDS = ("tick", "_fault_names", "_fault_site", "traffic_multiplier",
                   "power_offset_db", "transport_capacity_mbps", "interference_suppression_db",
                   "offload_ratio", "_positions", "_velocity", "_traffic_mbps", "_los",
@@ -37,6 +38,21 @@ _MISSION_FIELDS = ("status", "inspected", "site_index", "site_id", "sector_index
                    "before_intervention", "after_intervention", "dialogue")
 _INCIDENT_FIELDS = ("incident_id", "sector_index", "event_cursor", "diagnosis", "status",
                     "requested", "created_at_seconds")
+
+
+def model_fingerprint(model: Any) -> str:
+    """Reject restoration against a differently fitted diagnostic model."""
+    digest = hashlib.sha256()
+    for member in (model.diagnostic, model.conditional):
+        digest.update(json.dumps(list(member.feature_names)).encode("utf-8"))
+        for name in ("classes_", "means_", "variances_"):
+            value = np.asarray(getattr(member, name))
+            digest.update(str(value.dtype).encode("ascii"))
+            digest.update(str(value.shape).encode("ascii"))
+            digest.update(value.tobytes())
+    digest.update(repr((model.unknown_distance_threshold,
+                        model.acceptance_threshold)).encode("ascii"))
+    return digest.hexdigest()
 
 
 def _encode(value: Any) -> Any:
@@ -116,6 +132,7 @@ def session_state(session: Any) -> dict[str, Any]:
         mission["environment"] = (_environment_state(session.mission.environment)
                                   if session.mission.environment else None)
     return {"version": STORE_VERSION, "session_id": session.session_id, "seed": session.seed,
+            "model_fingerprint": model_fingerprint(session.model),
             "users": session.users, "scenario": session.scenario,
             "created_utc": session.created_utc.isoformat(), "started_at": session.started_at.isoformat(),
             "last_access_utc": (datetime.now(timezone.utc) - timedelta(
@@ -134,6 +151,8 @@ def session_state(session: Any) -> dict[str, Any]:
 def restore_session(state: dict[str, Any], model: Any, *, queue_size: int = 16) -> Any:
     if state.get("version") != STORE_VERSION:
         raise ValueError("unsupported session checkpoint version")
+    if state.get("model_fingerprint") != model_fingerprint(model):
+        raise ValueError("diagnostic model does not match session checkpoint")
     from collections import deque
     from src.api.live_sessions import EVENT_HISTORY_SIZE, LiveSimulationSession, _Incident
     from src.api.missions import MISSIONS, NexusMission

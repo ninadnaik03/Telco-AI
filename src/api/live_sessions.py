@@ -141,6 +141,7 @@ class LiveSimulationSession:
         self._seq += 1
         return {"schema_version": SCHEMA_VERSION, "sequence": self._seq,
                 "event_type": event_type, "session_id": self.session_id,
+                "emitted_at_utc": _iso(datetime.now(timezone.utc)),
                 "simulation_time_seconds": self.engine.tick * self.engine.config.simulated_seconds_per_tick,
                 "event_time": _iso(self.started_at + timedelta(seconds=self.engine.tick * self.engine.config.simulated_seconds_per_tick)),
                 **dict(fields or {})}
@@ -199,7 +200,8 @@ class LiveSimulationSession:
     async def subscribe(self, after_sequence: int | None = None) -> asyncio.Queue[dict[str, Any]]:
         queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=self._queue_size)
         self.last_access = time.monotonic()
-        if after_sequence is None or (self._events and after_sequence < self._events[0]["sequence"] - 1):
+        if (after_sequence is None or after_sequence > self._seq or
+                (self._events and after_sequence < self._events[0]["sequence"] - 1)):
             queue.put_nowait(self._snapshot_event(resync=after_sequence is not None))
         else:
             replay = [event for event in self._events if event["sequence"] > after_sequence]
@@ -470,7 +472,7 @@ class LiveSimulationHub:
                  queue_size: int = SUBSCRIBER_QUEUE_SIZE, history_size: int = EVENT_HISTORY_SIZE,
                  session_ttl_seconds: float = SESSION_TTL_SECONDS,
                  auto_fault_after_ticks: int | None = 8, tick_interval_seconds: float = 1.0,
-                 store: Any | None = None):
+                 store: Any | None = None, checkpoint_interval_ticks: int = 5):
         self.model = model
         self.max_sessions = max_sessions
         self.queue_size = queue_size
@@ -479,6 +481,9 @@ class LiveSimulationHub:
         self.auto_fault_after_ticks = auto_fault_after_ticks
         self.tick_interval_seconds = tick_interval_seconds
         self.store = store
+        if isinstance(checkpoint_interval_ticks, bool) or not 1 <= checkpoint_interval_ticks <= 60:
+            raise ValueError("checkpoint_interval_ticks must be in [1, 60]")
+        self.checkpoint_interval_ticks = checkpoint_interval_ticks
         self._sessions: dict[str, LiveSimulationSession] = {}
         self._runner: asyncio.Task[None] | None = None
         self._closed = False
@@ -510,6 +515,7 @@ class LiveSimulationHub:
         self._sessions[session_id] = session
         if self.store is not None:
             self.store.save(session)
+            session._last_checkpoint_tick = session.engine.tick
         grid = None
         if scenario == "metropolitan":
             from src.simulator.metropolitan import METRO_BOUNDS, TILE_COLUMNS, TILE_ROWS
@@ -545,6 +551,7 @@ class LiveSimulationHub:
         if self.store is not None:
             for session in self._sessions.values():
                 self.store.save(session)
+                session._last_checkpoint_tick = session.engine.tick
 
     def load_sessions(self) -> None:
         if self.store is None:
@@ -569,9 +576,13 @@ class LiveSimulationHub:
             except (KeyError, TypeError, ValueError):
                 continue
             self._sessions[session.session_id] = session
+            session._last_checkpoint_tick = session.engine.tick
 
     async def advance_once(self, *, active_only: bool = False) -> None:
         now = time.monotonic()
+        for session in self._sessions.values():
+            if session._subscribers:
+                session.last_access = now
         expired = [key for key, session in self._sessions.items()
                    if now - session.last_access > self.session_ttl_seconds]
         for key in expired:
@@ -591,8 +602,10 @@ class LiveSimulationHub:
             session._speed_accumulator -= steps
             for _ in range(steps):
                 session.advance_simulation_step()
-            if steps and self.store is not None:
+            if (steps and self.store is not None and
+                    session.engine.tick - session._last_checkpoint_tick >= self.checkpoint_interval_ticks):
                 self.store.save(session)
+                session._last_checkpoint_tick = session.engine.tick
 
     async def _run(self) -> None:
         while not self._closed:
@@ -614,3 +627,4 @@ class LiveSimulationHub:
             except asyncio.CancelledError:
                 pass
             self._runner = None
+        self.save_sessions()

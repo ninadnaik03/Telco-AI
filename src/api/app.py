@@ -111,7 +111,9 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     store_directory = os.environ.get("TELCO_SESSION_STORE_DIR")
     if store_directory:
         from src.api.session_store import JsonSessionStore
-        live_hub = LiveSimulationHub(store=JsonSessionStore(store_directory))
+        live_hub = LiveSimulationHub(store=JsonSessionStore(store_directory),
+                                     checkpoint_interval_ticks=int(os.environ.get(
+                                         "TELCO_CHECKPOINT_INTERVAL_TICKS", "5")))
     else:
         live_hub = LiveSimulationHub()
 
@@ -121,9 +123,11 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         live_hub.model = await asyncio.to_thread(cached_simulator_diagnostic_model, 42)
         live_hub.load_sessions()
         await live_hub.start()
+        app.state.ready = True
         try:
             yield
         finally:
+            app.state.ready = False
             await live_hub.stop()
 
     app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
@@ -131,12 +135,13 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
                   description="Research-only forecasts and hidden-evidence diagnostic session replay.")
     allowed_origins = {item.strip().rstrip("/") for item in os.environ.get(
         "TELCO_ALLOWED_ORIGINS",
-        "https://ninadnaik.dev,https://telco-ai-nexus.vercel.app,http://127.0.0.1:8000,http://localhost:8000"
+        "http://127.0.0.1:8000,http://localhost:8000"
     ).split(",") if item.strip()}
     app.add_middleware(CORSMiddleware, allow_origins=sorted(allowed_origins),
                        allow_methods=["GET", "POST"], allow_headers=["content-type"])
     app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
     app.state.live_hub = live_hub
+    app.state.ready = False
 
     def session_state(session_id: str) -> dict[str, Any]:
         if session_id not in sessions:
@@ -161,6 +166,13 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     @app.get("/v1/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "api_version": "1.0.0", "model": "synthetic Gaussian diagnostic baseline"}
+
+    @app.get("/v1/ready")
+    def ready() -> dict[str, str]:
+        if (not app.state.ready or live_hub._runner is None or live_hub._runner.done() or
+                (live_hub.store is not None and not os.access(live_hub.store.directory, os.W_OK))):
+            raise HTTPException(status_code=503, detail="simulation runtime is not ready")
+        return {"status": "ready"}
 
     @app.get("/v1/simulation/scenarios")
     def simulation_scenarios() -> dict[str, Any]:

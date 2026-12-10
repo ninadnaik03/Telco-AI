@@ -106,6 +106,22 @@ def test_command_id_prevents_duplicate_application():
     asyncio.run(run())
 
 
+def test_connected_websocket_keeps_session_alive_until_disconnect():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), session_ttl_seconds=1)
+        created = await hub.create_session(seed=7, users=9)
+        session = hub.session(created["session_id"])
+        queue = await session.subscribe()
+        session.last_access = time.monotonic() - 2
+        await hub.advance_once()
+        assert session.session_id in hub._sessions
+        session.unsubscribe(queue)
+        session.last_access = time.monotonic() - 2
+        await hub.advance_once()
+        assert session.session_id not in hub._sessions
+    asyncio.run(run())
+
+
 def test_pause_speed_and_reset_commands_control_server_owned_clock():
     async def run():
         hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)

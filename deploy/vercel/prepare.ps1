@@ -2,7 +2,7 @@ param(
     [string]$Output = "$PSScriptRoot/../../.vercel-stage",
     [string]$BasePath = '/telco-ai',
     [string]$ApiOrigin = '',
-    [string]$WebSocketOrigin = 'https://telco-ai-nexus.vercel.app'
+    [string]$WebSocketOrigin = ''
 )
 $ErrorActionPreference = 'Stop'
 $BasePath = $BasePath.TrimEnd('/')
@@ -13,6 +13,9 @@ foreach ($origin in @($ApiOrigin, $WebSocketOrigin)) {
     if ($origin -and $origin -notmatch '^https://[a-zA-Z0-9.-]+(?::[0-9]+)?$') {
         throw 'API and WebSocket origins must be HTTPS origins without a path.'
     }
+}
+if ($BasePath -and (-not $ApiOrigin -or -not $WebSocketOrigin)) {
+    throw 'Prefixed deployment requires explicit API and WebSocket origins.'
 }
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $stage = [System.IO.Path]::GetFullPath($Output)

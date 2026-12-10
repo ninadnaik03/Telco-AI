@@ -29,7 +29,8 @@ def test_live_simulation_api_rest_and_websocket_contract():
         assert client.post("/v1/simulation/sessions/no-such-session/commands", json={"command": "pause"}).status_code == 404
 
 
-def test_browser_origins_are_restricted_for_stream_and_cors():
+def test_browser_origins_are_restricted_for_stream_and_cors(monkeypatch):
+    monkeypatch.setenv("TELCO_ALLOWED_ORIGINS", "https://ninadnaik.dev")
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
         session = client.post("/v1/simulation/sessions", json={"users": 9}).json()
         with client.websocket_connect(session["stream_url"], headers={"origin": "https://ninadnaik.dev"}) as socket:
@@ -45,6 +46,7 @@ def test_browser_origins_are_restricted_for_stream_and_cors():
 
 def test_static_live_lab_pages_are_served():
     with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
+        assert client.get("/v1/ready").json() == {"status": "ready"}
         assert "When a mobile network slows down" in client.get("/").text
         assert "VIRTUAL RAN" in client.get("/lab.html").text
         assert client.get("/assets/network-path.svg").status_code == 200

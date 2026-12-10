@@ -8,7 +8,7 @@ Telco-AI Nexus is a research platform for virtual RAN simulation, uncertainty-aw
 - Inspect the tree once, then use targeted searches and file reads. Avoid loading large geographic files, model weights, or caches into context. Use scripts for structured data inspection.
 - Make focused patches, reuse existing Python/FastAPI and HTML/CSS/JavaScript architecture, and avoid installing legacy LLM dependencies for ordinary lab work.
 - Keep numerical simulation and mission transitions deterministic and server owned. Do not invent field performance, calibrated probabilities, carrier infrastructure, experimental access, or successful recovery. Preserve data provenance and negative findings.
-- Run the relevant tests and the full suite before claiming completion. Be aware that the sequential experiment test rewrites tracked artifacts; restore only those test-generated changes after checking Git status.
+- Run the relevant tests and the full suite before claiming completion. Verify that ordinary test runs leave tracked research artifacts unchanged.
 - Do not deploy to production or change portfolio routing without explicit authorization. `docs/deployment.md` records current observations and boundaries.
 
 ## Local reproduction (Windows)

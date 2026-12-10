@@ -40,3 +40,18 @@ console.log(JSON.stringify({
         "splitApi": "https://api.example.com/v1/health",
         "splitSocket": "wss://api.example.com/v1/simulation/sessions/x/stream?after_sequence=3",
     }
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is required for browser-module checks")
+def test_resync_snapshot_can_reset_a_cursor_after_server_checkpoint_recovery():
+    script = """
+import {nextSequence} from './web/stream-sequence.mjs';
+console.log(JSON.stringify([
+  nextSequence(10,{event_type:'StateDelta',sequence:9}),
+  nextSequence(10,{event_type:'Snapshot',resync:true,sequence:9}),
+  nextSequence(9,{event_type:'StateDelta',sequence:10})
+]));
+"""
+    result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [None, 9, 10]
