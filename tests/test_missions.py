@@ -1,6 +1,5 @@
 import asyncio
 from dataclasses import replace
-from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -98,7 +97,8 @@ def test_abstention_failure_replay_and_session_isolation(model):
         mission = session.accept_mission("invisible-interference")
         assert hub.session(second["session_id"]).mission is None
         session.mission.inspect(mission["site_id"])
-        session.mission.environment.current_time += timedelta(seconds=121)
+        for _ in range(121):
+            session.advance_simulation_step()
         result = session.mission.request("sinr_db")
         assert result["status"] == "investigating"
         assert any(event["event_type"] == "MeasurementFailed" for event in session.history)
@@ -172,6 +172,33 @@ def test_rush_hour_completes_with_observed_recovery(model):
         report = session.mission.report()
         assert report["status"] == "resolved"
         assert report["intervention"]["observed_improvement"] >= 20
+    asyncio.run(run())
+
+
+def test_pending_mission_reading_at_deadline_does_not_stop_scheduler(model):
+    async def run():
+        hub = LiveSimulationHub(model=model)
+        created = await hub.create_session(seed=42, users=60, scenario="metropolitan")
+        session = hub.session(created["session_id"])
+        accepted = session.accept_mission("invisible-interference")
+        session.mission.inspect(accepted["site_id"])
+        for _ in range(119):
+            await hub.advance_once()
+        session.mission.request("received_power_dbm")
+        for _ in range(4):
+            await hub.advance_once()
+        assert session.mission.status == "investigating"
+        assert session.mission.environment.pending_measurements == ()
+        assert any(event["event_type"] == "MeasurementFailed" and
+                   event.get("reason") == "time_budget_exceeded" for event in session.history)
+        previous_tick = session.engine.tick
+        await hub.start()
+        try:
+            await asyncio.sleep(1.1)
+            assert hub._runner is not None and not hub._runner.done()
+            assert session.engine.tick > previous_tick
+        finally:
+            await hub.stop()
     asyncio.run(run())
 
 

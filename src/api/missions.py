@@ -202,6 +202,7 @@ class NexusMission:
         assert self.environment is not None
         if self.environment.pending_measurements:
             raise ValueError("wait for the pending measurement")
+        self.environment.advance_due(self.session.started_at + timedelta(seconds=self.session.engine.tick))
         event = self.environment.request(measurement_id)
         if event["event_type"] != "MeasurementRequested":
             self._emit("MeasurementFailed", measurement_id=measurement_id,
@@ -217,12 +218,16 @@ class NexusMission:
     def advance(self) -> None:
         if self.status == "awaiting_measurement":
             assert self.environment is not None
-            self.environment.current_time = self.session.started_at + timedelta(seconds=self.session.engine.tick)
-            self.environment.advance_due(self.environment.current_time)
+            self.environment.advance_due(self.session.started_at + timedelta(seconds=self.session.engine.tick))
+            timed_out = False
             for event in self.environment.events[self.observation_cursor:]:
                 if event["event_type"] == "MeasurementArrived":
                     self._emit("MeasurementArrived", measurement_id=event["measurement_id"],
                                value=event["value"], units=event["units"])
+                elif event["event_type"] == "DiagnosticTimeBudgetExceeded":
+                    timed_out = True
+                    self._emit("MeasurementFailed", measurement_id=event["measurement_id"],
+                               reason="time_budget_exceeded")
                 elif event["event_type"] in {"MeasurementFailed", "EvidenceRejected"}:
                     self._emit(event["event_type"], measurement_id=event["measurement_id"],
                                reason=event.get("reason"))
@@ -233,7 +238,8 @@ class NexusMission:
                 self.model_result = self._model_result()
                 self._emit("BeliefUpdated", current_hypotheses=self.model_result["fault_probabilities"],
                            confidence_semantics=self.model_result["probability_semantics"])
-                self._say("The reading is in. Compare the evidence before choosing a cause.")
+                self._say("The diagnostic time budget expired. Escalate if the evidence is insufficient."
+                          if timed_out else "The reading is in. Compare the evidence before choosing a cause.")
         if self.status == "monitoring_recovery":
             self.recovery_samples.append(self._measurement_values()[self.definition.recovery_metric])
             if len(self.recovery_samples) >= 5:

@@ -1,17 +1,79 @@
 import asyncio
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import gzip
 import json
+import subprocess
+import sys
 from fastapi.testclient import TestClient
 
 from src.api.live_sessions import LiveSimulationHub
-from src.api.session_store import JsonSessionStore, restore_session
+from src.api.session_store import JsonSessionStore, model_fingerprint, restore_session
 from src.simulator.diagnostics import SimulatorDiagnosticModel
 from src.api.app import create_app
 
 
 def _model():
     return SimulatorDiagnosticModel.fit(episodes_per_scenario=2, steps=1, seed=71)
+
+
+def test_model_fingerprint_uses_class_values_across_object_copies():
+    model = _model()
+    assert model.diagnostic.classes_.dtype.hasobject
+    assert model_fingerprint(model) == model_fingerprint(deepcopy(model))
+    changed = deepcopy(model)
+    changed.diagnostic.priors_[0] += 0.01
+    assert model_fingerprint(model) != model_fingerprint(changed)
+
+
+def test_checkpoint_restores_with_independently_fitted_model_in_new_process(tmp_path):
+    async def create():
+        hub = LiveSimulationHub(model=_model(), store=JsonSessionStore(tmp_path))
+        created = await hub.create_session(seed=71, users=24, scenario="metropolitan")
+        session = hub.session(created["session_id"])
+        mission = session.accept_mission("invisible-interference")
+        session.mission.inspect(mission["site_id"])
+        await hub.advance_once()
+        hub.save_sessions()
+        return created["session_id"], session.engine.tick
+
+    session_id, tick = asyncio.run(create())
+    script = """import asyncio, sys
+from src.api.session_store import JsonSessionStore
+from src.api.live_sessions import LiveSimulationHub
+from src.simulator.diagnostics import SimulatorDiagnosticModel
+model = SimulatorDiagnosticModel.fit(episodes_per_scenario=2, steps=1, seed=71)
+async def main():
+    hub = LiveSimulationHub(model=model, store=JsonSessionStore(sys.argv[1]),
+                            tick_interval_seconds=0.01)
+    hub.load_sessions()
+    session = hub.session(sys.argv[2])
+    assert session.mission.status == 'investigating'
+    assert session.engine.tick == int(sys.argv[3])
+    while session.engine.tick < session.mission.started_tick + 118:
+        await hub.advance_once()
+    session.mission.request('received_power_dbm')
+    for _ in range(5):
+        await hub.advance_once()
+    assert any(event['event_type'] == 'MeasurementFailed' and
+               event.get('reason') == 'time_budget_exceeded' for event in session.history)
+    previous_tick = session.engine.tick
+    await hub.start()
+    try:
+        await asyncio.sleep(0.05)
+        assert hub._runner is not None and not hub._runner.done()
+        assert session.engine.tick > previous_tick
+    finally:
+        await hub.stop()
+    print(session.session_id, session.engine.tick)
+asyncio.run(main())
+"""
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path), session_id, str(tick)],
+                            capture_output=True, text=True, timeout=90)
+    assert result.returncode == 0, result.stderr
+    returned_id, returned_tick = result.stdout.strip().split()
+    assert returned_id == session_id
+    assert int(returned_tick) > tick
 
 
 def test_metropolitan_mission_and_pending_reading_survive_restart(tmp_path):

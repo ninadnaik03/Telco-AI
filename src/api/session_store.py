@@ -23,7 +23,7 @@ import numpy as np
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
 
 
-STORE_VERSION = 2
+STORE_VERSION = 3
 _ENGINE_FIELDS = ("tick", "_fault_names", "_fault_site", "traffic_multiplier",
                   "power_offset_db", "transport_capacity_mbps", "interference_suppression_db",
                   "offload_ratio", "_positions", "_velocity", "_traffic_mbps", "_los",
@@ -45,13 +45,22 @@ def model_fingerprint(model: Any) -> str:
     digest = hashlib.sha256()
     for member in (model.diagnostic, model.conditional):
         digest.update(json.dumps(list(member.feature_names)).encode("utf-8"))
-        for name in ("classes_", "means_", "variances_"):
+        for name in (("classes_", "priors_", "means_", "variances_")
+                     if hasattr(member, "priors_") else ("classes_", "means_", "variances_")):
             value = np.asarray(getattr(member, name))
             digest.update(str(value.dtype).encode("ascii"))
             digest.update(str(value.shape).encode("ascii"))
-            digest.update(value.tobytes())
-    digest.update(repr((model.unknown_distance_threshold,
-                        model.acceptance_threshold)).encode("ascii"))
+            # Object arrays contain process-specific pointers in their raw bytes.
+            # Hash their values so a separately trained process can restore them.
+            if value.dtype.hasobject:
+                digest.update(json.dumps(value.tolist(), separators=(",", ":")).encode("utf-8"))
+            else:
+                digest.update(value.tobytes())
+    digest.update(json.dumps({"fault_names": model.fault_names,
+                              "validation_sample": model.validation_sample,
+                              "unknown_distance_threshold": model.unknown_distance_threshold,
+                              "acceptance_threshold": model.acceptance_threshold},
+                             sort_keys=True, separators=(",", ":")).encode("utf-8"))
     return digest.hexdigest()
 
 

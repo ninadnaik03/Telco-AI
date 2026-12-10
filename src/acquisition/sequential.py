@@ -108,6 +108,8 @@ class SequentialMeasurementEnvironment:
         arrivals = []
         while self._pending and self._pending[0][0] <= target:
             arrivals.append(self.advance_next())
+        if target == self.deadline and self._pending and self._pending[0][0] > target:
+            arrivals.append(self.advance_next())
         return arrivals
 
     def _event(self, event_type: str, **fields: Any) -> dict[str, Any]:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -608,10 +609,14 @@ class LiveSimulationHub:
                 session._last_checkpoint_tick = session.engine.tick
 
     async def _run(self) -> None:
-        while not self._closed:
-            started = time.perf_counter()
-            await self.advance_once()
-            await asyncio.sleep(max(0.0, self.tick_interval_seconds - (time.perf_counter() - started)))
+        try:
+            while not self._closed:
+                started = time.perf_counter()
+                await self.advance_once()
+                await asyncio.sleep(max(0.0, self.tick_interval_seconds - (time.perf_counter() - started)))
+        except Exception:
+            logging.getLogger(__name__).exception("live simulation scheduler stopped")
+            raise
 
     async def start(self) -> None:
         if self._runner is None or self._runner.done():

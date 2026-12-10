@@ -85,6 +85,16 @@ def test_request_arriving_after_time_budget_does_not_reveal_value():
     assert env.observations == {}
 
 
+def test_external_clock_expires_pending_measurement_at_deadline():
+    env = SequentialMeasurementEnvironment([_plan("slow", delay=12)], budget=2,
+                                           time_budget_seconds=10, started_at=NOW)
+    env.request("slow")
+    events = env.advance_due(NOW + timedelta(seconds=11))
+    assert [event["event_type"] for event in events] == ["DiagnosticTimeBudgetExceeded"]
+    assert env.pending_measurements == ()
+    assert env.advance_due(NOW + timedelta(seconds=12)) == []
+
+
 def test_zero_freshness_limit_means_only_same_timestamp_measurements_are_fresh():
     plan = MeasurementPlan(measurement_id="instant-only", value=4, units="unit", source_entity="cell-a",
                            source_timestamp=NOW, cost=0, delay_seconds=1, freshness_limit_seconds=0)
