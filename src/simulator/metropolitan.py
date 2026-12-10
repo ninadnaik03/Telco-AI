@@ -13,7 +13,7 @@ import numpy as np
 from src.simulator.live_network import LiveNetworkSimulator
 
 
-METRO_BOUNDS = {"west": 72.77, "south": 18.88, "east": 73.18, "north": 19.27}
+METRO_BOUNDS = {"west": 72.77, "south": 18.87, "east": 73.39, "north": 19.27}
 TILE_COLUMNS = 10
 TILE_ROWS = 10
 DISTRICT_PATH = Path(__file__).resolve().parents[2] / "web" / "assets" / "mumbai_districts.json"

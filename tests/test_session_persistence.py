@@ -131,6 +131,13 @@ def test_model_mismatch_and_expired_checkpoint_are_not_restored(tmp_path):
         created = await first.create_session(seed=2, users=9)
         session_id = created["session_id"]
         saved = first.store.load_all()[0]
+        previous_topology = dict(saved, version=3)
+        try:
+            restore_session(previous_topology, first.model)
+        except ValueError as error:
+            assert "version" in str(error)
+        else:
+            raise AssertionError("checkpoint with old metropolitan topology was accepted")
         changed_model = SimulatorDiagnosticModel.fit(episodes_per_scenario=2, steps=1, seed=72)
         try:
             restore_session(saved, changed_model)

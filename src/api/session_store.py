@@ -23,7 +23,7 @@ import numpy as np
 from src.acquisition.sequential import MeasurementPlan, SequentialMeasurementEnvironment
 
 
-STORE_VERSION = 3
+STORE_VERSION = 4
 _ENGINE_FIELDS = ("tick", "_fault_names", "_fault_site", "traffic_multiplier",
                   "power_offset_db", "transport_capacity_mbps", "interference_suppression_db",
                   "offload_ratio", "_positions", "_velocity", "_traffic_mbps", "_los",

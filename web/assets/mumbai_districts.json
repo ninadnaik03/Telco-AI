@@ -248,5 +248,65 @@
     "display_name": "Panvel, Panvel Subdistrict, Raigad, Maharashtra, India",
     "source": "OpenStreetMap Nominatim",
     "retrieved_at_utc": "2026-12-02T20:47:51.590115+00:00"
+  },
+  {
+    "name": "Kalyan",
+    "latitude": 19.2396742,
+    "longitude": 73.1366482,
+    "osm_type": "relation",
+    "osm_id": 21234834,
+    "display_name": "Kalyan, Ambivali, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, 421102, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:34:51.446131+00:00"
+  },
+  {
+    "name": "Ambernath",
+    "latitude": 19.2015607,
+    "longitude": 73.2004771,
+    "osm_type": "relation",
+    "osm_id": 13184373,
+    "display_name": "Ambernath, Ulhasnagar Subdistrict, Thane, Maharashtra, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:34:53.229768+00:00"
+  },
+  {
+    "name": "Badlapur",
+    "latitude": 19.1666237,
+    "longitude": 73.2389064,
+    "osm_type": "node",
+    "osm_id": 276563224,
+    "display_name": "Badlapur, Badlapur Station skywalk, Badlapur, Kulgaon Badlapur, Ambernath Subdistrict, Thane, Maharashtra, 421503, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:02.491678+00:00"
+  },
+  {
+    "name": "Neral",
+    "latitude": 19.0266373,
+    "longitude": 73.3181185,
+    "osm_type": "node",
+    "osm_id": 245663676,
+    "display_name": "Neral, Karjat Taluka, Raigad, Maharashtra, 410101, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:04.132753+00:00"
+  },
+  {
+    "name": "Matheran",
+    "latitude": 18.9901544,
+    "longitude": 73.2700191,
+    "osm_type": "node",
+    "osm_id": 658497719,
+    "display_name": "Matheran, Karjat Taluka, Raigad, Maharashtra, 410102, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:05.874445+00:00"
+  },
+  {
+    "name": "Karjat",
+    "latitude": 18.9127655,
+    "longitude": 73.3228202,
+    "osm_type": "node",
+    "osm_id": 3189624675,
+    "display_name": "Karjat, Karjat Taluka, Raigad, Maharashtra, 410201, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:07.844555+00:00"
   }
 ]

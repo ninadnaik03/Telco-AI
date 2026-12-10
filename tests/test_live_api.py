@@ -61,7 +61,7 @@ def test_metropolitan_tile_api_and_scenario_validation():
         created = client.post("/v1/simulation/sessions", json={"scenario": "metropolitan", "seed": 42, "users": 24})
         assert created.status_code == 201
         body = created.json()
-        assert len(body["snapshot"]["base_stations"]) == 25
+        assert len(body["snapshot"]["base_stations"]) == 31
         assert "metropolitan network" in body["snapshot"]["model_disclosure"]
         session_id = body["session_id"]
         tile = client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=32")

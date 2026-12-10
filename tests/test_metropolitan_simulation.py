@@ -8,9 +8,11 @@ from src.simulator.metropolitan import MetropolitanNetworkSimulator, tile_bounds
 def test_metropolitan_sites_are_sourced_and_simulation_advances():
     simulator = MetropolitanNetworkSimulator(SimulationConfig(seed=42, users=120))
     before = simulator.snapshot()
-    assert len(before["base_stations"]) == 25
-    assert len(before["sectors"]) == 75
-    assert {site["district"] for site in before["base_stations"]} >= {"Thane", "Vashi", "Panvel"}
+    assert len(before["base_stations"]) == 31
+    assert len(before["sectors"]) == 93
+    assert {site["district"] for site in before["base_stations"]} >= {
+        "Thane", "Vashi", "Panvel", "Neral", "Matheran", "Karjat"}
+    assert before["base_stations"][22]["district"] == "Kharghar"
     assert all(site["location_provenance"] == "hypothetical_site_at_sourced_district_anchor"
                for site in before["base_stations"])
     after = simulator.step()
@@ -57,3 +59,16 @@ def test_metro_mask_hides_unmodeled_domain_without_changing_values():
     unchanged = layer["values"]
     simulator.set_parameter("traffic_multiplier", 2.0)
     assert simulator.heatmap("received_power_dbm", 32)["values"] == unchanged
+
+
+def test_neral_and_matheran_have_modeled_visible_rf():
+    simulator = MetropolitanNetworkSimulator(SimulationConfig(seed=7, users=60))
+    sites = {item["district"]: item for item in simulator.snapshot()["base_stations"]}
+    for name in ("Neral", "Matheran"):
+        site = sites[name]
+        longitude, latitude = site["longitude"], site["latitude"]
+        bounds = {"west": longitude - .01, "east": longitude + .01,
+                  "south": latitude - .01, "north": latitude + .01}
+        layer = simulator.heatmap("sinr_db", 32, bounds)
+        assert max(layer["display_alpha"]) > 0
+        assert np.isfinite(layer["values"]).all()

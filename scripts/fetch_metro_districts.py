@@ -20,6 +20,7 @@ PLACES = (
     "Ghatkopar", "Mulund", "Thane", "Airoli", "Ghansoli",
     "Kopar Khairane", "Vashi", "Sanpada", "Nerul", "Seawoods",
     "CBD Belapur", "Kharghar", "Kamothe", "Panvel",
+    "Kalyan", "Ambernath", "Badlapur", "Neral", "Matheran", "Karjat",
 )
 USER_AGENT = "Telco-AI-Nexus-Research-Lab/1.0 (https://github.com/ninadnaik03/Telco-AI)"
 
@@ -41,7 +42,7 @@ def fetch() -> list[dict[str, object]]:
         except Exception as error:
             print(f"{name}: {error}")
             candidates = []
-        candidates = [item for item in candidates if 72.72 <= float(item["lon"]) <= 73.28
+        candidates = [item for item in candidates if 72.72 <= float(item["lon"]) <= 73.42
                       and 18.84 <= float(item["lat"]) <= 19.34]
         if candidates:
             item = candidates[0]
