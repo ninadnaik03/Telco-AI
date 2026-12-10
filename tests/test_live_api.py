@@ -79,3 +79,23 @@ def test_research_artifact_route_is_allowlisted_and_reads_repository_outputs():
         assert temporal.status_code == 200
         assert temporal.json()["known_faults"]["test_episodes"] > 0
         assert client.get("/v1/experiment-artifacts/..%2F..%2FREADME.md").status_code == 404
+
+
+def test_rf_render_does_not_block_the_simulation_scheduler(monkeypatch):
+    from src.simulator.metropolitan import MetropolitanNetworkSimulator
+
+    original = MetropolitanNetworkSimulator.heatmap
+
+    def slow_heatmap(self, *args, **kwargs):
+        time.sleep(0.25)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(MetropolitanNetworkSimulator, "heatmap", slow_heatmap)
+    app = create_app(training_episodes=90, training_steps=8)
+    app.state.live_hub.tick_interval_seconds = 0.01
+    with TestClient(app) as client:
+        session_id = client.post("/v1/simulation/sessions", json={"scenario": "metropolitan", "users": 24}).json()["session_id"]
+        before = app.state.live_hub.session(session_id).engine.tick
+        response = client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=32")
+        assert response.status_code == 200
+        assert app.state.live_hub.session(session_id).engine.tick >= before + 2

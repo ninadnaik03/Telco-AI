@@ -9,6 +9,7 @@ import asyncio
 import os
 import time
 from collections import deque
+from copy import deepcopy
 from pathlib import Path
 import uuid
 from typing import Any, Literal
@@ -178,6 +179,21 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
             raise HTTPException(status_code=429, detail="RF request limit reached; retry shortly")
         requests.append(now)
 
+    rf_slots = asyncio.Semaphore(2)
+
+    async def render_rf(session: Any, metric: str, resolution: int,
+                        bounds: dict[str, float] | None = None) -> dict[str, Any]:
+        try:
+            await asyncio.wait_for(rf_slots.acquire(), timeout=1.0)
+        except TimeoutError as error:
+            raise HTTPException(status_code=503, detail="RF workers are busy; retry shortly") from error
+        try:
+            # Freeze one tick before the worker thread reads mutable simulator arrays.
+            engine = deepcopy(session.engine)
+            return await asyncio.to_thread(engine.heatmap, metric, resolution, bounds)
+        finally:
+            rf_slots.release()
+
     @app.post("/v1/simulation/sessions", status_code=status.HTTP_201_CREATED)
     async def create_simulation_session(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = payload or {}
@@ -202,7 +218,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
                 raise ValueError("public RF resolution must be 32, 64, or 128")
             session = live_hub.session(session_id)
             check_rf_budget(session)
-            return session.engine.heatmap(metric, resolution)
+            return await render_rf(session, metric, resolution)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:
@@ -219,7 +235,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
             if session.scenario != "metropolitan":
                 raise ValueError("tiled heatmaps require a metropolitan session")
             check_rf_budget(session)
-            layer = session.engine.heatmap(metric, resolution, tile_bounds(x, y))
+            layer = await render_rf(session, metric, resolution, tile_bounds(x, y))
             layer.update({"tile_x": x, "tile_y": y})
             return layer
         except KeyError as error:
