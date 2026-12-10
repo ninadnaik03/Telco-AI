@@ -83,12 +83,12 @@ def load_spotlight_sample(root: str | Path, alignment_tolerance: str | pd.Timede
     joined = pd.merge_asof(radio.sort_values("timestamp"), platform.sort_values("platform_source_timestamp"),
                            left_on="timestamp", right_on="platform_source_timestamp",
                            direction=alignment_method, tolerance=tolerance)
-    offset = (joined["platform_source_timestamp"] - joined["radio_source_timestamp"]).dt.total_seconds() * 1000
+    offset = (joined["platform_source_timestamp"] - joined["radio_source_timestamp"]) / pd.Timedelta(milliseconds=1)
     joined["alignment_offset_ms"] = offset
     joined["platform_age_seconds"] = -offset / 1000
     joined["platform_missing"] = joined["platform_source_timestamp"].isna()
     joined["alignment_method"] = alignment_method
-    time_ns = joined["timestamp"].astype("int64").to_numpy()
+    time_ns = joined["timestamp"].dt.as_unit("ns").astype("int64").to_numpy()
     positive = np.zeros(len(joined), dtype=bool)
     for start, end in intervals[["start_epoch_ns", "end_epoch_ns"]].itertuples(index=False, name=None):
         positive |= (time_ns >= start) & (time_ns <= end)

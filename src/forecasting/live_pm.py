@@ -41,7 +41,7 @@ def build_forecast_cases(frame: pd.DataFrame, target: str, horizons: Sequence[in
     pieces: list[pd.DataFrame] = []
     for (station, sector), group in data.groupby(["Base station", "Sector"], sort=False, dropna=False):
         group = group.reset_index(drop=True)
-        time_ns = group["Timestamp"].array.asi8
+        time_ns = group["Timestamp"].array.as_unit("ns").asi8
         values = group[target].to_numpy(dtype=float, na_value=np.nan)
         for horizon in horizons:
             future_pos = np.searchsorted(time_ns, time_ns + int(horizon) * interval_ns)

@@ -1,5 +1,7 @@
 # Research status
 
+Recovery note (10 December 2026): the local Python 3.12 environment runs all 107 collected tests after correcting Pandas 3 timestamp-unit handling in forecasting and SpotLight ingestion. Historical experiment values below were not rerun against raw external datasets during this recovery. See `current-state.md` for verified local behavior and `deployment.md` for production findings.
+
 Updated 2026-12-02. This repository is an offline research prototype. Results below distinguish generated synthetic records, a testbed sample, anonymized operational PM counters, and an interactive virtual network; no result is an operational fault-diagnosis claim.
 
 ## Implemented
