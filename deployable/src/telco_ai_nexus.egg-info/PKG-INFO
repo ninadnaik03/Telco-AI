@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: telco-ai-nexus
+Version: 0.1.0
+Summary: Telemetry-driven, uncertainty-aware RAN fault diagnosis research prototype.
+Requires-Python: <3.15,>=3.11
+Requires-Dist: numpy<3,>=2.0
+Requires-Dist: scikit-learn<2,>=1.5
+Requires-Dist: matplotlib<4,>=3.8
+Requires-Dist: pandas<4,>=2.2
+Provides-Extra: api
+Requires-Dist: fastapi<1,>=0.110; extra == "api"
+Requires-Dist: uvicorn<1,>=0.30; extra == "api"
+Provides-Extra: test
+Requires-Dist: httpx<1,>=0.27; extra == "test"

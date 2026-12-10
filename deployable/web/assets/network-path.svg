@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title desc">
+<title id="title">The path through a mobile network</title><desc id="desc">Phone connects over radio to a cell site, then through transport and computing to a service.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#919ba4"/></marker></defs>
+<rect width="1200" height="280" rx="14" fill="#f8fafb"/>
+<path d="M170 113H1022" stroke="#aeb8bf" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#arrow)"/>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle"><g fill="#fff" stroke="#ced5d9" stroke-width="2"><rect x="70" y="45" width="165" height="136" rx="12"/><rect x="295" y="45" width="165" height="136" rx="12"/><rect x="520" y="45" width="165" height="136" rx="12"/><rect x="745" y="45" width="165" height="136" rx="12"/><rect x="970" y="45" width="165" height="136" rx="12"/></g>
+<g stroke="#17191d" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="135" y="73" width="35" height="64" rx="6"/><path d="M146 129h13M359 120q18-18 36 0m-44-16q27-27 52 0m-26 19h0"/><path d="M589 133h38m-30 0 11-64 11 64m-20-17h18m-16-18h14"/><path d="M805 107h45m-31-18h17m-20 36h23"/><rect x="1021" y="82" width="64" height="52" rx="8"/><path d="M1033 101h40m-40 13h30"/></g>
+<g fill="#17191d" font-size="17" font-weight="700"><text x="152" y="217">Phone</text><text x="377" y="217">Radio link</text><text x="602" y="217">Cell site</text><text x="827" y="217">Transport</text><text x="1052" y="217">Service</text></g>
+<g fill="#69737c" font-size="12"><text x="152" y="240">The user</text><text x="377" y="240">Signal + interference</text><text x="602" y="240">Radio resources</text><text x="827" y="240">Capacity beyond site</text><text x="1052" y="240">What the user opens</text></g></g></svg>

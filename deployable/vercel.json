@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"fastapi","rewrites":[{"destination":"/","source":"/telco-ai"},{"destination":"/","source":"/telco-ai/"},{"destination":"/:path*","source":"/telco-ai/:path*"}],"fluid":true}

@@ -1,0 +1,11 @@
+numpy<3,>=2.0
+scikit-learn<2,>=1.5
+matplotlib<4,>=3.8
+pandas<4,>=2.2
+
+[api]
+fastapi<1,>=0.110
+uvicorn<1,>=0.30
+
+[test]
+httpx<1,>=0.27

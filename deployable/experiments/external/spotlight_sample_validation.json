@@ -1,0 +1,50 @@
+{
+  "experiment_id": "spotlight-sample-ingestion-replay-v1",
+  "task": "cross-layer ingestion and labeled-window replay",
+  "metadata": {
+    "source": "SpotLight public sample",
+    "source_url": "https://github.com/netsys-edinburgh/SpotLight",
+    "source_revision": "28ce5c39c8c308ac6d4ccdf55a0ae39725068520",
+    "accessed_at": "2026-12-02T07:13:28.109188+00:00",
+    "data_license": "No explicit license file found in source repository; attribution required; raw records not redistributed.",
+    "radio": {
+      "rows": 7844,
+      "valid_timestamps": 7843,
+      "columns": 207
+    },
+    "platform": {
+      "rows": 3235,
+      "valid_timestamps": 3234,
+      "columns": 247
+    },
+    "label_intervals": 60,
+    "labeled_radio_rows": 257,
+    "aligned_platform_rows": 6947,
+    "alignment_tolerance": "0 days 00:00:00.500000",
+    "label_semantics": "timestamp interval; anomaly subtype not asserted",
+    "checksums_sha256": {
+      "radio.csv": "17b33c7e0871cf9e3a9db09548be794389932dbdf6e55b792f89080bb5c330c8",
+      "platform.csv": "5a5f1d6be05763164f0a130ab333ea034efc55bebac88b5d72351954baac1b46",
+      "label": "05fb3686166198ff9921738f749d226ce191491359f143f2caa8ece2481df062"
+    },
+    "limitations": [
+      "Sample represents one anomaly scenario; no statistically meaningful category comparison.",
+      "Nearest-time alignment is an adapter choice; original asynchronous timestamps are retained.",
+      "The sample label file provides anomaly intervals, not cause-specific labels."
+    ]
+  },
+  "observations": {
+    "rows": 7843,
+    "columns": 454,
+    "radio_columns": 207,
+    "platform_columns": 247,
+    "first_timestamp": "2024-02-15T05:28:33.419523584+00:00",
+    "last_timestamp": "2024-02-15T05:48:09.782022144+00:00",
+    "positive_window_rows": 257,
+    "negative_window_rows": 7586,
+    "rows_with_aligned_platform_data": 6947,
+    "nonempty_radio_metrics_per_column": 207,
+    "nonempty_platform_metrics_per_column": 246
+  },
+  "evaluation_note": "Single public sample / one anomaly scenario. Counts validate ingestion and interval replay only; no predictive performance claim is made."
+}

@@ -1,0 +1,312 @@
+[
+  {
+    "name": "Colaba",
+    "latitude": 18.915091,
+    "longitude": 72.8259691,
+    "osm_type": "node",
+    "osm_id": 1640184983,
+    "display_name": "Colaba, A Ward, Mumbai Zone 1, Mumbai, Mumbai City District, Maharashtra, 400005, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:09.316146+00:00"
+  },
+  {
+    "name": "Marine Drive",
+    "latitude": 18.9400598,
+    "longitude": 72.8241067,
+    "osm_type": "way",
+    "osm_id": 1430000529,
+    "display_name": "Marine Drive, Fort, A Ward, Mumbai Zone 1, Mumbai, Mumbai City District, Maharashtra, 400020, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:11.318717+00:00"
+  },
+  {
+    "name": "Nariman Point",
+    "latitude": 18.9253433,
+    "longitude": 72.8180282,
+    "osm_type": "node",
+    "osm_id": 4583583497,
+    "display_name": "Nariman Point, Sir Dorab Tata Road, Nariman Point, Colaba, A Ward, Mumbai Zone 1, Mumbai, Mumbai City District, Maharashtra, 400023, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:13.386730+00:00"
+  },
+  {
+    "name": "Worli",
+    "latitude": 19.0117388,
+    "longitude": 72.8178706,
+    "osm_type": "node",
+    "osm_id": 674855624,
+    "display_name": "Worli, G/S Ward, Mumbai Zone 2, Mumbai, Mumbai City District, Maharashtra, 400018, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:14.879088+00:00"
+  },
+  {
+    "name": "Lower Parel",
+    "latitude": 18.99568,
+    "longitude": 72.8302756,
+    "osm_type": "node",
+    "osm_id": 621911847,
+    "display_name": "Lower Parel, Delisle Road ROB, BDD Chawl, Lower Parel, G/S Ward, Mumbai Zone 2, Mumbai, Mumbai City District, Maharashtra, 400012, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:16.857565+00:00"
+  },
+  {
+    "name": "Dadar",
+    "latitude": 19.0192269,
+    "longitude": 72.8428479,
+    "osm_type": "node",
+    "osm_id": 2630075004,
+    "display_name": "Dadar, Ranade Road Extension, Dadar West, G/N Ward, Mumbai Zone 2, Mumbai, Mumbai City District, Maharashtra, 400014, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:18.626568+00:00"
+  },
+  {
+    "name": "Bandra",
+    "latitude": 19.0549792,
+    "longitude": 72.8402203,
+    "osm_type": "node",
+    "osm_id": 2630075000,
+    "display_name": "Bandra, Gurunanak Marg (Turner Road), Lal Mati (Lal Mitti), Khar, H/W Ward, Mumbai Zone 3, Mumbai, Mumbai Suburban District, Maharashtra, 400052, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:20.458101+00:00"
+  },
+  {
+    "name": "Kurla",
+    "latitude": 19.0652797,
+    "longitude": 72.8793805,
+    "osm_type": "node",
+    "osm_id": 2663447640,
+    "display_name": "Kurla, Kurla FOB 4, Naware Baug Jagruti Nagar, Kurla East, L Ward, Mumbai Zone 5, Mumbai, Mumbai Suburban District, Maharashtra, 400024, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:22.287509+00:00"
+  },
+  {
+    "name": "Andheri",
+    "latitude": 19.1196976,
+    "longitude": 72.8464205,
+    "osm_type": "node",
+    "osm_id": 5696928866,
+    "display_name": "Andheri, Masjid Galli, Gaondevi Dongri, Andheri West, K/W Ward, Mumbai Zone 3, Mumbai, Mumbai Suburban District, Maharashtra, 400053, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:24.828273+00:00"
+  },
+  {
+    "name": "Powai",
+    "latitude": 19.1187195,
+    "longitude": 72.9073476,
+    "osm_type": "node",
+    "osm_id": 4759418251,
+    "display_name": "Powai, S Ward, Mumbai Zone 6, Mumbai, Mumbai Suburban District, Maharashtra, 400076, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:26.244365+00:00"
+  },
+  {
+    "name": "Chembur",
+    "latitude": 19.054818,
+    "longitude": 72.8979713,
+    "osm_type": "node",
+    "osm_id": 632314632,
+    "display_name": "Chembur, M/W Ward, Mumbai Zone 5, Mumbai, Mumbai Suburban District, Maharashtra, 400071, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:27.666937+00:00"
+  },
+  {
+    "name": "Ghatkopar",
+    "latitude": 19.0856928,
+    "longitude": 72.9083668,
+    "osm_type": "node",
+    "osm_id": 4264539430,
+    "display_name": "Ghatkopar, Station Road, Kapol Wadi, Ghatkopar East, N Ward, Mumbai Zone 6, Mumbai, Mumbai Suburban District, Maharashtra, 400086, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:29.398524+00:00"
+  },
+  {
+    "name": "Mulund",
+    "latitude": 19.1721366,
+    "longitude": 72.9566971,
+    "osm_type": "node",
+    "osm_id": 1643351703,
+    "display_name": "Mulund, Subhash Chandra Bose Road, Narayan Nagar, Mulund East, T Ward, Mumbai Zone 6, Mumbai, Mumbai Suburban District, Maharashtra, 400080, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:31.222188+00:00"
+  },
+  {
+    "name": "Thane",
+    "latitude": 19.1943294,
+    "longitude": 72.9701779,
+    "osm_type": "relation",
+    "osm_id": 7120000,
+    "display_name": "Thane, Thane Subdistrict, Thane, Maharashtra, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:33.133685+00:00"
+  },
+  {
+    "name": "Airoli",
+    "latitude": 19.1585147,
+    "longitude": 72.9994019,
+    "osm_type": "way",
+    "osm_id": 655146730,
+    "display_name": "Airoli, Airoli Station Road, Airoli Sector 2, Airoli, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400708, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:34.554421+00:00"
+  },
+  {
+    "name": "Ghansoli",
+    "latitude": 19.1163797,
+    "longitude": 73.0069928,
+    "osm_type": "way",
+    "osm_id": 655530297,
+    "display_name": "Ghansoli, Ghansoli Station Road, Sector 5, Ghansoli, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400701, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:37.048765+00:00"
+  },
+  {
+    "name": "Kopar Khairane",
+    "latitude": 19.1056227,
+    "longitude": 72.9988648,
+    "osm_type": "node",
+    "osm_id": 619097562,
+    "display_name": "Kopar Khairane Village, Kopar Khairne, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400709, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:39.017281+00:00"
+  },
+  {
+    "name": "Vashi",
+    "latitude": 19.0632481,
+    "longitude": 72.9987966,
+    "osm_type": "way",
+    "osm_id": 151768155,
+    "display_name": "Vashi, Vashi Station Road, Vashi, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400703, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:40.524594+00:00"
+  },
+  {
+    "name": "Sanpada",
+    "latitude": 19.0659774,
+    "longitude": 73.0095329,
+    "osm_type": "way",
+    "osm_id": 151769149,
+    "display_name": "Sanpada, Sanpada Station Road, Sanpada, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400706, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:41.973680+00:00"
+  },
+  {
+    "name": "Nerul",
+    "latitude": 19.0335938,
+    "longitude": 73.018164,
+    "osm_type": "way",
+    "osm_id": 572630813,
+    "display_name": "Nerul, Mata Amritanandamayi Marg, Nerul Village, Nerul West, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400706, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:43.759081+00:00"
+  },
+  {
+    "name": "Seawoods",
+    "latitude": 19.0216748,
+    "longitude": 73.0186236,
+    "osm_type": "way",
+    "osm_id": 510511580,
+    "display_name": "Seawoods Grand Central Mall, Seawoods, Seawoods Station Road, Sector-42, Seawoods East, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400706, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:45.522901+00:00"
+  },
+  {
+    "name": "CBD Belapur",
+    "latitude": 19.0190244,
+    "longitude": 73.0390629,
+    "osm_type": "way",
+    "osm_id": 642845771,
+    "display_name": "CBD Belapur, Sakal Bhavan Marg, Sector 11, Belapur West, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400614, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:46.919125+00:00"
+  },
+  {
+    "name": "Kharghar",
+    "latitude": 19.0525298,
+    "longitude": 73.0735111,
+    "osm_type": "node",
+    "osm_id": 480053982,
+    "display_name": "Kharghar, Panvel, Panvel Subdistrict, Raigad, Maharashtra, 410210, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:48.671170+00:00"
+  },
+  {
+    "name": "Kamothe",
+    "latitude": 19.0164338,
+    "longitude": 73.0806552,
+    "osm_type": "node",
+    "osm_id": 1435294693,
+    "display_name": "Mansarovar, Mansarovar Station Road, Jui, Navi Mumbai, Panvel Subdistrict, Raigad, Maharashtra, 410209, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:50.385401+00:00"
+  },
+  {
+    "name": "Panvel",
+    "latitude": 18.9895249,
+    "longitude": 73.1221935,
+    "osm_type": "relation",
+    "osm_id": 13182526,
+    "display_name": "Panvel, Panvel Subdistrict, Raigad, Maharashtra, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-02T20:47:51.590115+00:00"
+  },
+  {
+    "name": "Kalyan",
+    "latitude": 19.2396742,
+    "longitude": 73.1366482,
+    "osm_type": "relation",
+    "osm_id": 21234834,
+    "display_name": "Kalyan, Ambivali, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, 421102, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:34:51.446131+00:00"
+  },
+  {
+    "name": "Ambernath",
+    "latitude": 19.2015607,
+    "longitude": 73.2004771,
+    "osm_type": "relation",
+    "osm_id": 13184373,
+    "display_name": "Ambernath, Ulhasnagar Subdistrict, Thane, Maharashtra, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:34:53.229768+00:00"
+  },
+  {
+    "name": "Badlapur",
+    "latitude": 19.1666237,
+    "longitude": 73.2389064,
+    "osm_type": "node",
+    "osm_id": 276563224,
+    "display_name": "Badlapur, Badlapur Station skywalk, Badlapur, Kulgaon Badlapur, Ambernath Subdistrict, Thane, Maharashtra, 421503, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:02.491678+00:00"
+  },
+  {
+    "name": "Neral",
+    "latitude": 19.0266373,
+    "longitude": 73.3181185,
+    "osm_type": "node",
+    "osm_id": 245663676,
+    "display_name": "Neral, Karjat Taluka, Raigad, Maharashtra, 410101, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:04.132753+00:00"
+  },
+  {
+    "name": "Matheran",
+    "latitude": 18.9901544,
+    "longitude": 73.2700191,
+    "osm_type": "node",
+    "osm_id": 658497719,
+    "display_name": "Matheran, Karjat Taluka, Raigad, Maharashtra, 410102, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:05.874445+00:00"
+  },
+  {
+    "name": "Karjat",
+    "latitude": 18.9127655,
+    "longitude": 73.3228202,
+    "osm_type": "node",
+    "osm_id": 3189624675,
+    "display_name": "Karjat, Karjat Taluka, Raigad, Maharashtra, 410201, India",
+    "source": "OpenStreetMap Nominatim",
+    "retrieved_at_utc": "2026-12-10T21:35:07.844555+00:00"
+  }
+]
