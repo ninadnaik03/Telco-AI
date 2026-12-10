@@ -9,6 +9,7 @@ The active branch is `codex/recover-project-environment`, based on recovery comm
 - Existing mission tests cover Silent Cell and Invisible Interference recovery, incorrect diagnosis, failed intervention and rollback, abstention, and event replay. A Rush Hour terminal recovery test was added. These are simulator outcomes, not field validation.
 - `JsonSessionStore` provides versioned, compressed, atomic session checkpoints on a private local volume, including RNG state, user positions and demand, fault state, evidence queue, mission state, intervention history, and event sequence. A restart test verifies the exact next step and pending mission reading. It is wired when `TELCO_SESSION_STORE_DIR` is set. One backend worker is required.
 - Frontend paths now come from `web/runtime-config.mjs` and `web/paths.mjs`; the deployed stage can set base path and API/WebSocket origins. HTTP polling uses actual server snapshots if WebSocket streaming drops. The status indicator distinguishes streaming, polling, stalled, and unavailable. Browser origins are allowlisted for WebSocket and CORS.
+- Public RF requests are limited to 60 per session per 10 seconds. Tiled requests accept at most 64×64 cells; the default whole-region grid is 64×64. A 128×128 metropolitan tile took about 0.85 seconds on this machine, so the browser no longer requests it.
 - The sequential experiment test writes to a temporary directory, preserving tracked scientific outputs. Tests and deployment path checks are in `tests/`.
 
 ## Production boundary

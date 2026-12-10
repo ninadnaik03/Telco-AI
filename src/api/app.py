@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 import json
 import asyncio
 import os
+import time
+from collections import deque
 from pathlib import Path
 import uuid
 from typing import Any, Literal
@@ -164,6 +166,18 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         from src.api.live_sessions import SCENARIO_REGISTRY
         return {"scenarios": SCENARIO_REGISTRY, "disclosure": "hypothetical virtual infrastructure; not carrier sites"}
 
+    def check_rf_budget(session: Any) -> None:
+        now = time.monotonic()
+        requests = getattr(session, "_rf_requests", None)
+        if requests is None:
+            requests = deque()
+            session._rf_requests = requests
+        while requests and now - requests[0] >= 10.0:
+            requests.popleft()
+        if len(requests) >= 60:
+            raise HTTPException(status_code=429, detail="RF request limit reached; retry shortly")
+        requests.append(now)
+
     @app.post("/v1/simulation/sessions", status_code=status.HTTP_201_CREATED)
     async def create_simulation_session(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = payload or {}
@@ -182,9 +196,13 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.snapshot()
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
-    async def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
+    async def simulation_heatmap(session_id: str, metric: str, resolution: int = 64) -> dict[str, Any]:
         try:
-            return live_hub.session(session_id).engine.heatmap(metric, resolution)
+            if resolution not in {32, 64, 128}:
+                raise ValueError("public RF resolution must be 32, 64, or 128")
+            session = live_hub.session(session_id)
+            check_rf_budget(session)
+            return session.engine.heatmap(metric, resolution)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:
@@ -195,9 +213,12 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
                                 resolution: int = 64) -> dict[str, Any]:
         from src.simulator.metropolitan import tile_bounds
         try:
+            if resolution not in {32, 64}:
+                raise ValueError("public RF tile resolution must be 32 or 64")
             session = live_hub.session(session_id)
             if session.scenario != "metropolitan":
                 raise ValueError("tiled heatmaps require a metropolitan session")
+            check_rf_budget(session)
             layer = session.engine.heatmap(metric, resolution, tile_bounds(x, y))
             layer.update({"tile_x": x, "tile_y": y})
             return layer

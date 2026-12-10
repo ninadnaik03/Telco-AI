@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 import pytest
+from collections import deque
+import time
 
 from src.api.app import create_app
 
@@ -65,6 +67,9 @@ def test_metropolitan_tile_api_and_scenario_validation():
         assert tile.json()["tile_x"] == 4
         assert len(tile.json()["display_alpha"]) == 32 * 32
         assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/10/4").status_code == 422
+        assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=128").status_code == 422
+        client.app.state.live_hub.session(session_id)._rf_requests = deque([time.monotonic()] * 60)
+        assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=32").status_code == 429
         assert client.post("/v1/simulation/sessions", json={"scenario": "unknown"}).status_code == 422
 
 
