@@ -4,7 +4,8 @@ from scripts.run_sequential_diagnosis import run_experiment
 
 
 def test_sequential_experiment_compares_policies_on_paired_test_episodes(tmp_path):
-    result = run_experiment(episodes=120, steps=8, seed=23, trace_path=tmp_path / "traces.jsonl")
+    result = run_experiment(episodes=120, steps=8, seed=23, trace_path=tmp_path / "traces.jsonl",
+                            output_path=tmp_path / "results.json")
 
     assert result["protocol"]["split_unit"] == "episode_id"
     for model in result["models"].values():

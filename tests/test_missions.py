@@ -154,6 +154,27 @@ def test_interference_mission_uses_numerical_suppression(model):
     asyncio.run(run())
 
 
+def test_rush_hour_completes_with_observed_recovery(model):
+    async def run():
+        hub = LiveSimulationHub(model=model)
+        created = await hub.create_session(seed=42, users=240, scenario="metropolitan")
+        session = hub.session(created["session_id"])
+        accepted = session.accept_mission("rush-hour")
+        session.mission.inspect(accepted["site_id"])
+        for name in accepted["required_evidence"]:
+            session.mission.request(name)
+            for _ in range(4):
+                session.advance_simulation_step()
+        session.mission.diagnose("congestion")
+        session.mission.intervene("reduce_demand")
+        for _ in range(5):
+            session.advance_simulation_step()
+        report = session.mission.report()
+        assert report["status"] == "resolved"
+        assert report["intervention"]["observed_improvement"] >= 20
+    asyncio.run(run())
+
+
 def test_mission_events_replay_once_after_reconnection(model):
     async def run():
         hub = LiveSimulationHub(model=model, auto_fault_after_ticks=100)

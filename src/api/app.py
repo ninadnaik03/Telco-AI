@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
 import asyncio
+import os
 from pathlib import Path
 import uuid
 from typing import Any, Literal
@@ -13,6 +14,7 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -103,12 +105,18 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     spotlight_path = root / "experiments" / "external" / "spotlight_sample_validation.json"
     model = _fit_demo_model(training_episodes, training_steps, seed)
     sessions: dict[str, dict[str, Any]] = {}
-    live_hub = LiveSimulationHub()
+    store_directory = os.environ.get("TELCO_SESSION_STORE_DIR")
+    if store_directory:
+        from src.api.session_store import JsonSessionStore
+        live_hub = LiveSimulationHub(store=JsonSessionStore(store_directory))
+    else:
+        live_hub = LiveSimulationHub()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         from src.simulator.diagnostics import cached_simulator_diagnostic_model
         live_hub.model = await asyncio.to_thread(cached_simulator_diagnostic_model, 42)
+        live_hub.load_sessions()
         await live_hub.start()
         try:
             yield
@@ -118,6 +126,12 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
     app = FastAPI(title="Telco-AI Nexus Research API", version="1.0.0",
                   lifespan=lifespan,
                   description="Research-only forecasts and hidden-evidence diagnostic session replay.")
+    allowed_origins = {item.strip().rstrip("/") for item in os.environ.get(
+        "TELCO_ALLOWED_ORIGINS",
+        "https://ninadnaik.dev,https://telco-ai-nexus.vercel.app,http://127.0.0.1:8000,http://localhost:8000"
+    ).split(",") if item.strip()}
+    app.add_middleware(CORSMiddleware, allow_origins=sorted(allowed_origins),
+                       allow_methods=["GET", "POST"], allow_headers=["content-type"])
     app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
     app.state.live_hub = live_hub
 
@@ -160,7 +174,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.get("/v1/simulation/sessions/{session_id}")
-    def get_simulation_session(session_id: str) -> dict[str, Any]:
+    async def get_simulation_session(session_id: str) -> dict[str, Any]:
         try:
             session = live_hub.session(session_id)
         except KeyError as error:
@@ -168,7 +182,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.snapshot()
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
-    def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
+    async def simulation_heatmap(session_id: str, metric: str, resolution: int = 128) -> dict[str, Any]:
         try:
             return live_hub.session(session_id).engine.heatmap(metric, resolution)
         except KeyError as error:
@@ -177,7 +191,7 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}/tile/{x}/{y}")
-    def simulation_heatmap_tile(session_id: str, metric: str, x: int, y: int,
+    async def simulation_heatmap_tile(session_id: str, metric: str, x: int, y: int,
                                 resolution: int = 64) -> dict[str, Any]:
         from src.simulator.metropolitan import tile_bounds
         try:
@@ -216,8 +230,13 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
             raise HTTPException(status_code=404, detail="no accepted mission")
         return session.mission
 
+    def save_live_session(session_id: str, result: dict[str, Any]) -> dict[str, Any]:
+        if live_hub.store is not None:
+            live_hub.store.save(live_hub.session(session_id))
+        return result
+
     @app.get("/v1/simulation/sessions/{session_id}/mission")
-    def get_mission(session_id: str) -> dict[str, Any] | None:
+    async def get_mission(session_id: str) -> dict[str, Any] | None:
         try:
             session = live_hub.session(session_id)
         except KeyError as error:
@@ -225,51 +244,51 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.mission.public() if session.mission else None
 
     @app.post("/v1/simulation/sessions/{session_id}/missions/{mission_id}/accept")
-    def accept_mission(session_id: str, mission_id: str) -> dict[str, Any]:
+    async def accept_mission(session_id: str, mission_id: str) -> dict[str, Any]:
         try:
-            return live_hub.session(session_id).accept_mission(mission_id)
+            return save_live_session(session_id, live_hub.session(session_id).accept_mission(mission_id))
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.post("/v1/simulation/sessions/{session_id}/mission/actions")
-    def mission_action(session_id: str, payload: MissionActionRequest) -> dict[str, Any]:
+    async def mission_action(session_id: str, payload: MissionActionRequest) -> dict[str, Any]:
         mission = selected_mission(session_id)
         try:
             if payload.action == "inspect":
-                return mission.inspect(payload.entity_id or "")
+                return save_live_session(session_id, mission.inspect(payload.entity_id or ""))
             if payload.action == "request":
-                return mission.request(payload.measurement_id or "")
+                return save_live_session(session_id, mission.request(payload.measurement_id or ""))
             if payload.action == "rollback":
-                return mission.rollback()
+                return save_live_session(session_id, mission.rollback())
             if payload.action == "abandon":
-                return mission.abandon()
+                return save_live_session(session_id, mission.abandon())
             session = live_hub.session(session_id)
             if mission.intervention is not None:
                 session.engine.set_parameter(mission.intervention["parameter"],
                                              mission.intervention["previous_value"])
             session.mission = None
-            return session.accept_mission(mission.definition.id)
+            return save_live_session(session_id, session.accept_mission(mission.definition.id))
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.post("/v1/simulation/sessions/{session_id}/mission/diagnosis")
-    def mission_diagnosis(session_id: str, payload: MissionDiagnosisRequest) -> dict[str, Any]:
+    async def mission_diagnosis(session_id: str, payload: MissionDiagnosisRequest) -> dict[str, Any]:
         try:
-            return selected_mission(session_id).diagnose(payload.hypothesis)
+            return save_live_session(session_id, selected_mission(session_id).diagnose(payload.hypothesis))
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.post("/v1/simulation/sessions/{session_id}/mission/intervention")
-    def mission_intervention(session_id: str, payload: MissionInterventionRequest) -> dict[str, Any]:
+    async def mission_intervention(session_id: str, payload: MissionInterventionRequest) -> dict[str, Any]:
         try:
-            return selected_mission(session_id).intervene(payload.intervention_id)
+            return save_live_session(session_id, selected_mission(session_id).intervene(payload.intervention_id))
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.get("/v1/simulation/sessions/{session_id}/mission/report")
-    def mission_report(session_id: str) -> dict[str, Any]:
+    async def mission_report(session_id: str) -> dict[str, Any]:
         try:
             return selected_mission(session_id).report()
         except ValueError as error:
@@ -277,6 +296,10 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
 
     @app.websocket("/v1/simulation/sessions/{session_id}/stream")
     async def simulation_stream(websocket: WebSocket, session_id: str):
+        origin = websocket.headers.get("origin")
+        if origin is not None and origin.rstrip("/") not in allowed_origins:
+            await websocket.close(code=4403, reason="origin is not allowed")
+            return
         try:
             session = live_hub.session(session_id)
         except KeyError:

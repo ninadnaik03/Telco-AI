@@ -76,6 +76,36 @@ def test_metropolitan_session_waits_for_a_selected_mission_or_manual_fault():
     asyncio.run(run())
 
 
+def test_scheduler_advances_without_a_websocket_subscriber():
+    async def run():
+        hub = LiveSimulationHub(model=_model(), tick_interval_seconds=0.01,
+                                session_ttl_seconds=100, auto_fault_after_ticks=None)
+        created = await hub.create_session(seed=3, users=9)
+        session = hub.session(created["session_id"])
+        session.last_access = time.monotonic() - 11
+        await hub.start()
+        try:
+            await asyncio.sleep(0.05)
+            assert session.engine.tick >= 2
+        finally:
+            await hub.stop()
+    asyncio.run(run())
+
+
+def test_command_id_prevents_duplicate_application():
+    async def run():
+        hub = LiveSimulationHub(model=_model())
+        created = await hub.create_session(seed=4, users=9)
+        session = hub.session(created["session_id"])
+        command = {"command": "inject_fault", "fault": "congestion", "command_id": "click-1"}
+        first = await hub.apply_command(session.session_id, command)
+        sequence = session._seq
+        assert await hub.apply_command(session.session_id, command) == first
+        assert session._seq == sequence
+        assert sum(event["event_type"] == "FaultInjected" for event in session.history) == 1
+    asyncio.run(run())
+
+
 def test_pause_speed_and_reset_commands_control_server_owned_clock():
     async def run():
         hub = LiveSimulationHub(model=_model(), auto_fault_after_ticks=100)

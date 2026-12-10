@@ -99,6 +99,7 @@ class LiveSimulationSession:
         self._speed_accumulator = 0.0
         self._seq = 0
         self._events: deque[dict[str, Any]] = deque(maxlen=EVENT_HISTORY_SIZE)
+        self._command_results: dict[str, dict[str, Any]] = {}
         self._subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
         self._queue_size = queue_size
         self._auto_fault_after_ticks = auto_fault_after_ticks
@@ -468,7 +469,8 @@ class LiveSimulationHub:
     def __init__(self, model: SimulatorDiagnosticModel | None = None, *, max_sessions: int = MAX_SESSIONS,
                  queue_size: int = SUBSCRIBER_QUEUE_SIZE, history_size: int = EVENT_HISTORY_SIZE,
                  session_ttl_seconds: float = SESSION_TTL_SECONDS,
-                 auto_fault_after_ticks: int | None = 8, tick_interval_seconds: float = 1.0):
+                 auto_fault_after_ticks: int | None = 8, tick_interval_seconds: float = 1.0,
+                 store: Any | None = None):
         self.model = model
         self.max_sessions = max_sessions
         self.queue_size = queue_size
@@ -476,6 +478,7 @@ class LiveSimulationHub:
         self.session_ttl_seconds = session_ttl_seconds
         self.auto_fault_after_ticks = auto_fault_after_ticks
         self.tick_interval_seconds = tick_interval_seconds
+        self.store = store
         self._sessions: dict[str, LiveSimulationSession] = {}
         self._runner: asyncio.Task[None] | None = None
         self._closed = False
@@ -505,6 +508,8 @@ class LiveSimulationHub:
                                         auto_fault_after_ticks=(None if scenario == "metropolitan"
                                                                 else self.auto_fault_after_ticks))
         self._sessions[session_id] = session
+        if self.store is not None:
+            self.store.save(session)
         grid = None
         if scenario == "metropolitan":
             from src.simulator.metropolitan import METRO_BOUNDS, TILE_COLUMNS, TILE_ROWS
@@ -520,7 +525,50 @@ class LiveSimulationHub:
         return await self.session(session_id).subscribe(after_sequence)
 
     async def apply_command(self, session_id: str, command: Mapping[str, Any]) -> dict[str, Any]:
-        return self.session(session_id).apply_command(command)
+        session = self.session(session_id)
+        command_id = command.get("command_id")
+        if command_id is not None:
+            if not isinstance(command_id, str) or not 1 <= len(command_id) <= 80:
+                raise ValueError("command_id must be a string of 1 to 80 characters")
+            if command_id in session._command_results:
+                return session._command_results[command_id]
+        result = session.apply_command(command)
+        if command_id is not None:
+            session._command_results[command_id] = result
+            if len(session._command_results) > 64:
+                session._command_results.pop(next(iter(session._command_results)))
+        if self.store is not None:
+            self.store.save(session)
+        return result
+
+    def save_sessions(self) -> None:
+        if self.store is not None:
+            for session in self._sessions.values():
+                self.store.save(session)
+
+    def load_sessions(self) -> None:
+        if self.store is None:
+            return
+        from src.api.session_store import restore_session
+        from src.simulator.diagnostics import cached_simulator_diagnostic_model
+        from datetime import datetime, timezone
+        for state in self.store.load_all():
+            if len(self._sessions) >= self.max_sessions:
+                break
+            try:
+                age = (datetime.now(timezone.utc) - datetime.fromisoformat(
+                    state["last_access_utc"]).astimezone(timezone.utc)).total_seconds()
+            except (KeyError, TypeError, ValueError):
+                continue
+            if age > self.session_ttl_seconds:
+                self.store.delete(state["session_id"])
+                continue
+            model = self.model or cached_simulator_diagnostic_model(state["seed"])
+            try:
+                session = restore_session(state, model, queue_size=self.queue_size)
+            except (KeyError, TypeError, ValueError):
+                continue
+            self._sessions[session.session_id] = session
 
     async def advance_once(self, *, active_only: bool = False) -> None:
         now = time.monotonic()
@@ -528,6 +576,8 @@ class LiveSimulationHub:
                    if now - session.last_access > self.session_ttl_seconds]
         for key in expired:
             session = self._sessions.pop(key)
+            if self.store is not None:
+                self.store.delete(key)
             for queue in tuple(session._subscribers):
                 session._subscribers.discard(queue)
         self._speed_steps: dict[str, int] = getattr(self, "_speed_steps", {})
@@ -541,11 +591,13 @@ class LiveSimulationHub:
             session._speed_accumulator -= steps
             for _ in range(steps):
                 session.advance_simulation_step()
+            if steps and self.store is not None:
+                self.store.save(session)
 
     async def _run(self) -> None:
         while not self._closed:
             started = time.perf_counter()
-            await self.advance_once(active_only=True)
+            await self.advance_once()
             await asyncio.sleep(max(0.0, self.tick_interval_seconds - (time.perf_counter() - started)))
 
     async def start(self) -> None:

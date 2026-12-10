@@ -1,4 +1,6 @@
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+import pytest
 
 from src.api.app import create_app
 
@@ -23,6 +25,20 @@ def test_live_simulation_api_rest_and_websocket_contract():
             websocket.send_json({"command": "pause"})
         assert client.get(f"/v1/simulation/sessions/{session_id}").status_code == 200
         assert client.post("/v1/simulation/sessions/no-such-session/commands", json={"command": "pause"}).status_code == 404
+
+
+def test_browser_origins_are_restricted_for_stream_and_cors():
+    with TestClient(create_app(training_episodes=90, training_steps=8)) as client:
+        session = client.post("/v1/simulation/sessions", json={"users": 9}).json()
+        with client.websocket_connect(session["stream_url"], headers={"origin": "https://ninadnaik.dev"}) as socket:
+            assert socket.receive_json()["event_type"] == "Snapshot"
+        with pytest.raises(WebSocketDisconnect) as rejected:
+            with client.websocket_connect(session["stream_url"], headers={"origin": "https://untrusted.example"}):
+                pass
+        assert rejected.value.code == 4403
+        response = client.options("/v1/health", headers={"origin": "https://untrusted.example",
+                                                       "access-control-request-method": "GET"})
+        assert "access-control-allow-origin" not in response.headers
 
 
 def test_static_live_lab_pages_are_served():

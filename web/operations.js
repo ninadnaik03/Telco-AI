@@ -41,7 +41,7 @@ const button = (label, action, secondary = false) => {
   return element;
 };
 
-export function createOperations({ api, sessionId, navigate, selectSite, refreshMap, onMissionChange }) {
+export function createOperations({ api, assetPath, sessionId, navigate, selectSite, refreshMap, onMissionChange }) {
   const panel = document.querySelector('#mission-panel');
   const toggle = document.querySelector('#operations-toggle');
   const actions = panel.querySelector('#op-actions');
@@ -96,7 +96,7 @@ export function createOperations({ api, sessionId, navigate, selectSite, refresh
     const opening = panel.hidden;
     panel.hidden = !panel.hidden;
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    if (opening && !portrait.src) portrait.src = '/assets/vinod.webp';
+    if (opening && !portrait.src) portrait.src = assetPath('/assets/vinod.webp');
     if (opening && !manualMute) {
       if (audio.enabled) audio.cue('activate');
       else audio.enable().then(syncAudio);

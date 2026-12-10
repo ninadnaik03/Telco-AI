@@ -1,5 +1,19 @@
-param([string]$Output = "$PSScriptRoot/../../.vercel-stage")
+param(
+    [string]$Output = "$PSScriptRoot/../../.vercel-stage",
+    [string]$BasePath = '/telco-ai',
+    [string]$ApiOrigin = '',
+    [string]$WebSocketOrigin = 'https://telco-ai-nexus.vercel.app'
+)
 $ErrorActionPreference = 'Stop'
+$BasePath = $BasePath.TrimEnd('/')
+if ($BasePath -and ($BasePath -notmatch '^/[a-zA-Z0-9/_-]+$' -or $BasePath.Contains('..'))) {
+    throw 'BasePath must be an absolute URL path.'
+}
+foreach ($origin in @($ApiOrigin, $WebSocketOrigin)) {
+    if ($origin -and $origin -notmatch '^https://[a-zA-Z0-9.-]+(?::[0-9]+)?$') {
+        throw 'API and WebSocket origins must be HTTPS origins without a path.'
+    }
+}
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $stage = [System.IO.Path]::GetFullPath($Output)
 if (-not $stage.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -16,22 +30,23 @@ foreach ($name in 'live_pm_multi_horizon.json', 'spotlight_sample_validation.jso
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination "$stage/experiments/external/" }
 }
 Set-Content -LiteralPath "$stage/app.py" -Value 'from src.api.app import app' -Encoding utf8
-Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi==0.117.1','numpy==2.4.1','pandas>=2.2,<4','shapely>=2.1,<3','Pillow>=11,<13') -Encoding utf8
-Set-Content -LiteralPath "$stage/vercel.json" -Value '{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"fastapi","fluid":true,"rewrites":[{"source":"/telco-ai","destination":"/"},{"source":"/telco-ai/","destination":"/"},{"source":"/telco-ai/:path*","destination":"/:path*"}]}' -Encoding utf8
+Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi==0.117.1','numpy==2.4.1','pandas>=2.2,<4','shapely>=2.1,<3','Pillow>=11,<13','websockets>=13,<18') -Encoding utf8
+$vercel = @{ '$schema' = 'https://openapi.vercel.sh/vercel.json'; framework = 'fastapi'; fluid = $true }
+if ($BasePath) {
+    $vercel.rewrites = @(
+        @{ source = $BasePath; destination = '/' },
+        @{ source = "$BasePath/"; destination = '/' },
+        @{ source = "$BasePath/:path*"; destination = '/:path*' }
+    )
+}
+Set-Content -LiteralPath "$stage/vercel.json" -Value ($vercel | ConvertTo-Json -Depth 6 -Compress) -Encoding utf8
 Set-Content -LiteralPath "$stage/.python-version" -Value '3.12' -Encoding utf8
 Set-Content -LiteralPath "$stage/.vercelignore" -Value @('**/__pycache__/**','**/*.pyc') -Encoding utf8
-foreach ($file in (Get-ChildItem -LiteralPath "$stage/web" -Recurse -File | Where-Object { $_.Extension -in '.html', '.js', '.json' })) {
+$runtimeConfig = @{ basePath = $BasePath; apiOrigin = $ApiOrigin; webSocketOrigin = $WebSocketOrigin } | ConvertTo-Json -Compress
+Set-Content -LiteralPath "$stage/web/runtime-config.mjs" -Value "export const runtimeConfig = $runtimeConfig;" -Encoding utf8
+foreach ($file in (Get-ChildItem -LiteralPath "$stage/web" -Recurse -File | Where-Object { $_.Extension -eq '.html' })) {
     $content = [System.IO.File]::ReadAllText($file.FullName)
-    $content = $content.Replace('/v1/', '/telco-ai/v1/').Replace('/assets/', '/telco-ai/assets/')
-    if ($file.Extension -eq '.html') {
-        $content = $content.Replace('href="/"', 'href="/telco-ai/"').Replace('href="/research.html"', 'href="/telco-ai/research.html"').Replace('href="/lab.html"', 'href="/telco-ai/lab.html"')
-        $content = $content.Replace('href="/styles.css"', 'href="/telco-ai/styles.css"').Replace('href="/research.css"', 'href="/telco-ai/research.css"').Replace('href="/editorial.css"', 'href="/telco-ai/editorial.css"').Replace('href="/landing.css"', 'href="/telco-ai/landing.css"')
-        $content = $content.Replace('src="/app.js"', 'src="/telco-ai/app.js"').Replace('src="/research.js"', 'src="/telco-ai/research.js"')
-    }
-    if ($file.Name -eq 'app.js') {
-        $content = $content.Replace('${location.host}${session.stream_url}', '${location.host}/telco-ai${session.stream_url}')
-        $content = $content.Replace('://${location.host}/telco-ai${session.stream_url}', '://telco-ai-nexus.vercel.app/telco-ai${session.stream_url}')
-    }
+    if ($BasePath) { $content = $content.Replace('href="/', ('href="' + $BasePath + '/')).Replace('src="/', ('src="' + $BasePath + '/')) }
     [System.IO.File]::WriteAllText($file.FullName, $content)
 }
 Write-Output $stage

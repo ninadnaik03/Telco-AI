@@ -1,3 +1,6 @@
+import {createPaths} from './paths.mjs';
+import {runtimeConfig} from './runtime-config.mjs';
+const paths=createPaths(runtimeConfig,location);
 const $ = (selector) => document.querySelector(selector);
 const pct = (x) => `${(100 * x).toFixed(1)}%`;
 const num = (x, digits = 2) => Number(x).toFixed(digits);
@@ -10,7 +13,7 @@ function table(parent, headings, rows) {
   for (const row of rows) { const tr = document.createElement('tr'); for (const value of row) { const td = document.createElement('td'); td.textContent = value; tr.append(td); } body.append(tr); }
   t.append(body); wrap.append(t); parent.replaceChildren(wrap);
 }
-async function get(path) { const response = await fetch(path); if (!response.ok) throw Error(`${response.status} ${response.statusText}`); return response.json(); }
+async function get(path) { const response = await fetch(paths.apiPath(path)); if (!response.ok) throw Error(`${response.status} ${response.statusText}`); return response.json(); }
 async function loadInventory() {
   try { const { results } = await get('/v1/experiments'); $('#results').replaceChildren(...results.map((item) => { const p = document.createElement('p'); p.textContent = `${item.name} · ${item.available ? 'available' : 'unavailable in this checkout'} · ${item.path}`; return p; })); }
   catch (error) { $('#results').textContent = `Experiment inventory unavailable: ${error.message}`; }
