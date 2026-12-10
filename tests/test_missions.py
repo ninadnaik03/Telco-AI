@@ -22,6 +22,10 @@ def test_silent_cell_requires_real_evidence_and_measured_recovery(model):
         mission = session.accept_mission("silent-cell")
         assert mission["site_id"] == "MMR-V23"
         assert "congestion" not in str(mission)
+        options = {item["id"]: item for item in mission["measurement_options"]}
+        assert options["sinr_db"] == {"id": "sinr_db", "cost": .35, "delay_seconds": 2.0,
+                                      "required": True}
+        assert mission["diagnostic_time_remaining_seconds"] == 120
         assert mission["policy_recommendation"]["basis"] == "synthetic fit-only expected-utility policy"
         with pytest.raises(ValueError, match="guided mission"):
             session.apply_command({"command": "inject_fault", "fault": "coverage_degradation"})

@@ -1,4 +1,5 @@
 import {OperationsAudio} from './operations-audio.js';
+import {CONCEPTS, featuredMeasurements, missionMood, missionObjective} from './mission-presentation.mjs';
 
 const RUNBOOK = [
   'Dispatch incident', 'Locate affected district', 'Confirm virtual site',
@@ -56,13 +57,76 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
   const runbook = panel.querySelector('#op-runbook');
   const errorBox = panel.querySelector('#op-error');
   const outcome = document.querySelector('#mission-outcome');
+  const profile = panel.querySelector('.op-profile');
+  const moodLabel = document.createElement('span');
+  moodLabel.id = 'op-mood';
+  moodLabel.setAttribute('aria-live', 'polite');
+  profile.querySelector('div').append(moodLabel);
+  const objective = document.createElement('div');
+  objective.id = 'op-objective';
+  panel.querySelector('.op-body').prepend(objective);
+  const progressRail = document.createElement('div');
+  progressRail.id = 'op-progress-rail';
+  progressRail.innerHTML = '<span></span>';
+  panel.querySelector('.op-top').after(progressRail);
+  const helpPanel = document.createElement('section');
+  helpPanel.id = 'op-help';
+  helpPanel.hidden = true;
+  helpPanel.setAttribute('aria-label', 'Telecom concept help');
+  panel.querySelector('.op-body').append(helpPanel);
   const audio = new OperationsAudio();
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let catalog = [], mission = null, activeText = '', timer = null, busy = false, manualMute = false,
+  let catalog = [], mission = null, activeText = '', timer = null, busy = false,
     policyVisible = false;
   let mapAcknowledged = false, reviewedReadings = 0, comparedEvidence = false;
   let lastOutcome = '';
+  let lastEvidenceCount = 0;
   const base = `/v1/simulation/sessions/${sessionId}`;
+
+  function explain(key) {
+    const concept = CONCEPTS[key];
+    if (!concept) return;
+    helpPanel.replaceChildren();
+    const close = button('Close', () => { helpPanel.hidden = true; }, true);
+    close.setAttribute('aria-label', 'Close explanation');
+    const title = document.createElement('strong');
+    title.textContent = concept[0];
+    const short = document.createElement('p');
+    short.textContent = concept[1];
+    const more = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Learn more';
+    const detail = document.createElement('p');
+    detail.textContent = concept[2];
+    more.append(summary, detail);
+    helpPanel.append(close, title, short, more);
+    helpPanel.hidden = false;
+  }
+
+  function info(key) {
+    const control = button('ⓘ', () => explain(key), true);
+    control.className = 'op-info';
+    control.setAttribute('aria-label', `What is ${CONCEPTS[key]?.[0] || key}?`);
+    return control;
+  }
+
+  function decision(label, detail, action, secondary = false) {
+    const item = button('', action, secondary);
+    item.classList.add('op-decision');
+    const title = document.createElement('strong');
+    title.textContent = label;
+    const description = document.createElement('small');
+    description.textContent = detail;
+    item.append(title, description);
+    return item;
+  }
+  function option(label, detail, action, concept, secondary = false) {
+    const row = document.createElement('div');
+    row.className = 'op-option';
+    row.append(decision(label, detail, action, secondary));
+    if (concept && CONCEPTS[concept]) row.append(info(concept));
+    return row;
+  }
 
   function syncAudio() {
     const active = audio.enabled && !panel.hidden && !document.hidden && mission
@@ -72,8 +136,8 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     soundControl.setAttribute('aria-pressed', String(audio.enabled));
   }
   soundControl.onclick = async () => {
-    if (audio.enabled) { manualMute = true; audio.mute(); }
-    else { manualMute = false; await audio.enable(); }
+    if (audio.enabled) audio.mute();
+    else await audio.enable();
     syncAudio();
   };
   document.addEventListener('visibilitychange', syncAudio);
@@ -83,24 +147,22 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     activeText = text;
     clearInterval(timer);
     dialogue.textContent = '';
-    if (prefersReduced.matches) { dialogue.textContent = text; return; }
+    skip.hidden = false;
+    if (prefersReduced.matches) { dialogue.textContent = text; skip.hidden = true; return; }
     let position = 0;
     timer = setInterval(() => {
       position = Math.min(text.length, position + 6);
       dialogue.textContent = text.slice(0, position);
-      if (position === text.length) clearInterval(timer);
+      if (position === text.length) { clearInterval(timer); skip.hidden = true; }
     }, 22);
   }
-  skip.onclick = () => { clearInterval(timer); dialogue.textContent = activeText; };
+  skip.onclick = () => { clearInterval(timer); dialogue.textContent = activeText; skip.hidden = true; };
   toggle.onclick = () => {
     const opening = panel.hidden;
     panel.hidden = !panel.hidden;
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     if (opening && !portrait.src) portrait.src = assetPath('/assets/vinod.webp');
-    if (opening && !manualMute) {
-      if (audio.enabled) audio.cue('activate');
-      else audio.enable().then(syncAudio);
-    }
+    if (opening && audio.enabled) audio.cue('activate');
     syncAudio();
   };
   panel.querySelector('#op-close').onclick = () => {
@@ -185,16 +247,22 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     for (const [name, value] of Object.entries(mission.evidence || {})) {
       const row = document.createElement('div');
       const [label, unit] = METRICS[name] || [name.replaceAll('_', ' '), ''];
-      row.textContent = `${label}: ${Number(value).toFixed(1)} ${unit}`;
+      const reading = document.createElement('span');
+      reading.textContent = `${label}: ${Number(value).toFixed(1)} ${unit}`;
+      row.append(reading);
+      if (CONCEPTS[name]) row.append(info(name));
       evidence.append(row);
     }
     if (mission.model?.fault_probabilities) {
       const top = Object.entries(mission.model.fault_probabilities)
         .sort((a, b) => b[1] - a[1]).slice(0, 2);
-      const model = document.createElement('small');
-      model.textContent = mission.model.is_supported === false
+      const model = document.createElement('div');
+      model.className = 'op-ai-readout';
+      const summary = document.createElement('span');
+      summary.textContent = mission.model.is_supported === false
         ? 'TELCO-AI · outside validation support; abstention is appropriate'
-        : `TELCO-AI · ${top.map(([name, value]) => `${name.replaceAll('_', ' ')} ${(value * 100).toFixed(0)}%`).join(' · ')} · uncalibrated`;
+        : `TELCO-AI · ${top.map(([name, value]) => `${name.replaceAll('_', ' ')} ${(value * 100).toFixed(0)}%`).join(' · ')} · uncalibrated scores`;
+      model.append(summary, info('diagnostic_uncertainty'));
       evidence.append(model);
     }
     if (policyVisible && mission.policy_recommendation) {
@@ -207,7 +275,20 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     }
     const budget = document.createElement('small');
     budget.textContent = `Evidence cost ${mission.spent_budget.toFixed(2)} / 2.50 units`;
-    evidence.append(budget);
+    const telemetry = document.createElement('div');
+    telemetry.className = 'op-telemetry';
+    const costLine = document.createElement('div');
+    costLine.className = 'op-cost';
+    costLine.append(budget, info('evidence_cost'));
+    telemetry.append(costLine);
+    if (mission.diagnostic_time_remaining_seconds != null &&
+        ['investigating', 'awaiting_measurement', 'ready_to_diagnose'].includes(mission.status)) {
+      const clock = document.createElement('small');
+      clock.className = mission.diagnostic_time_remaining_seconds < 30 ? 'op-time urgent' : 'op-time';
+      clock.textContent = `Diagnostic window · ${Math.ceil(mission.diagnostic_time_remaining_seconds)} simulated seconds left`;
+      telemetry.append(clock);
+    }
+    evidence.append(telemetry);
     if (mission.offloaded_users) {
       const route = document.createElement('small');
       route.textContent = `${mission.offloaded_users} users rerouted to the nearest virtual tower. Signal quality may worsen.`;
@@ -219,6 +300,13 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     onMissionChange?.(mission);
     const step = checkpoint(mission, mapAcknowledged, reviewedReadings, comparedEvidence);
     progress.textContent = mission ? `${String(step).padStart(2, '0')} / 15` : `1 / ${catalog.length}`;
+    progressRail.firstElementChild.style.width = `${mission ? Math.max(7, step / 15 * 100) : 0}%`;
+    objective.textContent = missionObjective(mission);
+    const evidenceCount = Object.keys(mission?.evidence || {}).length;
+    const mood = missionMood(mission, evidenceCount > lastEvidenceCount);
+    lastEvidenceCount = evidenceCount;
+    profile.dataset.mood = mood;
+    moodLabel.textContent = mood === 'neutral' ? 'Ready to brief' : mood.charAt(0).toUpperCase() + mood.slice(1);
     const list = document.createElement('ol');
     RUNBOOK.forEach((label, index) => {
       const item = document.createElement('li');
@@ -262,9 +350,7 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
         const select = choice(catalog.map(item => ({ value: item.id,
           label: `${item.title} · ${item.district}` })), 'op-mission-choice');
         actions.append(button('Start investigation', async () => {
-          if (!manualMute) {
-            if (!audio.enabled) await audio.enable(); else audio.cue('activate');
-          }
+          if (audio.enabled) audio.cue('activate');
           const accepted = await mutate(`/missions/${select.value}/accept`);
           if (accepted?.location) { navigate(accepted.location); refreshMap(); }
         }));
@@ -277,6 +363,7 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
     say(mission.dialogue);
     renderEvidence();
     const state = mission.status;
+    const featured = mission.definition.id === 'silent-cell';
     if (state === 'investigating' || state === 'ready_to_diagnose') {
       if (!mission.inspected) {
         if (!mapAcknowledged) actions.append(button('Locate incident on map', () => {
@@ -292,17 +379,32 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
           audio.cue('received');
           render();
         }));
-      } else {
+      } else if (featured && mission.diagnostic_time_remaining_seconds <= 0 && state === 'investigating') {
+        const note = document.createElement('span');
+        note.textContent = 'Diagnostic window expired. Escalate with the evidence gathered so far.';
+        actions.append(note);
+      } else if (!(featured && state === 'ready_to_diagnose' && comparedEvidence)) {
         actions.append(button('Ask Telco-AI for a reading', () => {
           policyVisible = true;
           audio.cue('tap');
           renderEvidence();
         }, true));
-        const choices = mission.available_measurements.map(name => ({ value: name,
-          label: `Request ${name.replaceAll('_', ' ')}` }));
-        if (choices.length) {
-          const select = choice(choices, 'op-measurement-choice');
-          actions.append(button('Request reading', () => action('request', { measurement_id: select.value })));
+        if (featured) {
+          const options = featuredMeasurements(mission)
+            .filter(item => item.cost <= mission.remaining_budget);
+          for (const item of options) {
+            const label = METRICS[item.id]?.[0] || item.id.replaceAll('_', ' ');
+            const note = `${item.required ? 'Mission evidence' : 'Optional evidence'} · ${item.cost.toFixed(2)} units · ${item.delay_seconds}s delay`;
+            actions.append(option(`Request ${label}`, note,
+              () => action('request', { measurement_id: item.id }), item.id, !item.required));
+          }
+        } else {
+          const choices = mission.available_measurements.map(name => ({ value: name,
+            label: `Request ${name.replaceAll('_', ' ')}` }));
+          if (choices.length) {
+            const select = choice(choices, 'op-measurement-choice');
+            actions.append(button('Request reading', () => action('request', { measurement_id: select.value })));
+          }
         }
       }
       if (state === 'ready_to_diagnose' && mission.inspected
@@ -312,7 +414,15 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
           policyVisible = true;
           render();
         }));
-        else {
+        else if (featured) {
+          for (const [hypothesis, label, detail] of [
+            ['congestion', 'Congestion', 'Demand may exceed available radio resources.'],
+            ['increased_interference', 'Interference', 'Unwanted radio energy may be degrading quality.'],
+            ['coverage_degradation', 'Coverage issue', 'The serving signal may be too weak.'],
+            ['transport_bottleneck', 'Transport bottleneck', 'Capacity beyond the cell may be constrained.'],
+          ]) actions.append(option(`Propose ${label}`, detail,
+            () => mutate('/mission/diagnosis', { hypothesis }), hypothesis, hypothesis !== 'congestion'));
+        } else {
           const select = choice(['congestion', 'increased_interference', 'coverage_degradation',
             'transport_bottleneck', 'compute_reduction'].map(value => ({ value,
             label: value.replaceAll('_', ' ') })), 'op-diagnosis-choice');
@@ -320,19 +430,34 @@ export function createOperations({ api, assetPath, sessionId, navigate, selectSi
             { hypothesis: select.value })));
         }
       }
-      actions.append(button('Escalate: insufficient evidence', () => mutate('/mission/diagnosis',
-        { hypothesis: 'insufficient_evidence' }), true));
+      actions.append(option('Escalate: insufficient evidence', 'Record uncertainty instead of guessing.',
+        () => mutate('/mission/diagnosis', { hypothesis: 'insufficient_evidence' }), 'abstention', true));
     } else if (state === 'awaiting_measurement') {
       const note = document.createElement('span');
       note.textContent = `Awaiting ${mission.pending_measurements.join(', ')} · simulation continues`;
       actions.append(note);
     } else if (state === 'diagnosed') {
-      const select = choice(mission.interventions.map(item => ({ value: item.id,
-        label: item.label })), 'op-intervention-choice');
-      actions.append(button('Apply intervention', async () => {
-        const changed = await mutate('/mission/intervention', { intervention_id: select.value });
-        if (changed) refreshMap();
-      }));
+      if (featured) {
+        for (const item of mission.interventions) {
+          const title = {
+            reduce_demand: 'Reduce modeled demand', boost_power: 'Raise transmit power',
+            suppress_interference: 'Suppress interference', offload_neighbors: 'Offload to neighbors',
+          }[item.id] || item.label;
+          const concept = item.id === 'offload_neighbors' ? 'handover' :
+            item.id === 'reduce_demand' ? 'congestion' : item.id === 'suppress_interference' ? 'interference_dbm' : 'received_power_dbm';
+          actions.append(option(title, `${item.label} · measured recovery required`, async () => {
+            const changed = await mutate('/mission/intervention', { intervention_id: item.id });
+            if (changed) refreshMap();
+          }, concept, item.id !== 'reduce_demand'));
+        }
+      } else {
+        const select = choice(mission.interventions.map(item => ({ value: item.id,
+          label: item.label })), 'op-intervention-choice');
+        actions.append(button('Apply intervention', async () => {
+          const changed = await mutate('/mission/intervention', { intervention_id: select.value });
+          if (changed) refreshMap();
+        }));
+      }
     } else if (state === 'monitoring_recovery') {
       const note = document.createElement('span');
       note.textContent = `Monitoring ${mission.recovery_samples} / ${mission.recovery_required} readings`;

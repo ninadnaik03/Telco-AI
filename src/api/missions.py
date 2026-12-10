@@ -135,7 +135,14 @@ class NexusMission:
                 "evidence": env.observations if env else {},
                 "available_measurements": ([name for name in MEASUREMENT_SPECS
                                             if name not in env._requested] if env else []),
+                "measurement_options": ([{"id": name, "cost": spec[1], "delay_seconds": spec[2],
+                                          "required": name in self.definition.required_evidence}
+                                         for name, spec in MEASUREMENT_SPECS.items()
+                                         if name not in env._requested] if env else []),
                 "pending_measurements": list(env.pending_measurements) if env else [],
+                "diagnostic_time_remaining_seconds": (max(0, (env.deadline - self.session.started_at -
+                                                                 timedelta(seconds=self.session.engine.tick)).total_seconds())
+                                                      if env else None),
                 "remaining_budget": env.remaining_budget if env else 2.5,
                 "spent_budget": env.spent_budget if env else 0.0,
                 "required_evidence": self.definition.required_evidence,
