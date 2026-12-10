@@ -2,8 +2,23 @@
 import json
 import shutil
 import subprocess
+import tomllib
+from pathlib import Path
 
 import pytest
+
+
+def test_persistent_backend_deployment_keeps_one_owner_and_required_runtime_packages():
+    root = Path(__file__).resolve().parents[1]
+    config = tomllib.loads((root / "fly.toml").read_text(encoding="utf-8"))
+    dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
+    packages = (root / "requirements-runtime.txt").read_text(encoding="utf-8")
+    assert config["http_service"]["auto_stop_machines"] == "off"
+    assert config["http_service"]["min_machines_running"] == 1
+    assert config["http_service"]["checks"][0]["path"] == "/v1/ready"
+    assert config["mounts"]["destination"] == config["env"]["TELCO_SESSION_STORE_DIR"]
+    assert "--workers 1" in dockerfile
+    assert "Pillow>=11,<13" in packages
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is required for browser-module checks")
