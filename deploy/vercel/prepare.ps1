@@ -30,7 +30,7 @@ foreach ($name in 'live_pm_multi_horizon.json', 'spotlight_sample_validation.jso
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination "$stage/experiments/external/" }
 }
 Set-Content -LiteralPath "$stage/app.py" -Value 'from src.api.app import app' -Encoding utf8
-Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi==0.117.1','numpy==2.4.1','pandas>=2.2,<4','shapely>=2.1,<3','Pillow>=11,<13','websockets>=13,<18') -Encoding utf8
+Set-Content -LiteralPath "$stage/requirements.txt" -Value @('fastapi==0.117.1','numpy==2.4.1','pandas>=2.2,<4','scikit-learn>=1.5,<2','shapely>=2.1,<3','Pillow>=11,<13','websockets>=13,<18') -Encoding utf8
 $vercel = @{ '$schema' = 'https://openapi.vercel.sh/vercel.json'; framework = 'fastapi'; fluid = $true }
 if ($BasePath) {
     $vercel.rewrites = @(
