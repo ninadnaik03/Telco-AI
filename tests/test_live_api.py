@@ -68,6 +68,17 @@ def test_metropolitan_tile_api_and_scenario_validation():
         assert tile.status_code == 200
         assert tile.json()["tile_x"] == 4
         assert len(tile.json()["display_alpha"]) == 32 * 32
+        for site in body["snapshot"]["base_stations"]:
+            if site.get("district") not in {"Neral", "Matheran"}:
+                continue
+            longitude, latitude = site["longitude"], site["latitude"]
+            viewport = client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db", params={
+                "resolution": 64, "west": longitude - .025, "east": longitude + .025,
+                "south": latitude - .025, "north": latitude + .025})
+            assert viewport.status_code == 200
+            assert max(viewport.json()["display_alpha"]) > 0
+        assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db",
+                          params={"west": 73.0}).status_code == 422
         assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/10/4").status_code == 422
         assert client.get(f"/v1/simulation/sessions/{session_id}/heatmap/sinr_db/tile/4/4?resolution=128").status_code == 422
         client.app.state.live_hub.session(session_id)._rf_requests = deque([time.monotonic()] * 60)

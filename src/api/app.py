@@ -224,13 +224,19 @@ def create_app(*, repository_root: str | Path | None = None, forecast_results_pa
         return session.snapshot()
 
     @app.get("/v1/simulation/sessions/{session_id}/heatmap/{metric}")
-    async def simulation_heatmap(session_id: str, metric: str, resolution: int = 64) -> dict[str, Any]:
+    async def simulation_heatmap(session_id: str, metric: str, resolution: int = 64,
+                                 west: float | None = None, south: float | None = None,
+                                 east: float | None = None, north: float | None = None) -> dict[str, Any]:
         try:
             if resolution not in {32, 64, 128}:
                 raise ValueError("public RF resolution must be 32, 64, or 128")
+            coordinates = (west, south, east, north)
+            if any(value is not None for value in coordinates) and not all(value is not None for value in coordinates):
+                raise ValueError("viewport requires west, south, east, and north")
+            bounds = dict(zip(("west", "south", "east", "north"), coordinates)) if west is not None else None
             session = live_hub.session(session_id)
             check_rf_budget(session)
-            return await render_rf(session, metric, resolution)
+            return await render_rf(session, metric, resolution, bounds)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except ValueError as error:

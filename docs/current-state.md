@@ -1,4 +1,4 @@
-# Current state — 10 December 2026
+# Current state — 13 December 2026
 
 The active branch is `codex/recover-project-environment`, based on recovery commit `da18fae`. Local Python 3.12 dependencies are in `.venv`; no legacy model stack or raw operational datasets are needed to run the site. The metropolitan map remains a geographically grounded, hypothetical RAN with 31 virtual sites and sourced place/land assets. The six eastern sites do not yet have 3D building extracts.
 
@@ -33,3 +33,7 @@ The existing 15-beat mission now presents actual measurement costs and delays, d
 The release branch now includes a single-machine Fly configuration and the missing Pillow container dependency. Seventeen targeted deployment, persistence, and live-API tests passed, followed by a passing full suite. A Vercel stage with direct backend API/WSS origins was generated and inspected locally. The Fly app, persistent volume, remote container build, actual-domain checks, and production promotion have not happened. The owner has ruled out paid hosting; no free VM account is connected.
 
 The local metropolitan map now adds sourced anchors and hypothetical towers from Kalyan through Karjat, including Neral and Matheran. The RF domain reaches those towns, and city/area labels appear at overview scale. Existing site IDs are preserved by appending anchors; Kharghar remains MMR-V23. Checkpoint version 4 intentionally rejects earlier topology snapshots. The map extension has passed targeted simulator, API, mission, and persistence tests; visual review on phone and desktop remains pending.
+
+## Map response fix
+
+The 31-site map was deployed to the existing Vercel project on 11 December. The public metropolitan API returned Neral and Matheran sites, but a close map view fetched nine RF tiles sequentially; one sampled request series took roughly 8 seconds. The frontend now requests one 64×64 RF surface for the visible area. Changing the basemap redraws coverage. Startup uses 120 simulated users; 3D buildings load only when enabled, and phone rendering uses a lower resolution scale. The viewport API is bounded by the scenario domain and its test confirms nonzero display alpha near Neral and Matheran. Eleven focused tests and the full suite passed locally. Live visual speed and cross-instance Vercel session continuity remain unverified; the existing free Vercel runtime does not provide durable session ownership.
