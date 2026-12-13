@@ -1,5 +1,9 @@
 # Deployment readiness — 10 December 2026
 
+## Current public Vercel map — 13 December 2026
+
+The latest public map bundle is deployment `dpl_31J2pqVH5WQehfpxiwx7GS8raQnj`. Production `TELCO_ALLOWED_ORIGINS` explicitly includes `https://ninadnaik.dev`, `https://www.ninadnaik.dev`, and `https://telco-ai-nexus.vercel.app`; without it the portfolio browser cannot create a session or display towers and RF coverage. A production preflight, cross-origin session POST, and viewport RF request passed. This Vercel deployment still has process-local sessions and does not meet the persistent-backend release criteria below.
+
 ## Observed production architecture
 
 `ninadnaik.dev` is a separate Vercel Next.js portfolio project. Its `/telco-ai` routes rewrite HTTP requests to `telco-ai-nexus.vercel.app/telco-ai`. The Telco project uses a Python FastAPI function with Fluid enabled. HTTP health works through both hosts. A bounded probe received a WebSocket `Snapshot` from the direct Telco host at `/v1/.../stream` and `/telco-ai/v1/.../stream`; the portfolio host returned HTTP 404 on the WebSocket upgrade at both paths. Thus the portfolio cross-project rewrite handles HTTP but does not pass this upgrade. The deployed JavaScript connects directly to `telco-ai-nexus.vercel.app` as a workaround.
